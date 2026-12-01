@@ -11,14 +11,19 @@ export interface ListingParams {
   stage?: number;
 }
 
+/** Free-text searches are unbounded, so only q-less listings are cached. */
+export function shouldCacheListing(q: string | undefined): boolean {
+  return sanitizeSearchQuery(q) === undefined;
+}
+
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
 /**
  * Strip everything that is meaningful to PostgREST `.or()` filters
- * (`,` `(` `)` `.` `:` `"` `\`) and to ILIKE (`%` `_` `*`), then collapse
- * whitespace and cap the length.
+ * (`,` `(` `)` `:` `;` quotes, backticks and `\`) and to ILIKE
+ * (`%` `_` `*`), then collapse whitespace and cap the length. Dots are kept.
  */
 export function sanitizeSearchQuery(raw: string | undefined): string | undefined {
   if (!raw) return undefined;
@@ -58,9 +63,9 @@ function parseStage(raw: string | undefined): number | undefined {
 
 export function parseListingParams(sp: RawParams): ListingParams {
   return {
-    category: parseCategory(first(sp.category)),
+    category: parseCategory(first(sp.kategori)),
     q: sanitizeSearchQuery(first(sp.q)),
     n: parseCount(first(sp.n)),
-    stage: parseStage(first(sp.stage)),
+    stage: parseStage(first(sp.tahap)),
   };
 }

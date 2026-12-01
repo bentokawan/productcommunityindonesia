@@ -210,6 +210,7 @@ export type EventLayout = Tables<"events">["layout"];
 export interface EventRow {
   id: string;
   slug: string;
+  categoryId: string;
   categorySlug: string;
   categoryName: string;
   editionLabel: string;
@@ -312,6 +313,7 @@ function buildEventRow(
   return {
     id: row.id,
     slug: row.slug,
+    categoryId: row.category_id,
     categorySlug: row.event_categories?.slug ?? "",
     categoryName: row.event_categories?.name ?? "",
     editionLabel: row.edition_label,

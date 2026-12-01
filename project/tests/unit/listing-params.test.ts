@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildSearchFilter,
   parseListingParams,
+  shouldCacheListing,
 } from "@/lib/queries/listing-params";
 
 describe("parseListingParams", () => {
@@ -35,26 +36,26 @@ describe("parseListingParams", () => {
   });
 
   it("accepts only [a-z0-9-] categories", () => {
-    expect(parseListingParams({ category: "sharing-session" }).category).toBe(
+    expect(parseListingParams({ kategori: "sharing-session" }).category).toBe(
       "sharing-session",
     );
-    expect(parseListingParams({ category: "Sharing Session" }).category).toBe(
+    expect(parseListingParams({ kategori: "Sharing Session" }).category).toBe(
       undefined,
     );
-    expect(parseListingParams({ category: "a;drop" }).category).toBe(undefined);
-    expect(parseListingParams({ category: "all" }).category).toBe(undefined);
+    expect(parseListingParams({ kategori: "a;drop" }).category).toBe(undefined);
+    expect(parseListingParams({ kategori: "all" }).category).toBe(undefined);
   });
 
   it("accepts stage 1..5 only", () => {
-    expect(parseListingParams({ stage: "3" }).stage).toBe(3);
-    expect(parseListingParams({ stage: "9" }).stage).toBeUndefined();
-    expect(parseListingParams({ stage: "0" }).stage).toBeUndefined();
-    expect(parseListingParams({ stage: "2.5" }).stage).toBeUndefined();
-    expect(parseListingParams({ stage: "x" }).stage).toBeUndefined();
+    expect(parseListingParams({ tahap: "3" }).stage).toBe(3);
+    expect(parseListingParams({ tahap: "9" }).stage).toBeUndefined();
+    expect(parseListingParams({ tahap: "0" }).stage).toBeUndefined();
+    expect(parseListingParams({ tahap: "2.5" }).stage).toBeUndefined();
+    expect(parseListingParams({ tahap: "x" }).stage).toBeUndefined();
   });
 
   it("uses the first value when a param is repeated", () => {
-    expect(parseListingParams({ stage: ["2", "4"] }).stage).toBe(2);
+    expect(parseListingParams({ tahap: ["2", "4"] }).stage).toBe(2);
   });
 });
 
@@ -69,5 +70,22 @@ describe("buildSearchFilter", () => {
     expect(buildSearchFilter("a,b(c)%")).toBe(
       "title.ilike.%a b c%,speakers.ilike.%a b c%,edition_label.ilike.%a b c%",
     );
+  });
+});
+
+describe("shouldCacheListing", () => {
+  it("caches only listings without a search term", () => {
+    expect(shouldCacheListing(undefined)).toBe(true);
+    expect(shouldCacheListing("   ")).toBe(true);
+    expect(shouldCacheListing("%,()")).toBe(true);
+    expect(shouldCacheListing("product")).toBe(false);
+  });
+});
+
+describe("url keys", () => {
+  it("ignores the English keys", () => {
+    const r = parseListingParams({ category: "class", stage: "2" });
+    expect(r.category).toBeUndefined();
+    expect(r.stage).toBeUndefined();
   });
 });
