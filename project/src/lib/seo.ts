@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import type { SiteLinks } from "@/content/fallback-links";
-import type { EventDetail, FaqViewModel } from "@/lib/queries/mappers";
+import type {
+  EventDetail,
+  FaqViewModel,
+  TemplateDetail,
+} from "@/lib/queries/mappers";
 
 export function getSiteUrl(): string {
   const raw = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
@@ -124,6 +128,37 @@ export function buildEventJsonLd(event: EventDetail) {
       priceCurrency: "IDR",
       availability,
       url: event.registrationUrl ?? eventUrl,
+    },
+  };
+}
+
+export function buildProductJsonLd(template: TemplateDetail) {
+  const siteUrl = getSiteUrl();
+  const templateUrl = `${siteUrl}/template/${template.slug}`;
+  const imageUrl = template.coverUrl
+    ? template.coverUrl.startsWith("http")
+      ? template.coverUrl
+      : `${siteUrl}${template.coverUrl.startsWith("/") ? template.coverUrl : `/${template.coverUrl}`}`
+    : null;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: template.title,
+    description: template.description ?? template.summary,
+    url: templateUrl,
+    ...(imageUrl ? { image: [imageUrl] } : {}),
+    brand: {
+      "@type": "Organization",
+      name: "Product Community Indonesia",
+      url: siteUrl,
+    },
+    offers: {
+      "@type": "Offer",
+      price: template.priceIdr,
+      priceCurrency: "IDR",
+      availability: "https://schema.org/InStock",
+      url: template.purchaseUrl ?? templateUrl,
     },
   };
 }

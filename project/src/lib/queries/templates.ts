@@ -152,3 +152,33 @@ export const getFeaturedTemplates = unstable_cache(
   ["featured_templates"],
   { tags: ["templates"], revalidate: 3600 },
 );
+
+export const getPublishedTemplateSlugs = unstable_cache(
+  async (): Promise<{ slug: string; updatedAt: string }[]> => {
+    try {
+      const supabase = createPublicServerClient();
+      const { data, error } = await supabase
+        .from("templates")
+        .select("slug, updated_at")
+        .eq("is_published", true)
+        .order("stage", { ascending: true })
+        .order("sort_order", { ascending: true });
+      if (error) {
+        console.error(
+          "Failed to fetch published template slugs:",
+          error.message,
+        );
+        return [];
+      }
+      return (data ?? []).map((row) => ({
+        slug: row.slug,
+        updatedAt: row.updated_at,
+      }));
+    } catch (err) {
+      console.error("Unexpected error fetching published template slugs:", err);
+      return [];
+    }
+  },
+  ["published_template_slugs"],
+  { tags: ["templates"], revalidate: 3600 },
+);
