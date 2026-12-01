@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { SiteLinks } from "@/content/fallback-links";
-import type { FaqViewModel } from "@/lib/queries/mappers";
+import type { EventDetail, FaqViewModel } from "@/lib/queries/mappers";
 
 export function getSiteUrl(): string {
   const raw = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
@@ -75,4 +75,60 @@ export function buildFaqJsonLd(faqs: FaqViewModel[]) {
       },
     })),
   };
+}
+
+export function buildEventJsonLd(event: EventDetail) {
+  const siteUrl = getSiteUrl();
+  const eventUrl = `${siteUrl}/webinar/${event.slug}`;
+  const imageUrl = event.posterUrl.startsWith("http")
+    ? event.posterUrl
+    : `${siteUrl}${event.posterUrl.startsWith("/") ? event.posterUrl : `/${event.posterUrl}`}`;
+
+  const availability =
+    event.priceState === "penuh"
+      ? "https://schema.org/SoldOut"
+      : event.priceState === "selesai"
+        ? "https://schema.org/Discontinued"
+        : "https://schema.org/InStock";
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: event.title,
+    description:
+      event.summary ??
+      event.description ??
+      `${event.categoryName} bersama Product Community Indonesia.`,
+    startDate: event.startsAt,
+    endDate: event.endsAt,
+    eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
+    eventStatus: "https://schema.org/EventScheduled",
+    url: eventUrl,
+    image: [imageUrl],
+    organizer: {
+      "@type": "Organization",
+      name: "Product Community Indonesia",
+      url: siteUrl,
+    },
+    ...(event.speakers.length > 0
+      ? {
+          performer: event.speakers.map((speaker) => ({
+            "@type": "Person",
+            name: speaker.name,
+          })),
+        }
+      : {}),
+    offers: {
+      "@type": "Offer",
+      price: event.priceIdr,
+      priceCurrency: "IDR",
+      availability,
+      url: event.registrationUrl ?? eventUrl,
+    },
+  };
+}
+
+/** Safely serialize JSON-LD for embedding inside a <script> tag. */
+export function serializeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
 }

@@ -1,9 +1,11 @@
 import type { MetadataRoute } from "next";
+import { getPublishedEventSlugs } from "@/lib/queries/events";
 import { getSiteUrl } from "@/lib/seo";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
   const now = new Date();
+  const eventSlugs = await getPublishedEventSlugs();
 
   return [
     {
@@ -18,5 +20,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.8,
     },
+    ...eventSlugs.map(({ slug, updatedAt }) => ({
+      url: `${siteUrl}/webinar/${slug}`,
+      lastModified: updatedAt ? new Date(updatedAt) : now,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
   ];
 }

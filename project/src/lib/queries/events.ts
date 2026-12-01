@@ -315,3 +315,29 @@ export async function getEventDetail(slug: string): Promise<EventDetail | null> 
   );
   return cached();
 }
+
+export const getPublishedEventSlugs = unstable_cache(
+  async (): Promise<{ slug: string; updatedAt: string }[]> => {
+    try {
+      const supabase = createPublicServerClient();
+      const { data, error } = await supabase
+        .from("events")
+        .select("slug, updated_at")
+        .eq("is_published", true)
+        .order("starts_at", { ascending: false });
+      if (error) {
+        console.error("Failed to fetch published event slugs:", error.message);
+        return [];
+      }
+      return (data ?? []).map((row) => ({
+        slug: row.slug,
+        updatedAt: row.updated_at,
+      }));
+    } catch (err) {
+      console.error("Unexpected error fetching published event slugs:", err);
+      return [];
+    }
+  },
+  ["published_event_slugs"],
+  { tags: ["events"], revalidate: 3600 },
+);

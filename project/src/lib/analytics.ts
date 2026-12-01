@@ -8,7 +8,10 @@ export type CtaLocation =
   | "menu"
   | "webinar_banner"
   | "cta"
-  | "footer";
+  | "footer"
+  | "price_box"
+  | "sticky_bar"
+  | "event_row";
 
 export type CtaTarget = "whatsapp" | "instagram" | "linkedin" | "webinar";
 

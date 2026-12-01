@@ -86,8 +86,10 @@ export interface FaqViewModel {
 
 export function mapSiteSettings(rows: Tables<"site_settings">[]): SiteLinks {
   const map = new Map(rows.map((r) => [r.key, r.value]));
+  const adminWhatsappUrl = map.get("admin_whatsapp_url")?.trim() || null;
   return {
     whatsappUrl: map.get("whatsapp_url") ?? FALLBACK_LINKS.whatsappUrl,
+    adminWhatsappUrl,
     instagramUrl: map.get("instagram_url") ?? FALLBACK_LINKS.instagramUrl,
     instagramHandle:
       map.get("instagram_handle") ?? FALLBACK_LINKS.instagramHandle,
