@@ -51,7 +51,7 @@ describe("PartnerStrip", () => {
     { id: "s2", name: "DOKU", url: null },
   ];
 
-  it("renders both collaborator row and speaker companies row", () => {
+  it("renders both collaborator row and speaker companies row without stacked opacity", () => {
     const out = html(
       <PartnerStrip partners={partners} speakerCompanies={speakerCompanies} />,
     );
@@ -60,6 +60,7 @@ describe("PartnerStrip", () => {
     expect(out).toContain("Praktisi yang sharing");
     expect(out).toContain("BCA Digital");
     expect(out).toContain("DOKU");
+    expect(out).not.toContain("opacity-72");
   });
 
   it("renders nothing when both lists are empty", () => {

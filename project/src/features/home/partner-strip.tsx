@@ -23,16 +23,14 @@ function PartnerRow({
       <p className="shrink-0 text-meta font-semibold tracking-[0.06em] text-(--color-fg-muted) lg:w-60">
         {label}
       </p>
-      <ul
-        className={cn(
-          "flex flex-wrap items-center gap-x-8 gap-y-2.5 xl:gap-x-10",
-          muted && "opacity-72",
-        )}
-      >
+      <ul className="flex flex-wrap items-center gap-x-8 gap-y-2.5 xl:gap-x-10">
         {items.map((partner) => (
           <li
             key={partner.id}
-            className="text-lg font-bold text-(--color-fg)/55 md:text-xl"
+            className={cn(
+              "text-lg font-bold md:text-xl",
+              muted ? "text-(--color-fg)/50" : "text-(--color-fg)/60",
+            )}
           >
             {partner.url ? (
               <a
