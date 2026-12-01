@@ -18,7 +18,7 @@ export function BundleBanner({
   return (
     <section
       className={cn(
-        "rounded-2xl bg-brand-500 p-7 text-ink-900 md:p-10 xl:p-12",
+        "rounded-2xl bg-brand-500 p-7 text-ink-900 [--color-focus:var(--color-ink-900)] md:p-10 xl:p-12",
         className,
       )}
     >
