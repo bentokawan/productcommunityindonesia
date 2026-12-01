@@ -37,6 +37,8 @@ export interface ActivityViewModel {
   emoji: string;
   title: string;
   description: string;
+  imageUrl: string | null;
+  imageCaption: string | null;
 }
 
 export interface CommunityGroupViewModel {
@@ -64,6 +66,8 @@ export interface WebinarCardData {
   startsAt: string;
   formattedDate: string;
   instagramUrl: string;
+  priceIdr: number;
+  priceLabel: string;
 }
 
 export interface TeamMemberViewModel {
@@ -123,6 +127,8 @@ export function mapActivityRow(row: Tables<"activities">): ActivityViewModel {
     emoji: row.emoji ?? "",
     title: row.title,
     description: row.description,
+    imageUrl: row.image_path ? publicUrl(row.image_path) : null,
+    imageCaption: row.image_caption ?? null,
   };
 }
 
@@ -152,6 +158,7 @@ export type EventWithCategoryRow = Tables<"events"> & {
 };
 
 export function mapEventRow(row: EventWithCategoryRow): WebinarCardData {
+  const priceIdr = row.price_idr ?? 0;
   return {
     id: row.id,
     slug: row.slug,
@@ -164,6 +171,8 @@ export function mapEventRow(row: EventWithCategoryRow): WebinarCardData {
     startsAt: row.starts_at,
     formattedDate: formatEventDate(row.starts_at),
     instagramUrl: row.instagram_url ?? FALLBACK_LINKS.instagramUrl,
+    priceIdr,
+    priceLabel: priceChipLabel(priceIdr),
   };
 }
 

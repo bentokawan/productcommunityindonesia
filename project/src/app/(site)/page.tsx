@@ -5,7 +5,9 @@ import { ActivitiesSection } from "@/features/home/activities-section";
 import { CtaBanner } from "@/features/home/cta-banner";
 import { FaqSection } from "@/features/home/faq-section";
 import { HeroSection } from "@/features/home/hero-section";
+import { PlansSection } from "@/features/home/plans-section";
 import { TeamSection } from "@/features/home/team-section";
+import { TemplateSection } from "@/features/home/template-section";
 import { WebinarSection } from "@/features/webinar/webinar-section";
 import { getLandingData } from "@/lib/queries";
 import {
@@ -26,9 +28,11 @@ export default async function HomePage() {
     links,
     hero,
     partners,
+    speakerCompanies,
     activities,
     groups,
     webinar,
+    featuredTemplates,
     team,
     faqs,
   } = await getLandingData();
@@ -54,6 +58,7 @@ export default async function HomePage() {
           stats={hero.stats}
           slides={hero.slides}
           partners={partners}
+          speakerCompanies={speakerCompanies}
         />
         <AboutSection />
         <ActivitiesSection activities={activities} groups={groups} />
@@ -64,7 +69,9 @@ export default async function HomePage() {
           instagramUrl={links.instagramUrl}
           instagramHandle={links.instagramHandle}
         />
+        <TemplateSection templates={featuredTemplates} />
         <TeamSection members={team} />
+        <PlansSection whatsappUrl={links.whatsappUrl} />
         <CtaBanner
           whatsappUrl={links.whatsappUrl}
           instagramUrl={links.instagramUrl}

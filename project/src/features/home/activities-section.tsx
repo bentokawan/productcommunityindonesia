@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { MotionCard } from "@/components/motion/motion-card";
+import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { SectionHeading } from "@/components/ui/section-heading";
 import type {
@@ -38,20 +39,63 @@ export function ActivitiesSection({
           <div className="mt-8 grid grid-cols-1 gap-3 md:mt-10 md:grid-cols-2 md:gap-6 xl:mt-12 xl:grid-cols-4">
             {activities.map((activity, idx) => (
               <MotionCard key={activity.id} index={idx}>
-                <Card tone="surface" className="h-full p-7">
-                  <div
-                    className="flex h-15 w-15 items-center justify-center rounded-md bg-brand-50 text-3xl leading-none"
-                    aria-hidden="true"
+                {activity.imageUrl ? (
+                  <Card
+                    tone="outlined"
+                    className="flex h-full flex-col overflow-hidden"
                   >
-                    {activity.emoji}
-                  </div>
-                  <h3 className="mt-5 text-title text-(--color-fg)">
-                    {activity.title}
-                  </h3>
-                  <p className="mt-2 text-body text-(--color-fg-muted)">
-                    {activity.description}
-                  </p>
-                </Card>
+                    <div className="relative aspect-3/2 w-full overflow-hidden bg-stone-100">
+                      <Image
+                        src={activity.imageUrl}
+                        alt={activity.imageCaption ?? activity.title}
+                        fill
+                        sizes="(max-width: 767px) 92vw, (max-width: 1279px) 46vw, 282px"
+                        className="object-cover"
+                      />
+                      {activity.imageCaption && (
+                        <Badge
+                          variant="caption"
+                          className="absolute bottom-3 left-3 uppercase"
+                        >
+                          {activity.imageCaption}
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="flex flex-1 flex-col p-6">
+                      <h3 className="text-title text-(--color-fg)">
+                        {activity.title}
+                      </h3>
+                      <p className="mt-2 text-body text-(--color-fg-muted)">
+                        {activity.description}
+                      </p>
+                    </div>
+                  </Card>
+                ) : (
+                  <Card tone="outlined" className="flex h-full flex-col p-6">
+                    <div className="flex items-start justify-between gap-3">
+                      <div
+                        className="flex h-15 w-15 shrink-0 items-center justify-center rounded-md bg-brand-50 text-3xl leading-none"
+                        aria-hidden="true"
+                      >
+                        {activity.emoji}
+                      </div>
+                      {activity.imageCaption && (
+                        <Badge
+                          variant="caption"
+                          className="bg-stone-100 uppercase"
+                        >
+                          {activity.imageCaption}
+                        </Badge>
+                      )}
+                    </div>
+                    <h3 className="mt-5 text-title text-(--color-fg)">
+                      {activity.title}
+                    </h3>
+                    <p className="mt-2 text-body text-(--color-fg-muted)">
+                      {activity.description}
+                    </p>
+                  </Card>
+                )}
               </MotionCard>
             ))}
           </div>

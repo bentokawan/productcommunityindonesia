@@ -64,7 +64,7 @@ export function WebinarSection({
       <Container className="relative z-10">
         <SectionHeading
           align="center"
-          eyebrow="WEBINAR & SHARING SESSION"
+          eyebrow="WEBINAR, CLASS & WORKSHOP"
           title={
             <>
               Belajar langsung dari <em>praktisi.</em>

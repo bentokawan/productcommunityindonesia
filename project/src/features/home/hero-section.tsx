@@ -22,6 +22,7 @@ export interface HeroSectionProps {
   stats: StatViewModel[];
   slides: SlideViewModel[];
   partners: PartnerViewModel[];
+  speakerCompanies?: PartnerViewModel[];
 }
 
 export function HeroSection({
@@ -29,6 +30,7 @@ export function HeroSection({
   stats,
   slides,
   partners,
+  speakerCompanies = [],
 }: HeroSectionProps) {
   return (
     <div
@@ -143,7 +145,10 @@ export function HeroSection({
       </div>
 
       <div className="relative z-10">
-        <PartnerStrip partners={partners} />
+        <PartnerStrip
+          partners={partners}
+          speakerCompanies={speakerCompanies}
+        />
       </div>
     </div>
   );

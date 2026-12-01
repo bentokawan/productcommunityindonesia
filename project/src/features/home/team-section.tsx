@@ -16,7 +16,7 @@ export function TeamSection({ members }: TeamSectionProps) {
   if (members.length === 0) return null;
 
   return (
-    <Section tone="light" id="pengurus">
+    <Section tone="muted" id="pengurus">
       <Container>
         <SectionHeading
           align="center"
@@ -29,7 +29,7 @@ export function TeamSection({ members }: TeamSectionProps) {
           description="Komunitas ini dibangun oleh para praktisi produk yang ingin menciptakan dampak nyata bagi ekosistem digital Indonesia."
         />
 
-        <div className="mt-8 grid grid-cols-2 gap-3 md:mt-10 md:gap-6 xl:mt-12 xl:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-4 md:mt-10 md:grid-cols-3 md:gap-6 xl:mt-12 xl:grid-cols-5">
           {members.map((member, idx) => (
             <MotionCard
               key={member.id}
@@ -42,7 +42,7 @@ export function TeamSection({ members }: TeamSectionProps) {
                   src={member.photoUrl}
                   alt={member.name}
                   fill
-                  sizes="(max-width: 767px) 46vw, (max-width: 1279px) 44vw, 282px"
+                  sizes="(max-width: 767px) 46vw, (max-width: 1279px) 30vw, 220px"
                   className="object-cover"
                 />
               </div>

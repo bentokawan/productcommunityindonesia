@@ -88,6 +88,14 @@ test.describe("Public site UF-1 – UF-3 & accessibility", () => {
     await expect(heroWa).toHaveAttribute("target", "_blank");
     await expect(heroWa).toHaveAttribute("href", /^https:\/\//);
 
+    // Navbar contains "Template" link
+    const desktopNav = page.getByRole("navigation", {
+      name: "Navigasi utama",
+    });
+    await expect(
+      desktopNav.getByRole("link", { name: "Template" }),
+    ).toBeVisible();
+
     // About section mission progress matches 5 missions (01 / 05, not 06)
     const aboutRegion = page.locator("#tentang");
     await expect(aboutRegion.getByText("MISI 01 DARI 05")).toBeVisible();
@@ -99,21 +107,71 @@ test.describe("Public site UF-1 – UF-3 & accessibility", () => {
     await expect(aboutRegion.getByText("MISI 02 DARI 05")).toBeVisible();
     await expect(aboutRegion.getByText("02 / 05")).toBeVisible();
 
+    // Webinar section: 5 tabs (Semua, Sharing Session, Collaboration, Workshop, Class)
+    const webinarRegion = page.locator("#webinar");
+    for (const tabName of [
+      "Semua",
+      "Sharing Session",
+      "Collaboration",
+      "Workshop",
+      "Class",
+    ]) {
+      await expect(
+        webinarRegion.getByRole("tab", { name: tabName }),
+      ).toBeVisible();
+    }
+
     // Tabs filter (UF-2)
-    const riungTab = page.getByRole("tab", { name: "Riung Class" });
-    await riungTab.click();
-    await expect(riungTab).toHaveAttribute("aria-selected", "true");
+    const collabTab = webinarRegion.getByRole("tab", { name: "Collaboration" });
+    await collabTab.click();
+    await expect(collabTab).toHaveAttribute("aria-selected", "true");
     await expect(
-      page.getByRole("heading", { name: "Building a Product with Purpose" }),
+      webinarRegion.getByRole("heading", {
+        name: "Building a Product with Purpose",
+      }),
     ).toBeVisible();
 
-    const allTab = page.getByRole("tab", { name: "Semua" });
+    // Webinar card links to /webinar/<slug> and shows GRATIS chip
+    const firstCard = webinarRegion
+      .locator('a[href^="/webinar/"]')
+      .first();
+    await expect(firstCard).toBeVisible();
+    await expect(firstCard).toContainText("GRATIS");
+
+    const allTab = webinarRegion.getByRole("tab", { name: "Semua" });
     await allTab.click();
     await expect(allTab).toHaveAttribute("aria-selected", "true");
+
+    // Team section shows 5 pengurus
+    await expect(page.locator("#pengurus article")).toHaveCount(5);
+
+    // Plans section ("Yang Kamu Dapet")
+    const plansRegion = page.locator("#yang-kamu-dapet");
+    await expect(plansRegion).toContainText(
+      "Mulai gratis, lanjut sesuai kebutuhan.",
+    );
 
     // Accessibility audit on /
     const axe = await new AxeBuilder({ page }).analyze();
     expect(axe.violations).toEqual([]);
+  });
+
+  test("beranda mobile viewport (390px) shows key sections and Template in mobile menu", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+
+    const openBtn = page.getByRole("button", { name: "Buka menu navigasi" });
+    await openBtn.click();
+    const dialog = page.getByRole("dialog", { name: "Menu navigasi" });
+    await expect(dialog.getByRole("link", { name: "Template" })).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    await expect(page.locator("#pengurus article")).toHaveCount(5);
+    await expect(page.locator("#yang-kamu-dapet")).toContainText(
+      "Mulai gratis, lanjut sesuai kebutuhan.",
+    );
   });
 
   test("UF-3: mobile menu opens, traps/closes on Escape, and no horizontal overflow at 360px", async ({

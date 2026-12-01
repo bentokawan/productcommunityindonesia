@@ -14,6 +14,7 @@ const NAV_LINKS = [
   { href: "/#tentang", label: "Tentang" },
   { href: "/#kegiatan", label: "Kegiatan" },
   { href: "/#webinar", label: "Webinar" },
+  { href: "/#template", label: "Template" },
   { href: "/#faq", label: "FAQ" },
 ] as const;
 
