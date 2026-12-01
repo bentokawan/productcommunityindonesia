@@ -15,6 +15,12 @@ const KNOWN_TABLES = [
   "events",
   "team_members",
   "faqs",
+  "event_speakers",
+  "event_agenda_items",
+  "event_sessions",
+  "templates",
+  "template_sections",
+  "template_bundles",
 ] as const;
 
 const revalidateBodySchema = z.object({

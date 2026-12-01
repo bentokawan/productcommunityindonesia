@@ -1,13 +1,23 @@
 import { unstable_cache } from "next/cache";
 import { createPublicServerClient } from "@/lib/supabase/server";
 import {
+  isEventRowEnded,
+  mapEventCard,
   mapEventCategoryRow,
+  mapEventDetail,
   mapEventRow,
+  mapStatRow,
   pickNextWebinar,
+  pickRelatedEvents,
   type EventCategoryViewModel,
+  type EventDetail,
+  type EventDetailRow,
+  type EventListRow,
+  type EventListing,
   type EventWithCategoryRow,
   type WebinarCardData,
 } from "@/lib/queries/mappers";
+import { buildSearchFilter, sanitizeSearchQuery } from "@/lib/queries/listing-params";
 
 export const WEBINAR_PREVIEW_LIMIT = 6;
 export const WEBINAR_ARCHIVE_PAGE_SIZE = 12;
@@ -128,5 +138,156 @@ export async function getWebinarArchive({
     { tags: ["events", "event_categories"], revalidate: 3600 },
   );
 
+  return cached();
+}
+
+const LISTING_TAGS = [
+  "events",
+  "event_sessions",
+  "event_categories",
+  "site_stats",
+];
+
+const EMPTY_LISTING: EventListing = {
+  categories: [],
+  upcoming: [],
+  past: [],
+  total: 0,
+  shown: 0,
+  stats: [],
+};
+
+export async function getEventListing({
+  category,
+  q,
+  n = 12,
+}: {
+  category?: string;
+  q?: string;
+  n?: number;
+}): Promise<EventListing> {
+  const search = sanitizeSearchQuery(q);
+  const limit = Number.isFinite(n) && n >= 1 ? Math.floor(n) : 12;
+  const cached = unstable_cache(
+    async (): Promise<EventListing> => {
+      try {
+        const supabase = createPublicServerClient();
+        let eventsQuery = supabase
+          .from("events")
+          .select("*, event_categories(slug, name), event_sessions(starts_at)")
+          .eq("is_published", true);
+        if (search) eventsQuery = eventsQuery.or(buildSearchFilter(search));
+
+        const [categoriesRes, eventsRes, statsRes] = await Promise.all([
+          supabase
+            .from("event_categories")
+            .select("*")
+            .order("sort_order", { ascending: true })
+            .order("created_at", { ascending: true }),
+          eventsQuery,
+          supabase
+            .from("site_stats")
+            .select("*")
+            .eq("scope", "events")
+            .order("sort_order", { ascending: true })
+            .order("created_at", { ascending: true }),
+        ]);
+
+        if (eventsRes.error) {
+          console.error("Failed to fetch events:", eventsRes.error.message);
+        }
+
+        const now = new Date();
+        const all = ((eventsRes.data ?? []) as unknown as EventListRow[])
+          .map((row) => mapEventCard(row, now))
+          .filter((e) => !category || e.categorySlug === category);
+
+        const startsAtMs = (e: { startsAt: string }) =>
+          new Date(e.startsAt).getTime();
+        const upcomingAll = all
+          .filter((e) => !isEventRowEnded(e, now))
+          .sort((a, b) => startsAtMs(a) - startsAtMs(b));
+        const pastAll = all
+          .filter((e) => isEventRowEnded(e, now))
+          .sort((a, b) => startsAtMs(b) - startsAtMs(a));
+
+        const upcoming = upcomingAll.slice(0, limit);
+        const past = pastAll.slice(0, Math.max(0, limit - upcoming.length));
+
+        return {
+          categories: (categoriesRes.data ?? []).map(mapEventCategoryRow),
+          upcoming,
+          past,
+          total: all.length,
+          shown: upcoming.length + past.length,
+          stats: (statsRes.data ?? []).map(mapStatRow),
+        };
+      } catch (err) {
+        console.error("Unexpected error fetching event listing:", err);
+        return EMPTY_LISTING;
+      }
+    },
+    ["event_listing", category ?? "all", search ?? "", String(limit)],
+    { tags: LISTING_TAGS, revalidate: 3600 },
+  );
+  return cached();
+}
+
+export async function getEventDetail(slug: string): Promise<EventDetail | null> {
+  if (!/^[a-z0-9-]{1,80}$/.test(slug)) return null;
+  const cached = unstable_cache(
+    async (): Promise<EventDetail | null> => {
+      try {
+        const supabase = createPublicServerClient();
+        const { data, error } = await supabase
+          .from("events")
+          .select(
+            "*, event_categories(slug, name), event_speakers(*), event_agenda_items(*), event_sessions(*), faqs(*), partners(id, name, url)",
+          )
+          .eq("slug", slug)
+          .eq("is_published", true)
+          .maybeSingle();
+        if (error) {
+          console.error("Failed to fetch event detail:", error.message);
+          return null;
+        }
+        if (!data) return null;
+
+        const now = new Date();
+        const detail = mapEventDetail(data as unknown as EventDetailRow, now);
+
+        const { data: others, error: othersError } = await supabase
+          .from("events")
+          .select("*, event_categories(slug, name), event_sessions(starts_at)")
+          .eq("is_published", true)
+          .neq("id", detail.id)
+          .order("starts_at", { ascending: false })
+          .limit(60);
+        if (othersError) {
+          console.error("Failed to fetch related events:", othersError.message);
+        }
+        const candidates = ((others ?? []) as unknown as EventListRow[]).map(
+          (row) => mapEventCard(row, now),
+        );
+        return { ...detail, related: pickRelatedEvents(detail, candidates) };
+      } catch (err) {
+        console.error("Unexpected error fetching event detail:", err);
+        return null;
+      }
+    },
+    ["event_detail", slug],
+    {
+      tags: [
+        "events",
+        "event_speakers",
+        "event_agenda_items",
+        "event_sessions",
+        "event_categories",
+        "partners",
+        "faqs",
+      ],
+      revalidate: 3600,
+    },
+  );
   return cached();
 }

@@ -25,6 +25,7 @@ export const getHeroData = unstable_cache(
         supabase
           .from("site_stats")
           .select("*")
+          .eq("scope", "home")
           .order("sort_order", { ascending: true })
           .order("created_at", { ascending: true }),
         supabase
@@ -55,28 +56,34 @@ export const getHeroData = unstable_cache(
   { tags: ["site_stats", "hero_slides"], revalidate: 3600 },
 );
 
-export const getPartners = unstable_cache(
-  async (): Promise<PartnerViewModel[]> => {
-    try {
-      const supabase = createPublicServerClient();
-      const { data, error } = await supabase
-        .from("partners")
-        .select("*")
-        .order("sort_order", { ascending: true })
-        .order("created_at", { ascending: true });
-      if (error || !data) {
-        console.error("Failed to fetch partners:", error?.message);
+function createPartnersQuery(kind: "partner" | "speaker_company") {
+  return unstable_cache(
+    async (): Promise<PartnerViewModel[]> => {
+      try {
+        const supabase = createPublicServerClient();
+        const { data, error } = await supabase
+          .from("partners")
+          .select("*")
+          .eq("kind", kind)
+          .order("sort_order", { ascending: true })
+          .order("created_at", { ascending: true });
+        if (error || !data) {
+          console.error(`Failed to fetch partners (${kind}):`, error?.message);
+          return [];
+        }
+        return data.map(mapPartnerRow);
+      } catch (err) {
+        console.error(`Unexpected error fetching partners (${kind}):`, err);
         return [];
       }
-      return data.map(mapPartnerRow);
-    } catch (err) {
-      console.error("Unexpected error fetching partners:", err);
-      return [];
-    }
-  },
-  ["partners"],
-  { tags: ["partners"], revalidate: 3600 },
-);
+    },
+    [`partners_${kind}`],
+    { tags: ["partners"], revalidate: 3600 },
+  );
+}
+
+export const getPartners = createPartnersQuery("partner");
+export const getSpeakerCompanies = createPartnersQuery("speaker_company");
 
 export const getActivities = unstable_cache(
   async (): Promise<ActivityViewModel[]> => {
@@ -156,6 +163,8 @@ export const getFaqs = unstable_cache(
         .from("faqs")
         .select("*")
         .eq("is_published", true)
+        .is("event_id", null)
+        .is("template_id", null)
         .order("sort_order", { ascending: true })
         .order("created_at", { ascending: true });
       if (error || !data) {

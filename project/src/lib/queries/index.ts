@@ -5,9 +5,11 @@ import {
   getFaqs,
   getHeroData,
   getPartners,
+  getSpeakerCompanies,
   getTeamMembers,
 } from "@/lib/queries/home";
 import { getWebinarSection } from "@/lib/queries/events";
+import { getFeaturedTemplates } from "@/lib/queries/templates";
 
 export async function getLandingData() {
   const [
@@ -19,6 +21,8 @@ export async function getLandingData() {
     webinar,
     team,
     faqs,
+    featuredTemplates,
+    speakerCompanies,
   ] = await Promise.all([
     getSiteLinks(),
     getHeroData(),
@@ -28,6 +32,8 @@ export async function getLandingData() {
     getWebinarSection(),
     getTeamMembers(),
     getFaqs(),
+    getFeaturedTemplates(),
+    getSpeakerCompanies(),
   ]);
 
   return {
@@ -39,5 +45,7 @@ export async function getLandingData() {
     webinar,
     team,
     faqs,
+    featuredTemplates,
+    speakerCompanies,
   };
 }
