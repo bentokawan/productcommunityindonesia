@@ -175,7 +175,7 @@ Index `(is_published, stage, sort_order)`.
 | T-20, T-21, T-22 | baris yang `exists` event published (subquery ke `events` sudah disaring RLS-nya) | semua | ✔ |
 | T-23, T-25 | `is_published` | semua | ✔ |
 | T-24 | baris yang `exists` template published | semua | ✔ |
-| T-11 `faqs` | tidak berubah (`is_published`). **Query beranda wajib `event_id is null and template_id is null`** | semua | ✔ |
+| T-11 `faqs` | `is_published`, dan bila `event_id`/`template_id` terisi induknya harus published (`exists` ke `events`/`templates` yang sudah disaring RLS; policy `faqs_select_public` dibuat ulang di `…0500`). **Query beranda wajib `event_id is null and template_id is null`** | semua | ✔ |
 
 - Matriks izin modul: Template, Bundle, Pembicara/Agenda/Sesi mengikuti Webinar (editor + admin).
 - Storage bucket `media`: folder baru `templates/`, `speakers/`, `activities/`. Policy insert/update/delete di `20261124001000` mengunci daftar folder, jadi harus dibuat ulang di migrasi baru.

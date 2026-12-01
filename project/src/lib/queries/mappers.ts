@@ -111,7 +111,7 @@ export function mapPartnerRow(row: Tables<"partners">): PartnerViewModel {
 export function mapActivityRow(row: Tables<"activities">): ActivityViewModel {
   return {
     id: row.id,
-    emoji: row.emoji,
+    emoji: row.emoji ?? "",
     title: row.title,
     description: row.description,
   };
@@ -154,7 +154,7 @@ export function mapEventRow(row: EventWithCategoryRow): WebinarCardData {
     posterUrl: publicUrl(row.poster_path),
     startsAt: row.starts_at,
     formattedDate: formatEventDate(row.starts_at),
-    instagramUrl: row.instagram_url,
+    instagramUrl: row.instagram_url ?? FALLBACK_LINKS.instagramUrl,
   };
 }
 

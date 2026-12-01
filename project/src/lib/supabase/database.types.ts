@@ -18,8 +18,10 @@ export type Database = {
         Row: {
           created_at: string
           description: string
-          emoji: string
+          emoji: string | null
           id: string
+          image_caption: string | null
+          image_path: string | null
           sort_order: number
           title: string
           updated_at: string
@@ -27,8 +29,10 @@ export type Database = {
         Insert: {
           created_at?: string
           description: string
-          emoji: string
+          emoji?: string | null
           id?: string
+          image_caption?: string | null
+          image_path?: string | null
           sort_order?: number
           title: string
           updated_at?: string
@@ -36,8 +40,10 @@ export type Database = {
         Update: {
           created_at?: string
           description?: string
-          emoji?: string
+          emoji?: string | null
           id?: string
+          image_caption?: string | null
+          image_path?: string | null
           sort_order?: number
           title?: string
           updated_at?: string
@@ -107,6 +113,47 @@ export type Database = {
         }
         Relationships: []
       }
+      event_agenda_items: {
+        Row: {
+          created_at: string
+          description: string | null
+          event_id: string
+          id: string
+          sort_order: number
+          tag: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          event_id: string
+          id?: string
+          sort_order?: number
+          tag?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          event_id?: string
+          id?: string
+          sort_order?: number
+          tag?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_agenda_items_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_categories: {
         Row: {
           created_at: string
@@ -134,46 +181,179 @@ export type Database = {
         }
         Relationships: []
       }
-      events: {
+      event_sessions: {
         Row: {
-          category_id: string
           created_at: string
-          edition_label: string
+          description: string | null
+          event_id: string
           id: string
-          instagram_url: string
-          is_published: boolean
-          poster_path: string
-          slug: string
-          speakers: string
+          sort_order: number
+          stage: number | null
           starts_at: string
           title: string
           updated_at: string
         }
         Insert: {
-          category_id: string
           created_at?: string
-          edition_label: string
+          description?: string | null
+          event_id: string
           id?: string
-          instagram_url: string
-          is_published?: boolean
-          poster_path: string
-          slug: string
-          speakers: string
+          sort_order?: number
+          stage?: number | null
           starts_at: string
           title: string
           updated_at?: string
         }
         Update: {
+          created_at?: string
+          description?: string | null
+          event_id?: string
+          id?: string
+          sort_order?: number
+          stage?: number | null
+          starts_at?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_sessions_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_speakers: {
+        Row: {
+          created_at: string
+          event_id: string
+          id: string
+          kind: string
+          name: string
+          photo_path: string | null
+          role_title: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          event_id: string
+          id?: string
+          kind?: string
+          name: string
+          photo_path?: string | null
+          role_title: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          id?: string
+          kind?: string
+          name?: string
+          photo_path?: string | null
+          role_title?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_speakers_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      events: {
+        Row: {
+          audiences: string[]
+          benefits: string[]
+          capacity: number | null
+          category_id: string
+          created_at: string
+          description: string | null
+          duration_label: string | null
+          edition_label: string
+          format_label: string | null
+          id: string
+          instagram_url: string | null
+          is_published: boolean
+          layout: Database["public"]["Enums"]["event_layout"]
+          participant_count: number
+          partner_id: string | null
+          payment_note: string | null
+          poster_path: string
+          price_idr: number
+          price_note: string | null
+          price_original_idr: number | null
+          registration_url: string | null
+          slug: string
+          speakers: string
+          starts_at: string
+          summary: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          audiences?: string[]
+          benefits?: string[]
+          capacity?: number | null
+          category_id: string
+          created_at?: string
+          description?: string | null
+          duration_label?: string | null
+          edition_label: string
+          format_label?: string | null
+          id?: string
+          instagram_url?: string | null
+          is_published?: boolean
+          layout?: Database["public"]["Enums"]["event_layout"]
+          participant_count?: number
+          partner_id?: string | null
+          payment_note?: string | null
+          poster_path: string
+          price_idr?: number
+          price_note?: string | null
+          price_original_idr?: number | null
+          registration_url?: string | null
+          slug: string
+          speakers: string
+          starts_at: string
+          summary?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          audiences?: string[]
+          benefits?: string[]
+          capacity?: number | null
           category_id?: string
           created_at?: string
+          description?: string | null
+          duration_label?: string | null
           edition_label?: string
+          format_label?: string | null
           id?: string
-          instagram_url?: string
+          instagram_url?: string | null
           is_published?: boolean
+          layout?: Database["public"]["Enums"]["event_layout"]
+          participant_count?: number
+          partner_id?: string | null
+          payment_note?: string | null
           poster_path?: string
+          price_idr?: number
+          price_note?: string | null
+          price_original_idr?: number | null
+          registration_url?: string | null
           slug?: string
           speakers?: string
           starts_at?: string
+          summary?: string | null
           title?: string
           updated_at?: string
         }
@@ -185,37 +365,65 @@ export type Database = {
             referencedRelation: "event_categories"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "events_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
         ]
       }
       faqs: {
         Row: {
           answer: string
           created_at: string
+          event_id: string | null
           id: string
           is_published: boolean
           question: string
           sort_order: number
+          template_id: string | null
           updated_at: string
         }
         Insert: {
           answer: string
           created_at?: string
+          event_id?: string | null
           id?: string
           is_published?: boolean
           question: string
           sort_order?: number
+          template_id?: string | null
           updated_at?: string
         }
         Update: {
           answer?: string
           created_at?: string
+          event_id?: string | null
           id?: string
           is_published?: boolean
           question?: string
           sort_order?: number
+          template_id?: string | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "faqs_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "faqs_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "templates"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       hero_slides: {
         Row: {
@@ -257,6 +465,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          kind: string
           name: string
           sort_order: number
           updated_at: string
@@ -265,6 +474,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          kind?: string
           name: string
           sort_order?: number
           updated_at?: string
@@ -273,6 +483,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          kind?: string
           name?: string
           sort_order?: number
           updated_at?: string
@@ -333,6 +544,7 @@ export type Database = {
           created_at: string
           id: string
           label: string
+          scope: string
           sort_order: number
           updated_at: string
           value: string
@@ -341,6 +553,7 @@ export type Database = {
           created_at?: string
           id?: string
           label: string
+          scope?: string
           sort_order?: number
           updated_at?: string
           value: string
@@ -349,6 +562,7 @@ export type Database = {
           created_at?: string
           id?: string
           label?: string
+          scope?: string
           sort_order?: number
           updated_at?: string
           value?: string
@@ -391,6 +605,155 @@ export type Database = {
         }
         Relationships: []
       }
+      template_bundles: {
+        Row: {
+          created_at: string
+          description: string
+          eyebrow: string
+          id: string
+          is_published: boolean
+          price_idr: number
+          price_original_idr: number | null
+          purchase_url: string | null
+          sort_order: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          eyebrow: string
+          id?: string
+          is_published?: boolean
+          price_idr?: number
+          price_original_idr?: number | null
+          purchase_url?: string | null
+          sort_order?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          eyebrow?: string
+          id?: string
+          is_published?: boolean
+          price_idr?: number
+          price_original_idr?: number | null
+          purchase_url?: string | null
+          sort_order?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      template_sections: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          sort_order: number
+          template_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          sort_order?: number
+          template_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          sort_order?: number
+          template_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "template_sections_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      templates: {
+        Row: {
+          audiences: string[]
+          benefits: string[]
+          contents_label: string | null
+          cover_path: string | null
+          created_at: string
+          description: string | null
+          formats: Database["public"]["Enums"]["template_format"][]
+          id: string
+          is_featured: boolean
+          is_published: boolean
+          last_updated_on: string
+          license_label: string | null
+          price_idr: number
+          purchase_url: string | null
+          slug: string
+          sort_order: number
+          stage: number
+          summary: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          audiences?: string[]
+          benefits?: string[]
+          contents_label?: string | null
+          cover_path?: string | null
+          created_at?: string
+          description?: string | null
+          formats: Database["public"]["Enums"]["template_format"][]
+          id?: string
+          is_featured?: boolean
+          is_published?: boolean
+          last_updated_on?: string
+          license_label?: string | null
+          price_idr?: number
+          purchase_url?: string | null
+          slug: string
+          sort_order?: number
+          stage: number
+          summary: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          audiences?: string[]
+          benefits?: string[]
+          contents_label?: string | null
+          cover_path?: string | null
+          created_at?: string
+          description?: string | null
+          formats?: Database["public"]["Enums"]["template_format"][]
+          id?: string
+          is_featured?: boolean
+          is_published?: boolean
+          last_updated_on?: string
+          license_label?: string | null
+          price_idr?: number
+          purchase_url?: string | null
+          slug?: string
+          sort_order?: number
+          stage?: number
+          summary?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -400,6 +763,13 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "editor"
+      event_layout: "single" | "multi_session"
+      template_format:
+        | "notion"
+        | "google_docs"
+        | "google_sheets"
+        | "figma"
+        | "figjam"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -528,6 +898,14 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "editor"],
+      event_layout: ["single", "multi_session"],
+      template_format: [
+        "notion",
+        "google_docs",
+        "google_sheets",
+        "figma",
+        "figjam",
+      ],
     },
   },
 } as const

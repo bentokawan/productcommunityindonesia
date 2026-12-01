@@ -8,6 +8,24 @@ import {
 } from "@/lib/queries/mappers";
 import { FALLBACK_LINKS } from "@/content/fallback-links";
 
+const eventDetailDefaults = {
+  layout: "single",
+  summary: null,
+  description: null,
+  format_label: null,
+  duration_label: null,
+  partner_id: null,
+  price_idr: 0,
+  price_original_idr: null,
+  price_note: null,
+  payment_note: null,
+  capacity: null,
+  participant_count: 0,
+  registration_url: null,
+  benefits: [],
+  audiences: [],
+} satisfies Partial<EventWithCategoryRow>;
+
 describe("query mappers", () => {
   it("falls back to default links when site_settings is empty", () => {
     expect(mapSiteSettings([])).toEqual(FALLBACK_LINKS);
@@ -58,6 +76,7 @@ describe("query mappers", () => {
         starts_at: "2026-01-01T12:00:00Z",
         instagram_url: "https://www.instagram.com/productcommunityid/",
         is_published: true,
+        ...eventDetailDefaults,
         created_at: "2026-01-01T00:00:00Z",
         updated_at: "2026-01-01T00:00:00Z",
         event_categories: { slug: "sharing-session", name: "Sharing Session" },
@@ -73,6 +92,7 @@ describe("query mappers", () => {
         starts_at: "2026-12-20T12:00:00Z",
         instagram_url: "https://www.instagram.com/productcommunityid/",
         is_published: true,
+        ...eventDetailDefaults,
         created_at: "2026-01-01T00:00:00Z",
         updated_at: "2026-01-01T00:00:00Z",
         event_categories: { slug: "sharing-session", name: "Sharing Session" },
@@ -88,6 +108,7 @@ describe("query mappers", () => {
         starts_at: "2026-12-01T12:00:00Z",
         instagram_url: "https://www.instagram.com/productcommunityid/",
         is_published: true,
+        ...eventDetailDefaults,
         created_at: "2026-01-01T00:00:00Z",
         updated_at: "2026-01-01T00:00:00Z",
         event_categories: { slug: "riung-class", name: "Riung Class" },
