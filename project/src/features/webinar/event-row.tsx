@@ -1,8 +1,8 @@
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { cva } from "class-variance-authority";
 import { Badge } from "@/components/ui/badge";
+import { TrackedCtaLink } from "@/components/ui/tracked-cta";
 import type { EventRow as EventRowModel } from "@/lib/queries/mappers";
 import { cn } from "@/lib/utils";
 
@@ -36,8 +36,10 @@ export function EventRow({
   const ended = event.priceState === "selesai";
 
   return (
-    <Link
+    <TrackedCtaLink
       href={`/webinar/${event.slug}`}
+      location="event_row"
+      target="webinar"
       className={cn(rowVariants({ ended }), className)}
     >
       <div className="relative hidden aspect-square w-20 shrink-0 overflow-hidden rounded-md bg-ink-900 sm:block">
@@ -87,6 +89,6 @@ export function EventRow({
           <ArrowRight className="size-4" />
         </span>
       </div>
-    </Link>
+    </TrackedCtaLink>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { trackCtaClick } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 export interface StickyCtaBarProps {
@@ -74,6 +75,7 @@ export function StickyCtaBar({
             variant="primary"
             href={ctaHref}
             external={isExternal}
+            onClick={() => trackCtaClick("sticky_bar", "webinar")}
             tabIndex={visible ? undefined : -1}
             className="shrink-0 px-5 py-3"
           >

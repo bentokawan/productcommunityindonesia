@@ -1,5 +1,6 @@
 import { cva } from "class-variance-authority";
 import { Button } from "@/components/ui/button";
+import { TrackedCtaButton } from "@/components/ui/tracked-cta";
 import type { EventPriceState } from "@/lib/events/state";
 import { cn } from "@/lib/utils";
 
@@ -131,14 +132,16 @@ export function PriceBox({
 
       <div className="mt-6 flex flex-col gap-3">
         {resolvedCtaHref ? (
-          <Button
+          <TrackedCtaButton
+            location="price_box"
+            target="webinar"
             variant={ctaVariant}
             fullWidth
             href={resolvedCtaHref}
             external={ctaExternal}
           >
             {ctaLabel}
-          </Button>
+          </TrackedCtaButton>
         ) : (
           <Button variant={ctaVariant} fullWidth disabled>
             {ctaLabel}
@@ -146,9 +149,16 @@ export function PriceBox({
         )}
 
         {whatsappHref && (
-          <Button variant="outline" fullWidth href={whatsappHref} external>
+          <TrackedCtaButton
+            location="price_box"
+            target="whatsapp"
+            variant="outline"
+            fullWidth
+            href={whatsappHref}
+            external
+          >
             Tanya admin via WhatsApp
-          </Button>
+          </TrackedCtaButton>
         )}
       </div>
     </aside>

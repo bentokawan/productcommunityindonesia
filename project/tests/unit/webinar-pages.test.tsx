@@ -1,8 +1,18 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EventListing } from "@/features/webinar/event-listing";
 import { EventDetailSingle } from "@/features/webinar/event-detail-single";
 import { EventDetailClass } from "@/features/webinar/event-detail-class";
+import { EventRow } from "@/features/webinar/event-row";
+import { PriceBox } from "@/features/webinar/price-box";
+import { StickyCtaBar } from "@/features/webinar/sticky-cta-bar";
+import {
+  TrackedCtaButton,
+  TrackedCtaLink,
+} from "@/components/ui/tracked-cta";
 import { buildEventJsonLd, serializeJsonLd } from "@/lib/seo";
 import type { CtaLocation } from "@/lib/analytics";
 import type {
@@ -10,6 +20,34 @@ import type {
   EventListing as EventListingModel,
   EventRow as EventRowModel,
 } from "@/lib/queries/mappers";
+
+const { trackMock } = vi.hoisted(() => ({
+  trackMock: vi.fn(),
+}));
+
+vi.mock("@vercel/analytics", () => ({
+  track: trackMock,
+}));
+
+function findElements(
+  node: ReactNode,
+  predicate: (el: ReactElement) => boolean,
+): ReactElement[] {
+  const results: ReactElement[] = [];
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      results.push(...findElements(child, predicate));
+    }
+    return results;
+  }
+  if (!isValidElement(node)) return results;
+  if (predicate(node)) results.push(node);
+  const props = node.props as { children?: ReactNode };
+  if (props.children !== undefined) {
+    results.push(...findElements(props.children, predicate));
+  }
+  return results;
+}
 
 const html = (node: React.ReactElement) => renderToStaticMarkup(node);
 
@@ -278,5 +316,109 @@ describe("SEO buildEventJsonLd & analytics CtaLocation", () => {
   it("accepts price_box, sticky_bar, and event_row as CtaLocation values", () => {
     const locations: CtaLocation[] = ["price_box", "sticky_bar", "event_row"];
     expect(locations).toHaveLength(3);
+  });
+});
+
+describe("CTA telemetry wiring (event_row, price_box, sticky_bar)", () => {
+  beforeEach(() => {
+    trackMock.mockClear();
+  });
+
+  it("keeps EventRow and PriceBox as Server Components (no 'use client' directive)", () => {
+    const eventRowSrc = readFileSync(
+      resolve(process.cwd(), "src/features/webinar/event-row.tsx"),
+      "utf8",
+    );
+    const priceBoxSrc = readFileSync(
+      resolve(process.cwd(), "src/features/webinar/price-box.tsx"),
+      "utf8",
+    );
+    expect(eventRowSrc).not.toMatch(/^\s*["']use client["']/);
+    expect(priceBoxSrc).not.toMatch(/^\s*["']use client["']/);
+  });
+
+  it("wires EventRow to TrackedCtaLink with location='event_row' and fires trackCtaClick", () => {
+    const tree = EventRow({ event: sampleEventRow });
+    const trackedLinks = findElements(
+      tree,
+      (el) => el.type === TrackedCtaLink,
+    );
+    expect(trackedLinks).toHaveLength(1);
+    const props = trackedLinks[0]!.props as {
+      location: CtaLocation;
+      target: string;
+      href: string;
+    };
+    expect(props.location).toBe("event_row");
+    expect(props.target).toBe("webinar");
+
+    const rendered = TrackedCtaLink({
+      href: props.href,
+      location: props.location,
+      target: "webinar",
+      children: "Row",
+    });
+    const onClick = (rendered.props as { onClick?: (e: unknown) => void })
+      .onClick;
+    onClick?.({});
+    expect(trackMock).toHaveBeenCalledWith("cta_click", {
+      location: "event_row",
+      target: "webinar",
+    });
+  });
+
+  it("wires PriceBox CTAs to TrackedCtaButton with location='price_box' for webinar and whatsapp", () => {
+    const tree = PriceBox({
+      state: "berbayar",
+      priceLabel: "Rp149.000",
+      rows: [{ label: "Tanggal", value: "Jumat, 15 Jan 2027" }],
+      ctaHref: "https://example.com/daftar-pm",
+      whatsappHref: "https://wa.me/628123456789",
+    });
+    const trackedButtons = findElements(
+      tree,
+      (el) => el.type === TrackedCtaButton,
+    );
+    expect(trackedButtons).toHaveLength(2);
+
+    for (const btn of trackedButtons) {
+      const props = btn.props as {
+        location: CtaLocation;
+        target: "webinar" | "whatsapp";
+        href: string;
+        children: ReactNode;
+      };
+      const rendered = TrackedCtaButton(props);
+      const onClick = (rendered.props as { onClick?: (e: unknown) => void })
+        .onClick;
+      onClick?.({});
+    }
+
+    expect(trackMock).toHaveBeenCalledWith("cta_click", {
+      location: "price_box",
+      target: "webinar",
+    });
+    expect(trackMock).toHaveBeenCalledWith("cta_click", {
+      location: "price_box",
+      target: "whatsapp",
+    });
+  });
+
+  it("wires StickyCtaBar primary CTA to trackCtaClick('sticky_bar', 'webinar')", () => {
+    const stickySrc = readFileSync(
+      resolve(process.cwd(), "src/features/webinar/sticky-cta-bar.tsx"),
+      "utf8",
+    );
+    expect(stickySrc).toContain('trackCtaClick("sticky_bar", "webinar")');
+    const out = html(
+      <StickyCtaBar
+        targetId="event-price-box"
+        priceLabel="Rp149.000"
+        meta="Jumat, 15 Jan 2027"
+        ctaLabel="Daftar sekarang"
+        ctaHref="https://example.com/daftar-pm"
+      />,
+    );
+    expect(out).toContain("Daftar sekarang");
   });
 });

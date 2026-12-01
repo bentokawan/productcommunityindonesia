@@ -63,7 +63,7 @@ test.describe("Webinar listing & detail (F-07, F-21)", () => {
     expect(res?.status()).toBe(404);
   });
 
-  test("detail omits empty sections and toggles sticky bar across 390px and 1440px", async ({
+  test("detail omits empty sections and toggles sticky bar across 390px and 1440px (Review Focus 2)", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -76,6 +76,15 @@ test.describe("Webinar listing & detail (F-07, F-21)", () => {
     await page.goto(href!);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
+    // Review Focus 2: event without speakers/agenda omits empty headings and never shows "Kuota 0"
+    await expect(
+      page.getByRole("heading", { name: /^Pembicara$/ }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("heading", { name: /^Yang bakal dibahas$/ }),
+    ).toHaveCount(0);
+    await expect(page.getByText(/Kuota\s+0/i)).toHaveCount(0);
+
     // At 1440px, mobile sticky bar is hidden
     const stickyBar = page.locator("div.fixed.bottom-0");
     await expect(stickyBar).toBeHidden();
@@ -84,5 +93,33 @@ test.describe("Webinar listing & detail (F-07, F-21)", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await expect(stickyBar).toBeVisible();
+  });
+
+  test("multi_session event without sessions falls back to single layout (Review Focus 5)", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/webinar?kategori=class");
+
+    const classLink = page.locator('main a[href^="/webinar/"]').first();
+    const hasClassEvent = (await classLink.count()) > 0;
+    test.skip(!hasClassEvent, "No seeded class event available");
+
+    const href = await classLink.getAttribute("href");
+    expect(href).toBeTruthy();
+
+    const res = await page.goto(href!);
+    expect(res?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+    const sessionStripHeading = page.getByRole("heading", {
+      name: "Jadwal & rangkaian sesi",
+    });
+    if ((await sessionStripHeading.count()) === 0) {
+      await expect(page.locator("#event-price-box")).toBeVisible();
+      await expect(page.locator("#class-price-box")).toHaveCount(0);
+    } else {
+      await expect(page.locator("#class-price-box")).toBeVisible();
+    }
   });
 });
