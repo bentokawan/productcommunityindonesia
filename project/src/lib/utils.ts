@@ -67,3 +67,18 @@ export function formatEventDate(value: string | Date): string {
   }
   return eventDateFormatter.format(date);
 }
+
+const priceFormatter = new Intl.NumberFormat("id-ID", {
+  style: "currency",
+  currency: "IDR",
+  maximumFractionDigits: 0,
+});
+
+export function formatPriceIdr(n: number): string {
+  // Some ICU builds emit a (non-breaking) space between "Rp" and the number.
+  return priceFormatter.format(n).replace(/\s+/g, "");
+}
+
+export function priceChipLabel(n: number): string {
+  return n === 0 ? "GRATIS" : formatPriceIdr(n);
+}
