@@ -2,16 +2,23 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { TemplateListing } from "@/features/template/template-listing";
 import { TemplateDetail } from "@/features/template/template-detail";
+import { ImageUpload } from "@/features/admin/ui/image-upload";
+import { TemplateForm } from "@/features/admin/templates/template-form";
 import { buildProductJsonLd, serializeJsonLd } from "@/lib/seo";
+import type { AdminTemplateWithChildren } from "@/lib/queries/admin/templates";
 import type {
   Bundle,
   TemplateCard,
   TemplateDetail as TemplateDetailModel,
   TemplateListing as TemplateListingModel,
 } from "@/lib/queries/mappers";
+
+vi.mock("@/features/admin/templates/actions", () => ({
+  saveTemplate: vi.fn(),
+}));
 
 const html = (node: ReactElement) => renderToStaticMarkup(node);
 
@@ -258,5 +265,76 @@ describe("SEO buildProductJsonLd", () => {
 
     expect("image" in jsonLd).toBe(false);
     expect(jsonLd.offers.url).toBe("http://localhost:3000/template/prd-playbook");
+  });
+});
+
+describe("TemplateForm & ImageUpload cover removal", () => {
+  it("renders ImageUpload with preview and clear button both with and without optional callbacks", () => {
+    const withoutCallbacks = html(
+      <ImageUpload name="cover" currentPath="templates/prd.webp" />,
+    );
+    expect(withoutCallbacks).toContain("Pratinjau gambar");
+    expect(withoutCallbacks).toContain('aria-label="Hapus pratinjau"');
+
+    const withCallbacks = html(
+      <ImageUpload
+        name="cover"
+        currentPath="templates/prd.webp"
+        onClear={() => {}}
+        onFileSelect={() => {}}
+      />,
+    );
+    expect(withCallbacks).toContain("Pratinjau gambar");
+    expect(withCallbacks).toContain('aria-label="Hapus pratinjau"');
+  });
+
+  it("wires TemplateForm remove_cover state with ImageUpload onClear, onFileSelect, and reset key", () => {
+    const existingTemplate: AdminTemplateWithChildren = {
+      id: "tpl-admin-1",
+      slug: "prd-playbook",
+      stage: 2,
+      sort_order: 1,
+      title: "PRD Playbook",
+      summary: "Ringkasan PRD Playbook.",
+      description: null,
+      price_idr: 79000,
+      formats: ["notion"],
+      cover_path: "templates/prd.webp",
+      contents_label: "12 halaman Notion",
+      license_label: "Pemakaian pribadi & tim",
+      last_updated_on: "2026-11-15",
+      purchase_url: "https://example.com/beli-prd",
+      benefits: [],
+      audiences: [],
+      is_featured: false,
+      is_published: true,
+      created_at: "2026-11-01T00:00:00Z",
+      updated_at: "2026-11-15T00:00:00Z",
+      template_sections: [],
+      faqs: [],
+    };
+
+    const out = html(<TemplateForm template={existingTemplate} />);
+    expect(out).toContain('name="remove_cover"');
+    expect(out).toContain('value="false"');
+    expect(out).toContain("Pratinjau gambar");
+    expect(out).toContain("Hapus cover saat disimpan");
+
+    const formSrc = readFileSync(
+      resolve(process.cwd(), "src/features/admin/templates/template-form.tsx"),
+      "utf8",
+    );
+    expect(formSrc).toContain("onClear={() => setRemoveCover(true)}");
+    expect(formSrc).toContain("onFileSelect={(file) => {");
+    expect(formSrc).toContain("if (file) setRemoveCover(false);");
+    expect(formSrc).toContain("setCoverResetKey((k) => k + 1)");
+
+    const uploadSrc = readFileSync(
+      resolve(process.cwd(), "src/features/admin/ui/image-upload.tsx"),
+      "utf8",
+    );
+    expect(uploadSrc).toContain("onClear?.();");
+    expect(uploadSrc).toContain("onFileSelect?.(null);");
+    expect(uploadSrc).toContain("onFileSelect?.(optimized);");
   });
 });

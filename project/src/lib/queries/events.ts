@@ -240,7 +240,7 @@ export async function getEventListing({
 }
 
 export async function getEventDetail(slug: string): Promise<EventDetail | null> {
-  if (!/^[a-z0-9-]{1,80}$/.test(slug)) return null;
+  if (!/^[a-z0-9-]{1,120}$/.test(slug)) return null;
   const cached = unstable_cache(
     async (): Promise<EventDetail | null> => {
       try {

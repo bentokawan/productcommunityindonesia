@@ -48,6 +48,10 @@ export interface ImageUploadProps {
   cropAspect?: number;
   /** Optional readable label for the crop ratio, e.g. "4:5". */
   cropAspectLabel?: string;
+  /** Optional callback fired when the user clears the preview/image. */
+  onClear?: () => void;
+  /** Optional callback fired when a file is selected/applied (or cleared with null). */
+  onFileSelect?: (file: File | null) => void;
 }
 
 const ALLOWED_TYPES = new Set(["image/webp", "image/png", "image/jpeg"]);
@@ -191,6 +195,8 @@ export function ImageUpload({
   quality = 0.84,
   cropAspect,
   cropAspectLabel = "4:5",
+  onClear,
+  onFileSelect,
 }: ImageUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const objectUrlRef = useRef<string | null>(null);
@@ -298,6 +304,8 @@ export function ImageUpload({
     if (inputRef.current) {
       inputRef.current.value = "";
     }
+    onClear?.();
+    onFileSelect?.(null);
   }
 
   function updateZoom(nextZoom: number) {
@@ -417,6 +425,7 @@ export function ImageUpload({
       }
       lastCropRef.current = { zoom, offset };
       setCropSession(null);
+      onFileSelect?.(optimized);
     } catch {
       setLocalError(
         "Gagal memproses crop gambar. Coba pilih ulang berkas gambar dari perangkatmu.",
@@ -476,6 +485,7 @@ export function ImageUpload({
           ? `Siap unggah (WebP · ${formatFileSize(optimized.size)})`
           : `Siap unggah (${formatFileSize(optimized.size)})`,
       );
+      onFileSelect?.(optimized);
     } catch {
       setLocalError("Gagal memproses gambar. Coba pilih berkas lain.");
       if (inputRef.current) inputRef.current.value = "";

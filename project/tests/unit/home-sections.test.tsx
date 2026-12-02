@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { SiteNavbar } from "@/components/layout/site-navbar";
@@ -8,6 +10,11 @@ import { TemplateSection } from "@/features/home/template-section";
 import { PlansSection } from "@/features/home/plans-section";
 import { WebinarSection } from "@/features/webinar/webinar-section";
 import { WebinarCard } from "@/features/webinar/webinar-card";
+import {
+  buildFaqJsonLd,
+  buildOrganizationJsonLd,
+  serializeJsonLd,
+} from "@/lib/seo";
 import type {
   ActivityViewModel,
   EventCategoryViewModel,
@@ -210,5 +217,43 @@ describe("PlansSection", () => {
     expect(text(out)).toContain("Mulai gratis, lanjut sesuai kebutuhan.");
     expect(out).toContain("https://chat.whatsapp.com/test");
     expect(out).toContain('href="/webinar"');
+  });
+});
+
+describe("Homepage JSON-LD escaping", () => {
+  it("escapes </script> in Organization and FAQ JSON-LD via serializeJsonLd", () => {
+    const orgJsonLd = buildOrganizationJsonLd({
+      whatsappUrl: "https://chat.whatsapp.com/test",
+      instagramUrl: "https://instagram.com/pci</script><script>alert(1)</script>",
+      instagramHandle: "@pci",
+      linkedinUrl: "https://linkedin.com/company/pci",
+      adminWhatsappUrl: "https://wa.me/628123",
+    });
+    const faqJsonLd = buildFaqJsonLd([
+      {
+        id: "faq-xss",
+        question: "Apa itu PCI?</script><script>alert(1)</script>",
+        answer: "Komunitas product.</script><img src=x onerror=alert(1)>",
+      },
+    ]);
+
+    const serializedOrg = serializeJsonLd(orgJsonLd);
+    const serializedFaq = serializeJsonLd(faqJsonLd);
+
+    expect(serializedOrg).not.toContain("</script>");
+    expect(serializedOrg).toContain("\\u003c/script>");
+    expect(serializedFaq).not.toContain("</script>");
+    expect(serializedFaq).toContain("\\u003c/script>");
+  });
+
+  it("uses serializeJsonLd instead of raw JSON.stringify in homepage script tags", () => {
+    const pageSrc = readFileSync(
+      resolve(process.cwd(), "src/app/(site)/page.tsx"),
+      "utf8",
+    );
+    expect(pageSrc).toContain("serializeJsonLd(orgJsonLd)");
+    expect(pageSrc).toContain("serializeJsonLd(faqJsonLd)");
+    expect(pageSrc).not.toContain("JSON.stringify(orgJsonLd)");
+    expect(pageSrc).not.toContain("JSON.stringify(faqJsonLd)");
   });
 });

@@ -75,6 +75,7 @@ export function TemplateForm({
         : ["notion"],
   );
   const [removeCover, setRemoveCover] = useState(false);
+  const [coverResetKey, setCoverResetKey] = useState(0);
   const [defaultUpdatedOn] = useState(
     () => template?.last_updated_on ?? todayWibDate(),
   );
@@ -369,15 +370,23 @@ export function TemplateForm({
               value={removeCover ? "true" : "false"}
             />
             <ImageUpload
+              key={`${template?.cover_path ?? "empty"}-${coverResetKey}`}
               name="cover"
               currentPath={removeCover ? null : template?.cover_path}
               aspectClass="aspect-[16/10] w-60"
+              onClear={() => setRemoveCover(true)}
+              onFileSelect={(file) => {
+                if (file) setRemoveCover(false);
+              }}
             />
             {template?.cover_path && !removeCover && (
               <div className="pt-1">
                 <button
                   type="button"
-                  onClick={() => setRemoveCover(true)}
+                  onClick={() => {
+                    setRemoveCover(true);
+                    setCoverResetKey((k) => k + 1);
+                  }}
                   className={cn(
                     "cursor-pointer admin-text-chip font-medium text-admin-danger hover:underline",
                     adminFocusRing,

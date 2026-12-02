@@ -14,6 +14,7 @@ import {
   buildFaqJsonLd,
   buildOrganizationJsonLd,
   buildPageMetadata,
+  serializeJsonLd,
 } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -44,12 +45,12 @@ export default async function HomePage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(orgJsonLd) }}
       />
       {faqs.length > 0 && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }}
         />
       )}
       <main id="konten" tabIndex={-1} className="outline-none">
