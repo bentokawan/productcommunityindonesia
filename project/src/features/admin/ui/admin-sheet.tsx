@@ -25,7 +25,11 @@ export function AdminSheet({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40" />
-        <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto rounded-t-admin-card border border-admin-line bg-admin-canvas p-6 shadow-(--admin-shadow-overlay) focus:outline-none md:inset-y-3 md:right-3 md:left-auto md:max-h-none md:w-[520px] md:rounded-admin-card md:p-8">
+        <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 max-h-[90dvh] overflow-y-auto rounded-t-admin-card border border-admin-line bg-admin-canvas p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-(--admin-shadow-overlay) focus:outline-none md:inset-y-3 md:right-3 md:left-auto md:max-h-none md:w-[520px] md:rounded-admin-card md:p-8">
+          <div
+            aria-hidden="true"
+            className="mx-auto mb-3 h-1 w-10 rounded-full bg-admin-line md:hidden"
+          />
           <div className="flex items-start justify-between gap-4 border-b border-admin-line pb-4">
             <div>
               <Dialog.Title className="admin-text-modal-title text-admin-ink">

@@ -141,6 +141,9 @@ export function EventsManager({
         searchPlaceholder="Cari judul, edisi, pembicara…"
         addLabel="Tambah Webinar"
         addHref="/admin/events/new"
+        activeFilterCount={
+          (categoryFilter !== "all" ? 1 : 0) + (statusFilter !== "all" ? 1 : 0)
+        }
         filters={
           <div className="flex flex-wrap gap-2">
             <AdminSelect

@@ -241,7 +241,7 @@ export function AdminShell({ user, children }: AdminShellProps) {
 
         <main
           className={cn(
-            "min-w-0 flex-1 px-1 py-2 md:px-4 md:py-4",
+            "min-w-0 flex-1 px-1 pt-2 pb-28 md:px-4 md:py-4",
             hideSidebar && "mx-auto w-full max-w-[1120px]",
           )}
         >
