@@ -119,19 +119,24 @@ export function UsersManager({
             key: "actions",
             header: "Aksi",
             className: "text-right",
-            cell: (row) => (
-              <RowActions
-                onEdit={() => {
-                  setErrorMessage(null);
-                  setFieldErrors({});
-                  setEditing(row);
-                }}
-                onDelete={() => {
-                  setDeleteError(null);
-                  setDeleting(row);
-                }}
-              />
-            ),
+            cell: (row) =>
+              row.user_id === currentUserId ? (
+                <span className="admin-text-chip font-normal text-admin-text-faint">
+                  Akun kamu
+                </span>
+              ) : (
+                <RowActions
+                  onEdit={() => {
+                    setErrorMessage(null);
+                    setFieldErrors({});
+                    setEditing(row);
+                  }}
+                  onDelete={() => {
+                    setDeleteError(null);
+                    setDeleting(row);
+                  }}
+                />
+              ),
           },
         ]}
       />

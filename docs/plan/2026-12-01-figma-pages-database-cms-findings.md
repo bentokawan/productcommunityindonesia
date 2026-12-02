@@ -24,6 +24,27 @@ Catatan tambahan baseline:
 
 ## Daftar cacat
 
+### Ringkasan status (diperbarui Task 12 — 2026-12-02)
+
+| ID | Status | Catatan |
+|----|--------|---------|
+| F-01 | Dialihkan | Label "Log Aktivitas" diselaraskan (Task 9); tab Pengaturan di `/admin/account` dipertahankan agar tidak mengubah UX akun saat ini. |
+| F-02 | Selesai (Task 10) | Paginasi 12 item/halaman ditambahkan di `EventsManager`. |
+| F-03 | Dialihkan | Di luar modul Task 10–12; jadwalkan di iterasi perbaikan Log Aktivitas. |
+| F-04 | Selesai (Task 10) | Validasi format & tanggal kalender WIB sebelum `wibLocalToIso` + unit test. |
+| F-05 | Dialihkan | Task 12 menambahkan `swapSortOrderInRows` untuk reorder per-scope (`site_stats`, `partners`, `faqs`); RPC SQL atomik butuh migrasi baru. |
+| F-06 | Selesai (Task 12) | Blokir hapus, nonaktifkan, dan turunkan role akun sendiri di `users/actions.ts` dan `users-manager.tsx`. |
+| F-07 | Selesai sebagian (Task 12) | Validasi UUID di `removeCmsUser` selesai; menampilkan kolom email dari `auth.users` dialihkan ke iterasi berikutnya. |
+| F-08 | Dialihkan | Cleanup objek baru saat tulis DB gagal sudah mencakup `activities/`; cron pembersih objek yatim di luar cakupan. |
+| F-09 | Dialihkan | Skeleton induk `(cms)/loading.tsx` dipakai bersama; tambah skeleton per-modul saat polish UX. |
+| F-10 | Dialihkan | Revalidasi `revalidateTag(tag, "max")` konsisten di semua aksi CMS; evaluasi `updateTag` di iterasi caching. |
+| F-11 | Dialihkan | Terhalang F-13 (Docker/Postgres lokal tidak tersedia untuk menjalankan pgTAP). |
+| F-12 | Dialihkan | Terhalang F-13 (Docker/Postgres lokal tidak tersedia untuk menguji seed dev lokal). |
+| F-13 | Dialihkan | Kendala lingkungan Windows tanpa Docker/Podman; jalankan `db:test` di CI. |
+| F-14 | Selesai sebagian (Task 12) | Whitelist OTP `type` (`recovery\|invite\|email\|magiclink`) di `auth/confirm/route.ts` & batas maks 4 stat per scope selesai; validasi host URL spesifik dialihkan karena DB hanya mensyaratkan `^https://`. |
+| F-15 | Dialihkan | Di luar modul Task 10–12; jadwalkan di iterasi perbaikan Dashboard. |
+| F-16 | Selesai (Task 10) | Empty state filter webinar dibedakan + tombol "Reset filter" di `EventsManager`. |
+
 ### F-01 Navigasi tidak punya grup "Pengaturan"
 - Modul: shell / nav
 - Lokasi: `project/src/features/admin/shell/nav.ts:178-261`, `admin-shell.tsx:68`, `(cms)/settings/page.tsx`, `(cms)/users/page.tsx`

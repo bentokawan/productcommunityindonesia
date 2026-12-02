@@ -54,6 +54,21 @@ export function SettingsForm({
         />
       </Field>
 
+      <Field
+        label="URL WhatsApp Admin (opsional)"
+        htmlFor="st-admin-wa"
+        hint='Dipakai tombol "Tanya admin" di halaman detail webinar dan template. Harus diawali https:// jika diisi.'
+        error={fieldErrors.admin_whatsapp_url}
+      >
+        <AdminInput
+          id="st-admin-wa"
+          name="admin_whatsapp_url"
+          type="url"
+          defaultValue={links.adminWhatsappUrl ?? ""}
+          placeholder="https://wa.me/628..."
+        />
+      </Field>
+
       <FieldGrid>
         <Field
           label="URL Instagram"

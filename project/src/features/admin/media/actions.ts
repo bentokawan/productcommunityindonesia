@@ -8,13 +8,18 @@ import {
   fromZod,
   type ActionResult,
 } from "@/features/admin/ui/action-result";
-import { nextSortOrder, swapSortOrder } from "@/features/admin/ui/sort";
+import {
+  nextSortOrder,
+  swapSortOrder,
+  swapSortOrderInRows,
+} from "@/features/admin/ui/sort";
 import { removeImage, uploadImage } from "@/features/admin/ui/storage";
 import {
   communityGroupSchema,
   heroSlideSchema,
   siteStatSchema,
   teamMemberSchema,
+  validateStatScopeLimit,
 } from "@/features/admin/media/schemas";
 
 export async function saveSiteStat(formData: FormData): Promise<ActionResult> {
@@ -25,17 +30,23 @@ export async function saveSiteStat(formData: FormData): Promise<ActionResult> {
   const { id, ...values } = parsed.data;
   const supabase = await createServerAuthClient();
 
-  if (!id) {
-    const { count } = await supabase
-      .from("site_stats")
-      .select("id", { count: "exact", head: true });
-    if ((count ?? 0) >= 4) {
-      return {
-        ok: false,
-        code: "conflict",
-        message: "Statistik hero maksimal 4 item.",
-      };
-    }
+  const { data: scopeRows, error: scopeError } = await supabase
+    .from("site_stats")
+    .select("id, scope")
+    .eq("scope", values.scope);
+  if (scopeError) return fail(scopeError);
+
+  const limitCheck = validateStatScopeLimit({
+    scope: values.scope,
+    existing: scopeRows ?? [],
+    editingId: id,
+  });
+  if (!limitCheck.ok) {
+    return {
+      ok: false,
+      code: "conflict",
+      message: limitCheck.message,
+    };
   }
 
   const { error } = id
@@ -67,7 +78,29 @@ export async function moveSiteStat(
 ): Promise<ActionResult> {
   await requireStaff();
   const supabase = await createServerAuthClient();
-  const res = await swapSortOrder(supabase, "site_stats", id, direction);
+  const { data: target, error: targetError } = await supabase
+    .from("site_stats")
+    .select("id, scope")
+    .eq("id", id)
+    .maybeSingle();
+  if (targetError) return fail(targetError);
+  if (!target) return { ok: true };
+
+  const { data: rows, error: listError } = await supabase
+    .from("site_stats")
+    .select("id, sort_order")
+    .eq("scope", target.scope)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (listError || !rows) return fail(listError ?? {});
+
+  const res = await swapSortOrderInRows(
+    supabase,
+    "site_stats",
+    rows,
+    id,
+    direction,
+  );
   if (!res.ok) return res;
   revalidateTag("site_stats", "max");
   revalidatePath("/admin/hero");

@@ -1,7 +1,18 @@
 import { z } from "zod";
 
+export const SITE_STAT_SCOPES = ["home", "events", "templates"] as const;
+export type SiteStatScope = (typeof SITE_STAT_SCOPES)[number];
+export const MAX_STATS_PER_SCOPE = 4;
+
+export const SITE_STAT_SCOPE_LABELS: Record<SiteStatScope, string> = {
+  home: "Beranda",
+  events: "Webinar",
+  templates: "Template",
+};
+
 export const siteStatSchema = z.object({
   id: z.string().uuid().optional(),
+  scope: z.enum(SITE_STAT_SCOPES).default("home"),
   value: z
     .string()
     .trim()
@@ -13,6 +24,23 @@ export const siteStatSchema = z.object({
     .min(1, "Label wajib diisi.")
     .max(60, "Maksimal 60 karakter."),
 });
+
+export function validateStatScopeLimit(params: {
+  scope: SiteStatScope;
+  existing: ReadonlyArray<{ id: string; scope: string }>;
+  editingId?: string;
+}): { ok: true } | { ok: false; message: string } {
+  const countInScope = params.existing.filter(
+    (row) => row.scope === params.scope && row.id !== params.editingId,
+  ).length;
+  if (countInScope >= MAX_STATS_PER_SCOPE) {
+    return {
+      ok: false,
+      message: `Statistik ${SITE_STAT_SCOPE_LABELS[params.scope]} maksimal ${MAX_STATS_PER_SCOPE} item.`,
+    };
+  }
+  return { ok: true };
+}
 
 export const heroSlideSchema = z.object({
   id: z.string().uuid().optional(),

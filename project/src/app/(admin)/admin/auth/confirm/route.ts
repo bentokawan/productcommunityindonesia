@@ -2,10 +2,24 @@ import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerAuthClient } from "@/lib/supabase/server-auth";
 
+const ALLOWED_OTP_TYPES = new Set<EmailOtpType>([
+  "recovery",
+  "invite",
+  "email",
+  "magiclink",
+]);
+
+function parseOtpType(value: string | null): EmailOtpType | null {
+  if (!value) return null;
+  return ALLOWED_OTP_TYPES.has(value as EmailOtpType)
+    ? (value as EmailOtpType)
+    : null;
+}
+
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const tokenHash = searchParams.get("token_hash");
-  const type = searchParams.get("type") as EmailOtpType | null;
+  const type = parseOtpType(searchParams.get("type"));
   const next = searchParams.get("next");
 
   if (!tokenHash || !type) {

@@ -6,6 +6,11 @@ import {
   partnerSchema,
 } from "@/features/admin/content/schemas";
 import {
+  siteStatSchema,
+  validateStatScopeLimit,
+} from "@/features/admin/media/schemas";
+import { siteLinksSchema } from "@/features/admin/settings/schema";
+import {
   eventAgendaItemSchema,
   eventSchema,
   eventSessionSchema,
@@ -616,6 +621,184 @@ describe("CMS zod schemas", () => {
     if (noOriginal.success) {
       expect(noOriginal.data.price_original_idr).toBeNull();
       expect(noOriginal.data.purchase_url).toBeNull();
+    }
+  });
+
+  it("validates activity emoji-or-image requirement and optional caption (F-18)", () => {
+    // Rejects when BOTH emoji and image are missing
+    const neither = activitySchema.safeParse({
+      emoji: "",
+      image_path: "",
+      title: "Sharing Session",
+      description: "Diskusi rutin bersama praktisi produk.",
+    });
+    expect(neither.success).toBe(false);
+
+    // Accepts image-only (emoji optional) with caption
+    const imageOnly = activitySchema.safeParse({
+      emoji: "",
+      image_path: "activities/session.webp",
+      image_caption: "Meetup Jakarta 2026",
+      title: "Sharing Session",
+      description: "Diskusi rutin bersama praktisi produk.",
+    });
+    expect(imageOnly.success).toBe(true);
+    if (imageOnly.success) {
+      expect(imageOnly.data.emoji).toBeNull();
+      expect(imageOnly.data.image_path).toBe("activities/session.webp");
+      expect(imageOnly.data.image_caption).toBe("Meetup Jakarta 2026");
+    }
+
+    // Accepts new uploaded file without emoji
+    const newUpload = activitySchema.safeParse({
+      emoji: "",
+      has_new_image: true,
+      title: "Workshop",
+      description: "Latihan langsung membuat PRD.",
+    });
+    expect(newUpload.success).toBe(true);
+  });
+
+  it("validates site_stats scope and max-4-per-scope limit (F-18)", () => {
+    const parsedEvents = siteStatSchema.safeParse({
+      scope: "events",
+      value: "40+",
+      label: "edisi webinar terselenggara",
+    });
+    expect(parsedEvents.success).toBe(true);
+    if (parsedEvents.success) {
+      expect(parsedEvents.data.scope).toBe("events");
+    }
+
+    const badScope = siteStatSchema.safeParse({
+      scope: "unknown",
+      value: "10",
+      label: "item",
+    });
+    expect(badScope.success).toBe(false);
+
+    const fourHomeStats = [
+      { id: "1", scope: "home" },
+      { id: "2", scope: "home" },
+      { id: "3", scope: "home" },
+      { id: "4", scope: "home" },
+    ];
+
+    // Rejects 5th stat in the same scope
+    expect(
+      validateStatScopeLimit({ scope: "home", existing: fourHomeStats }).ok,
+    ).toBe(false);
+
+    // Accepts 1st stat in a different scope even when home already has 4
+    expect(
+      validateStatScopeLimit({ scope: "events", existing: fourHomeStats }).ok,
+    ).toBe(true);
+    expect(
+      validateStatScopeLimit({ scope: "templates", existing: fourHomeStats }).ok,
+    ).toBe(true);
+
+    // Allows editing an existing stat in a full scope
+    expect(
+      validateStatScopeLimit({
+        scope: "home",
+        existing: fourHomeStats,
+        editingId: "2",
+      }).ok,
+    ).toBe(true);
+  });
+
+  it("validates partner kind enum (F-18)", () => {
+    const speakerCompany = partnerSchema.safeParse({
+      name: "Gojek",
+      url: "https://gojek.com",
+      kind: "speaker_company",
+    });
+    expect(speakerCompany.success).toBe(true);
+    if (speakerCompany.success) {
+      expect(speakerCompany.data.kind).toBe("speaker_company");
+    }
+
+    const badKind = partnerSchema.safeParse({
+      name: "Gojek",
+      url: "",
+      kind: "sponsor",
+    });
+    expect(badKind.success).toBe(false);
+  });
+
+  it("validates scoped FAQ single-scope constraint (F-18)", () => {
+    const eventUuid = "00000000-0000-4000-8000-000000000010";
+    const templateUuid = "00000000-0000-4000-8000-000000000020";
+
+    const homeFaq = faqSchema.safeParse({
+      question: "Apakah gratis?",
+      answer: "Ya, gratis.",
+      is_published: true,
+      event_id: "",
+      template_id: "",
+    });
+    expect(homeFaq.success).toBe(true);
+    if (homeFaq.success) {
+      expect(homeFaq.data.event_id).toBeNull();
+      expect(homeFaq.data.template_id).toBeNull();
+    }
+
+    const eventFaq = faqSchema.safeParse({
+      question: "Dapat rekaman?",
+      answer: "Ya, dibagikan setelah sesi.",
+      is_published: true,
+      event_id: eventUuid,
+      template_id: "",
+    });
+    expect(eventFaq.success).toBe(true);
+
+    const bothScopes = faqSchema.safeParse({
+      question: "Bisa keduanya?",
+      answer: "Tidak.",
+      is_published: true,
+      event_id: eventUuid,
+      template_id: templateUuid,
+    });
+    expect(bothScopes.success).toBe(false);
+  });
+
+  it("validates siteLinksSchema admin_whatsapp_url https requirement (F-18)", () => {
+    const baseLinks = {
+      whatsapp_url: "https://chat.whatsapp.com/pci",
+      instagram_url: "https://instagram.com/productcommunityid",
+      instagram_handle: "@productcommunityid",
+      linkedin_url: "https://linkedin.com/company/productcommunityid",
+    };
+
+    const okWithAdminWa = siteLinksSchema.safeParse({
+      ...baseLinks,
+      admin_whatsapp_url: "https://wa.me/6281234567890",
+    });
+    expect(okWithAdminWa.success).toBe(true);
+    if (okWithAdminWa.success) {
+      expect(okWithAdminWa.data.admin_whatsapp_url).toBe(
+        "https://wa.me/6281234567890",
+      );
+    }
+
+    const okBlankAdminWa = siteLinksSchema.safeParse({
+      ...baseLinks,
+      admin_whatsapp_url: "",
+    });
+    expect(okBlankAdminWa.success).toBe(true);
+    if (okBlankAdminWa.success) {
+      expect(okBlankAdminWa.data.admin_whatsapp_url).toBeNull();
+    }
+
+    const badAdminWa = siteLinksSchema.safeParse({
+      ...baseLinks,
+      admin_whatsapp_url: "http://wa.me/6281234567890",
+    });
+    expect(badAdminWa.success).toBe(false);
+    if (!badAdminWa.success) {
+      expect(
+        badAdminWa.error.issues.some((i) => i.path[0] === "admin_whatsapp_url"),
+      ).toBe(true);
     }
   });
 });

@@ -8,7 +8,12 @@ import {
   fromZod,
   type ActionResult,
 } from "@/features/admin/ui/action-result";
-import { nextSortOrder, swapSortOrder } from "@/features/admin/ui/sort";
+import {
+  nextSortOrder,
+  swapSortOrder,
+  swapSortOrderInRows,
+} from "@/features/admin/ui/sort";
+import { removeImage, uploadImage } from "@/features/admin/ui/storage";
 import {
   activitySchema,
   eventCategorySchema,
@@ -17,10 +22,54 @@ import {
 
 export async function saveActivity(formData: FormData): Promise<ActionResult> {
   await requireStaff();
-  const parsed = activitySchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return fromZod(parsed.error);
-  const { id, ...values } = parsed.data;
+  const rawId = formData.get("id");
+  const id = typeof rawId === "string" && rawId.trim() !== "" ? rawId.trim() : undefined;
+  const file = formData.get("image");
+  const hasFile = file instanceof File && file.size > 0;
+  const removeExistingImage =
+    formData.get("remove_image") === "on" ||
+    formData.get("remove_image") === "true";
+
   const supabase = await createServerAuthClient();
+  let oldPath: string | null = null;
+  if (id) {
+    const { data: existing, error: fetchError } = await supabase
+      .from("activities")
+      .select("image_path")
+      .eq("id", id)
+      .maybeSingle();
+    if (fetchError) return fail(fetchError);
+    oldPath = existing?.image_path ?? null;
+  }
+
+  const effectiveExistingPath = removeExistingImage ? null : oldPath;
+  const parsed = activitySchema.safeParse({
+    id,
+    emoji: formData.get("emoji"),
+    title: formData.get("title"),
+    description: formData.get("description"),
+    image_path: effectiveExistingPath,
+    image_caption: formData.get("image_caption"),
+    has_new_image: hasFile,
+  });
+  if (!parsed.success) return fromZod(parsed.error);
+
+  let nextImagePath: string | null = effectiveExistingPath;
+  if (hasFile) {
+    const uploaded = await uploadImage(file, "activities");
+    if (!uploaded.ok) {
+      return { ok: false, code: "invalid", message: uploaded.message };
+    }
+    nextImagePath = uploaded.path;
+  }
+
+  const values = {
+    emoji: parsed.data.emoji,
+    title: parsed.data.title,
+    description: parsed.data.description,
+    image_path: nextImagePath,
+    image_caption: nextImagePath ? parsed.data.image_caption : null,
+  };
 
   const { error } = id
     ? await supabase.from("activities").update(values).eq("id", id)
@@ -29,7 +78,15 @@ export async function saveActivity(formData: FormData): Promise<ActionResult> {
         sort_order: await nextSortOrder(supabase, "activities"),
       });
 
-  if (error) return fail(error);
+  if (error) {
+    if (hasFile) await removeImage(nextImagePath);
+    return fail(error);
+  }
+
+  if ((hasFile || removeExistingImage) && oldPath && oldPath !== nextImagePath) {
+    await removeImage(oldPath);
+  }
+
   revalidateTag("activities", "max");
   revalidatePath("/admin/activities");
   return { ok: true };
@@ -38,8 +95,15 @@ export async function saveActivity(formData: FormData): Promise<ActionResult> {
 export async function removeActivity(id: string): Promise<ActionResult> {
   await requireStaff();
   const supabase = await createServerAuthClient();
+  const { data: existing } = await supabase
+    .from("activities")
+    .select("image_path")
+    .eq("id", id)
+    .maybeSingle();
+
   const { error } = await supabase.from("activities").delete().eq("id", id);
   if (error) return fail(error);
+  await removeImage(existing?.image_path);
   revalidateTag("activities", "max");
   revalidatePath("/admin/activities");
   return { ok: true };
@@ -94,7 +158,29 @@ export async function movePartner(
 ): Promise<ActionResult> {
   await requireStaff();
   const supabase = await createServerAuthClient();
-  const res = await swapSortOrder(supabase, "partners", id, direction);
+  const { data: target, error: targetError } = await supabase
+    .from("partners")
+    .select("id, kind")
+    .eq("id", id)
+    .maybeSingle();
+  if (targetError) return fail(targetError);
+  if (!target) return { ok: true };
+
+  const { data: rows, error: listError } = await supabase
+    .from("partners")
+    .select("id, sort_order")
+    .eq("kind", target.kind)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (listError || !rows) return fail(listError ?? {});
+
+  const res = await swapSortOrderInRows(
+    supabase,
+    "partners",
+    rows,
+    id,
+    direction,
+  );
   if (!res.ok) return res;
   revalidateTag("partners", "max");
   revalidatePath("/admin/partners");

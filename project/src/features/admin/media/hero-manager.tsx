@@ -13,9 +13,19 @@ import { ImageUpload } from "@/features/admin/ui/image-upload";
 import { EmptyState } from "@/features/admin/ui/empty-state";
 import { FormDialog } from "@/features/admin/ui/form/form-dialog";
 import { Field, FieldGrid } from "@/features/admin/ui/form/fields";
-import { AdminInput, CheckboxCard } from "@/features/admin/ui/form/controls";
+import {
+  AdminInput,
+  AdminSelect,
+  CheckboxCard,
+} from "@/features/admin/ui/form/controls";
 import { adminFocusRing } from "@/features/admin/ui/styles";
 import { cn } from "@/lib/utils";
+import {
+  MAX_STATS_PER_SCOPE,
+  SITE_STAT_SCOPES,
+  SITE_STAT_SCOPE_LABELS,
+  type SiteStatScope,
+} from "@/features/admin/media/schemas";
 import {
   moveHeroSlide,
   moveSiteStat,
@@ -33,6 +43,7 @@ export function HeroManager({
   stats: Tables<"site_stats">[];
 }) {
   const [tab, setTab] = useState<"slides" | "stats">("slides");
+  const [selectedScope, setSelectedScope] = useState<SiteStatScope>("home");
 
   // Slide states
   const [slideOpen, setSlideOpen] = useState(false);
@@ -92,6 +103,13 @@ export function HeroManager({
     });
   }
 
+  const statsByScope = {
+    home: stats.filter((s) => s.scope === "home"),
+    events: stats.filter((s) => s.scope === "events"),
+    templates: stats.filter((s) => s.scope === "templates"),
+  };
+  const scopedStats = statsByScope[selectedScope];
+
   return (
     <div className="space-y-6">
       <div className="inline-flex rounded-full bg-admin-surface p-1">
@@ -119,7 +137,7 @@ export function HeroManager({
               : "text-admin-text-secondary hover:text-admin-ink",
           )}
         >
-          Statistik ({stats.length}/4)
+          Statistik ({stats.length})
         </button>
       </div>
 
@@ -203,7 +221,32 @@ export function HeroManager({
       ) : (
         <div className="space-y-6">
           <TableToolbar
-            addLabel={stats.length < 4 ? "Tambah Statistik" : undefined}
+            filters={
+              <div className="inline-flex flex-wrap rounded-full bg-admin-surface p-1">
+                {SITE_STAT_SCOPES.map((scope) => (
+                  <button
+                    key={scope}
+                    type="button"
+                    onClick={() => setSelectedScope(scope)}
+                    className={cn(
+                      "h-9 cursor-pointer rounded-full px-4 admin-text-label transition-colors active:opacity-90",
+                      adminFocusRing,
+                      selectedScope === scope
+                        ? "bg-admin-ink text-admin-on-ink"
+                        : "text-admin-text-secondary hover:text-admin-ink",
+                    )}
+                  >
+                    {SITE_STAT_SCOPE_LABELS[scope]} ({statsByScope[scope].length}/
+                    {MAX_STATS_PER_SCOPE})
+                  </button>
+                ))}
+              </div>
+            }
+            addLabel={
+              scopedStats.length < MAX_STATS_PER_SCOPE
+                ? "Tambah Statistik"
+                : undefined
+            }
             onAdd={() => {
               setErrorMessage(null);
               setFieldErrors({});
@@ -213,9 +256,10 @@ export function HeroManager({
           />
 
           <DataTable
-            rows={stats}
+            rows={scopedStats}
             getRowKey={(r) => r.id}
-            emptyTitle="Belum ada statistik"
+            emptyTitle={`Belum ada statistik untuk ${SITE_STAT_SCOPE_LABELS[selectedScope]}`}
+            emptyDescription={`Maksimal ${MAX_STATS_PER_SCOPE} statistik per halaman.`}
             columns={[
               {
                 key: "value",
@@ -239,7 +283,7 @@ export function HeroManager({
                 cell: (row, idx) => (
                   <SortButtons
                     isFirst={idx === 0}
-                    isLast={idx === stats.length - 1}
+                    isLast={idx === scopedStats.length - 1}
                     disabled={isPending}
                     onMove={(dir) =>
                       startTransition(async () => {
@@ -366,6 +410,24 @@ export function HeroManager({
         {editingStat && (
           <input type="hidden" name="id" value={editingStat.id} />
         )}
+        <Field
+          label="Halaman"
+          htmlFor="stat-scope"
+          required
+          error={fieldErrors.scope}
+        >
+          <AdminSelect
+            id="stat-scope"
+            name="scope"
+            defaultValue={editingStat?.scope ?? selectedScope}
+          >
+            {SITE_STAT_SCOPES.map((scope) => (
+              <option key={scope} value={scope}>
+                {SITE_STAT_SCOPE_LABELS[scope]}
+              </option>
+            ))}
+          </AdminSelect>
+        </Field>
         <Field
           label="Angka"
           htmlFor="stat-value"

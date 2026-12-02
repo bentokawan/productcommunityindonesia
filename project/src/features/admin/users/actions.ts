@@ -72,10 +72,23 @@ export async function inviteCmsUser(formData: FormData): Promise<ActionResult> {
   return { ok: true };
 }
 
+const userIdSchema = z.string().uuid("ID pengguna tidak valid.");
+
 export async function updateCmsUser(formData: FormData): Promise<ActionResult> {
-  await requireAdmin();
+  const staff = await requireAdmin();
   const parsed = updateUserSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fromZod(parsed.error);
+
+  if (
+    parsed.data.user_id === staff.userId &&
+    (!parsed.data.is_active || parsed.data.role !== "admin")
+  ) {
+    return {
+      ok: false,
+      code: "forbidden",
+      message: "Kamu tidak bisa menonaktifkan atau menurunkan role akunmu sendiri.",
+    };
+  }
 
   const supabase = await createServerAuthClient();
   const { error } = await supabase
@@ -93,19 +106,38 @@ export async function updateCmsUser(formData: FormData): Promise<ActionResult> {
 }
 
 export async function removeCmsUser(userId: string): Promise<ActionResult> {
-  await requireAdmin();
+  const staff = await requireAdmin();
+  const parsedId = userIdSchema.safeParse(userId);
+  if (!parsedId.success) {
+    return {
+      ok: false,
+      code: "invalid",
+      message: "ID pengguna tidak valid.",
+    };
+  }
+
+  if (parsedId.data === staff.userId) {
+    return {
+      ok: false,
+      code: "forbidden",
+      message: "Kamu tidak bisa menghapus akunmu sendiri.",
+    };
+  }
+
   const supabase = await createServerAuthClient();
 
   // Delete profile first so private.guard_last_admin() protects the last active admin
   const { error: profileError } = await supabase
     .from("profiles")
     .delete()
-    .eq("user_id", userId);
+    .eq("user_id", parsedId.data);
 
   if (profileError) return fail(profileError);
 
   const adminClient = createAdminServiceClient();
-  const { error: authError } = await adminClient.auth.admin.deleteUser(userId);
+  const { error: authError } = await adminClient.auth.admin.deleteUser(
+    parsedId.data,
+  );
   if (authError) {
     return {
       ok: false,

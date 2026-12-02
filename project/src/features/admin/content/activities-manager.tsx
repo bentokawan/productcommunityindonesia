@@ -3,14 +3,20 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import type { Tables } from "@/lib/supabase/database.types";
+import { publicUrl } from "@/lib/supabase/storage";
 import { DataTable } from "@/features/admin/ui/data-table";
 import { TableToolbar } from "@/features/admin/ui/table-toolbar";
 import { SortButtons } from "@/features/admin/ui/sort-buttons";
 import { RowActions } from "@/features/admin/ui/row-actions";
 import { DeleteDialog } from "@/features/admin/ui/delete-dialog";
+import { ImageUpload } from "@/features/admin/ui/image-upload";
 import { FormDialog } from "@/features/admin/ui/form/form-dialog";
 import { Field } from "@/features/admin/ui/form/fields";
-import { AdminInput, AdminTextarea } from "@/features/admin/ui/form/controls";
+import {
+  AdminInput,
+  AdminTextarea,
+  CheckboxCard,
+} from "@/features/admin/ui/form/controls";
 import {
   moveActivity,
   removeActivity,
@@ -82,14 +88,30 @@ export function ActivitiesManager({
             header: "Kegiatan",
             cell: (row) => (
               <div className="flex items-center gap-3">
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-admin-textarea bg-admin-surface text-xl leading-none">
-                  {row.emoji}
-                </span>
+                {row.image_path ? (
+                  <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-admin-textarea border border-admin-line bg-admin-surface">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={publicUrl(row.image_path)}
+                      alt={row.image_caption ?? row.title}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                ) : (
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-admin-textarea bg-admin-surface text-xl leading-none">
+                    {row.emoji ?? "•"}
+                  </span>
+                )}
                 <div>
                   <p className="font-medium text-admin-ink">{row.title}</p>
                   <p className="line-clamp-1 admin-text-chip font-normal text-admin-text-secondary">
                     {row.description}
                   </p>
+                  {row.image_caption && (
+                    <p className="mt-0.5 admin-text-chip font-normal text-admin-text-faint">
+                      Caption: {row.image_caption}
+                    </p>
+                  )}
                 </div>
               </div>
             ),
@@ -149,11 +171,49 @@ export function ActivitiesManager({
         onSubmit={handleSave}
       >
         {editing && <input type="hidden" name="id" value={editing.id} />}
-        <Field label="Emoji" htmlFor="act-emoji" required error={fieldErrors.emoji}>
+        <Field
+          label="Foto Kegiatan (opsional)"
+          hint="Isi foto atau emoji (minimal salah satu). Disimpan ke folder activities/."
+        >
+          <ImageUpload
+            key={editing?.id ?? "new-activity"}
+            name="image"
+            currentPath={editing?.image_path}
+            maxDimension={1200}
+            cropAspect={4 / 3}
+            cropAspectLabel="4:3"
+          />
+        </Field>
+        {editing?.image_path && (
+          <CheckboxCard
+            id="act-remove-image"
+            name="remove_image"
+            label="Hapus foto saat ini"
+            description="Pastikan emoji terisi jika ingin menghapus foto."
+            defaultChecked={false}
+          />
+        )}
+        <Field
+          label="Caption Foto (opsional)"
+          htmlFor="act-caption"
+          error={fieldErrors.image_caption}
+        >
+          <AdminInput
+            id="act-caption"
+            name="image_caption"
+            maxLength={60}
+            defaultValue={editing?.image_caption ?? ""}
+            placeholder="Mis. Meetup Jakarta 2026"
+          />
+        </Field>
+        <Field
+          label="Emoji (opsional jika ada foto)"
+          htmlFor="act-emoji"
+          error={fieldErrors.emoji}
+        >
           <AdminInput
             id="act-emoji"
             name="emoji"
-            required
             maxLength={8}
             defaultValue={editing?.emoji ?? ""}
             placeholder="Mis. 🎙️"

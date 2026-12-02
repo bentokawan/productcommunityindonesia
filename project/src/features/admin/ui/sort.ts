@@ -28,19 +28,13 @@ export async function nextSortOrder(
   return maxOrder + 1;
 }
 
-export async function swapSortOrder(
+export async function swapSortOrderInRows(
   supabase: SupabaseClient<Database>,
   table: SortableTable,
+  rows: ReadonlyArray<{ id: string; sort_order: number }>,
   id: string,
   direction: "up" | "down",
 ): Promise<ActionResult> {
-  const { data: rows, error } = await supabase
-    .from(table)
-    .select("id, sort_order")
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: true });
-
-  if (error || !rows) return fail(error ?? {});
   const i = rows.findIndex((r) => r.id === id);
   const j = direction === "up" ? i - 1 : i + 1;
   const a = rows[i];
@@ -63,4 +57,20 @@ export async function swapSortOrder(
   if (res2.error) return fail(res2.error);
 
   return { ok: true };
+}
+
+export async function swapSortOrder(
+  supabase: SupabaseClient<Database>,
+  table: SortableTable,
+  id: string,
+  direction: "up" | "down",
+): Promise<ActionResult> {
+  const { data: rows, error } = await supabase
+    .from(table)
+    .select("id, sort_order")
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+
+  if (error || !rows) return fail(error ?? {});
+  return swapSortOrderInRows(supabase, table, rows, id, direction);
 }
