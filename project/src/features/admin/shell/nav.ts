@@ -11,6 +11,8 @@ export type NavIcon =
   | "help"
   | "video"
   | "tag"
+  | "file-text"
+  | "layers"
   | "settings"
   | "link"
   | "shield"
@@ -109,8 +111,28 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    id: "template",
+    label: "Template",
+    href: "/admin/templates",
+    icon: "file-text",
+    modules: [
+      {
+        label: "Semua Template",
+        href: "/admin/templates",
+        icon: "file-text",
+        description: "Template kerja PM yang tampil di katalog /template.",
+      },
+      {
+        label: "Paket Bundle",
+        href: "/admin/template-bundles",
+        icon: "layers",
+        description: "Paket bundling beberapa template dengan harga hemat.",
+      },
+    ],
+  },
+  {
     id: "user-activity",
-    label: "User Activity",
+    label: "Log Aktivitas",
     href: "/admin/audit-log",
     icon: "activity",
     roles: ["admin"],

@@ -11,6 +11,8 @@ export type CmsModule =
   | "faqs"
   | "events"
   | "event_categories"
+  | "templates"
+  | "template_bundles"
   | "settings"
   | "users"
   | "audit_log"
@@ -49,6 +51,8 @@ export const ROLE_PERMISSIONS: Record<
     team: FULL_CONTENT_ACTIONS,
     faqs: FULL_CONTENT_ACTIONS,
     events: ["read", "create", "update", "delete", "publish"],
+    templates: FULL_CONTENT_ACTIONS,
+    template_bundles: FULL_CONTENT_ACTIONS,
     account: ["read", "update"],
   },
   admin: {
@@ -62,6 +66,8 @@ export const ROLE_PERMISSIONS: Record<
     faqs: FULL_CONTENT_ACTIONS,
     events: ["read", "create", "update", "delete", "publish"],
     event_categories: LIST_CONTENT_ACTIONS,
+    templates: FULL_CONTENT_ACTIONS,
+    template_bundles: FULL_CONTENT_ACTIONS,
     settings: ["read", "update"],
     users: ["read", "create", "update", "delete"],
     audit_log: ["read"],

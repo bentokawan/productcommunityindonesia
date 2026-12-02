@@ -63,7 +63,7 @@ export default async function AdminDashboardPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-6">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-6">
           <Link
             href="/admin/events"
             className={cn(
@@ -76,6 +76,21 @@ export default async function AdminDashboardPage() {
             </span>
             <span className="mt-4 admin-text-display text-admin-ink">
               {data.metrics.events}
+            </span>
+          </Link>
+
+          <Link
+            href="/admin/templates"
+            className={cn(
+              "flex flex-col justify-between rounded-admin-card border border-admin-line bg-admin-canvas p-6 transition-colors hover:bg-admin-surface active:bg-admin-surface-muted",
+              adminFocusRing,
+            )}
+          >
+            <span className="admin-text-label text-admin-text-secondary">
+              Template terbit
+            </span>
+            <span className="mt-4 admin-text-display text-admin-ink">
+              {data.metrics.templates}
             </span>
           </Link>
 

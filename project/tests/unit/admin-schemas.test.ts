@@ -11,6 +11,7 @@ import {
   loginSchema,
   usernameToAuthEmail,
 } from "@/features/admin/auth/schema";
+import { parseList, parseObjectList } from "@/features/admin/ui/form/parse-list";
 
 describe("CMS zod schemas", () => {
   it("validates FAQ schema and checkbox coercion", () => {
@@ -106,5 +107,64 @@ describe("CMS zod schemas", () => {
     expect(usernameToAuthEmail("user@example.com")).toBe("user@example.com");
     expect(formatAuthIdentity("adminpci@cms.pci.id")).toBe("@adminpci");
     expect(formatAuthIdentity("user@example.com")).toBe("user@example.com");
+  });
+
+  it("parses string lists from FormData, strips empty items, and enforces limits in Indonesian", () => {
+    const indexed = new FormData();
+    indexed.append("benefits[0]", "  a  ");
+    indexed.append("benefits[1]", "   ");
+    indexed.append("benefits[2]", "b");
+    expect(parseList(indexed, "benefits")).toEqual({ ok: true, items: ["a", "b"] });
+
+    const brackets = new FormData();
+    brackets.append("benefits[]", "a");
+    brackets.append("benefits[]", "");
+    expect(parseList(brackets, "benefits")).toEqual({ ok: true, items: ["a"] });
+
+    const tooMany = new FormData();
+    for (let i = 0; i < 9; i++) {
+      tooMany.append(`benefits[${i}]`, `item ${i + 1}`);
+    }
+    const maxRes = parseList(tooMany, "benefits");
+    expect(maxRes.ok).toBe(false);
+    if (!maxRes.ok) {
+      expect(maxRes.error).toMatch(/maksimal 8/i);
+    }
+
+    const tooLong = new FormData();
+    tooLong.append("benefits[]", "x".repeat(21));
+    const lenRes = parseList(tooLong, "benefits", { itemMax: 20 });
+    expect(lenRes.ok).toBe(false);
+    if (!lenRes.ok) {
+      expect(lenRes.error).toMatch(/maksimal 20 karakter/i);
+    }
+  });
+
+  it("parses object lists from FormData JSON and drops empty objects", () => {
+    const fd = new FormData();
+    fd.set(
+      "agenda",
+      JSON.stringify([
+        { title: "Pembukaan", description: "Intro singkat" },
+        { title: "   ", description: "" },
+        { title: "Sesi utama", description: "Materi inti" },
+      ]),
+    );
+    const res = parseObjectList<{ title: string; description: string }>(fd, "agenda");
+    expect(res).toEqual({
+      ok: true,
+      items: [
+        { title: "Pembukaan", description: "Intro singkat" },
+        { title: "Sesi utama", description: "Materi inti" },
+      ],
+    });
+
+    const bad = new FormData();
+    bad.set("agenda", "{not-json");
+    const badRes = parseObjectList(bad, "agenda");
+    expect(badRes.ok).toBe(false);
+    if (!badRes.ok) {
+      expect(badRes.error).toMatch(/tidak valid/i);
+    }
   });
 });

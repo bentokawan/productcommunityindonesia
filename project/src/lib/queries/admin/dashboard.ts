@@ -6,22 +6,39 @@ import type { AdminRole } from "@/features/admin/shell/nav";
 export async function getDashboardData(role: AdminRole) {
   const supabase = await createServerAuthClient();
 
-  const [eventsRes, faqsRes, teamRes, slidesRes, logsRes] = await Promise.all([
-    supabase
-      .from("events")
-      .select("id, title, edition_label, starts_at, is_published, poster_path, instagram_url")
-      .order("starts_at", { ascending: false }),
-    supabase.from("faqs").select("id, is_published"),
-    supabase.from("team_members").select("id, is_published"),
-    supabase.from("hero_slides").select("id, alt, caption, is_published"),
-    role === "admin"
-      ? supabase
-          .from("audit_logs")
-          .select("id, table_name, action, record_id, created_at")
-          .order("created_at", { ascending: false })
-          .limit(10)
-      : Promise.resolve({ data: [] }),
-  ]);
+  const [eventsRes, templatesRes, faqsRes, teamRes, slidesRes, logsRes] =
+    await Promise.all([
+      supabase
+        .from("events")
+        .select("id, title, edition_label, starts_at, is_published, poster_path, instagram_url")
+        .order("starts_at", { ascending: false }),
+      supabase.from("templates").select("id, is_published"),
+      supabase.from("faqs").select("id, is_published"),
+      supabase.from("team_members").select("id, is_published"),
+      supabase.from("hero_slides").select("id, alt, caption, is_published"),
+      role === "admin"
+        ? supabase
+            .from("audit_logs")
+            .select("id, table_name, action, record_id, created_at")
+            .order("created_at", { ascending: false })
+            .limit(10)
+        : Promise.resolve({ data: [], error: null }),
+    ]);
+
+  const queryErrors = [
+    eventsRes.error,
+    templatesRes.error,
+    faqsRes.error,
+    teamRes.error,
+    slidesRes.error,
+    logsRes.error,
+  ].filter(Boolean);
+
+  if (queryErrors.length > 0) {
+    throw new Error(
+      `Gagal memuat ringkasan dashboard: ${queryErrors.map((e) => e!.message).join("; ")}`,
+    );
+  }
 
   const events = eventsRes.data ?? [];
   const nowMs = Date.now();
@@ -34,6 +51,9 @@ export async function getDashboardData(role: AdminRole) {
       )[0] ?? null;
 
   const publishedEventsCount = events.filter((e) => e.is_published).length;
+  const publishedTemplatesCount = (templatesRes.data ?? []).filter(
+    (t) => t.is_published,
+  ).length;
   const publishedFaqsCount = (faqsRes.data ?? []).filter(
     (f) => f.is_published,
   ).length;
@@ -70,6 +90,7 @@ export async function getDashboardData(role: AdminRole) {
       : null,
     metrics: {
       events: publishedEventsCount,
+      templates: publishedTemplatesCount,
       faqs: publishedFaqsCount,
       team: publishedTeamCount,
     },
