@@ -22,6 +22,7 @@ export type Database = {
           id: string
           image_caption: string | null
           image_path: string | null
+          is_published: boolean
           sort_order: number
           title: string
           updated_at: string
@@ -33,6 +34,7 @@ export type Database = {
           id?: string
           image_caption?: string | null
           image_path?: string | null
+          is_published?: boolean
           sort_order?: number
           title: string
           updated_at?: string
@@ -44,6 +46,7 @@ export type Database = {
           id?: string
           image_caption?: string | null
           image_path?: string | null
+          is_published?: boolean
           sort_order?: number
           title?: string
           updated_at?: string
@@ -88,6 +91,7 @@ export type Database = {
           created_at: string
           description: string
           id: string
+          is_published: boolean
           logo_path: string
           name: string
           sort_order: number
@@ -97,6 +101,7 @@ export type Database = {
           created_at?: string
           description: string
           id?: string
+          is_published?: boolean
           logo_path: string
           name: string
           sort_order?: number
@@ -106,6 +111,7 @@ export type Database = {
           created_at?: string
           description?: string
           id?: string
+          is_published?: boolean
           logo_path?: string
           name?: string
           sort_order?: number

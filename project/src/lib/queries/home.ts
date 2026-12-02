@@ -92,6 +92,7 @@ export const getActivities = unstable_cache(
       const { data, error } = await supabase
         .from("activities")
         .select("*")
+        .eq("is_published", true)
         .order("sort_order", { ascending: true })
         .order("created_at", { ascending: true });
       if (error || !data) {
@@ -115,6 +116,7 @@ export const getCommunityGroups = unstable_cache(
       const { data, error } = await supabase
         .from("community_groups")
         .select("*")
+        .eq("is_published", true)
         .order("sort_order", { ascending: true })
         .order("created_at", { ascending: true });
       if (error || !data) {
