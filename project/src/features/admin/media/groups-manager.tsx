@@ -10,6 +10,7 @@ import { RowActions } from "@/features/admin/ui/row-actions";
 import { DeleteDialog } from "@/features/admin/ui/delete-dialog";
 import { ImageUpload } from "@/features/admin/ui/image-upload";
 import { EmptyState } from "@/features/admin/ui/empty-state";
+import { MediaCard, MediaCardGrid } from "@/features/admin/ui/media-card";
 import { PublishToggle } from "@/features/admin/ui/publish-toggle";
 import { FormDialog } from "@/features/admin/ui/form/form-dialog";
 import { Field } from "@/features/admin/ui/form/fields";
@@ -17,7 +18,9 @@ import {
   AdminInput,
   AdminTextarea,
   CheckboxCard,
+  adminFocusRing,
 } from "@/features/admin/ui/form/controls";
+import { cn } from "@/lib/utils";
 import {
   moveCommunityGroup,
   removeCommunityGroup,
@@ -41,6 +44,7 @@ export function GroupsManager({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
   const [isPending, startTransition] = useTransition();
   const [optimisticRows, setOptimisticPublished] = useOptimistic(
     initialRows,
@@ -49,6 +53,18 @@ export function GroupsManager({
         r.id === update.id ? { ...r, is_published: update.is_published } : r,
       ),
   );
+
+  const counts = {
+    all: optimisticRows.length,
+    active: optimisticRows.filter((r) => r.is_published).length,
+    inactive: optimisticRows.filter((r) => !r.is_published).length,
+  };
+  const filteredRows =
+    statusFilter === "all"
+      ? optimisticRows
+      : optimisticRows.filter((r) =>
+          statusFilter === "active" ? r.is_published : !r.is_published,
+        );
 
   function handleTogglePublished(
     group: Tables<"community_groups">,
@@ -90,6 +106,33 @@ export function GroupsManager({
   return (
     <div className="space-y-6">
       <TableToolbar
+        filters={
+          <div className="inline-flex flex-wrap rounded-full bg-admin-surface p-1">
+            {(
+              [
+                { id: "all", label: `Semua (${counts.all})` },
+                { id: "active", label: `Aktif (${counts.active})` },
+                { id: "inactive", label: `Nonaktif (${counts.inactive})` },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setStatusFilter(opt.id)}
+                className={cn(
+                  "h-9 cursor-pointer rounded-full px-4 admin-text-label transition-colors active:opacity-90",
+                  adminFocusRing,
+                  statusFilter === opt.id
+                    ? "bg-admin-ink text-admin-on-ink"
+                    : "text-admin-text-secondary hover:text-admin-ink",
+                )}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        }
+        activeFilterCount={statusFilter === "all" ? 0 : 1}
         addLabel="Tambah Grup"
         onAdd={() => {
           setErrorMessage(null);
@@ -99,71 +142,64 @@ export function GroupsManager({
         }}
       />
 
-      {optimisticRows.length === 0 ? (
-        <EmptyState title="Belum ada grup komunitas" />
+      {filteredRows.length === 0 ? (
+        <EmptyState
+          title={
+            optimisticRows.length === 0
+              ? "Belum ada grup komunitas"
+              : "Tidak ada grup di filter ini"
+          }
+        />
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {optimisticRows.map((group, idx) => (
-            <div
+        <MediaCardGrid>
+          {filteredRows.map((group, idx) => (
+            <MediaCard
               key={group.id}
-              className="flex flex-col overflow-hidden rounded-admin-inner border border-admin-line bg-admin-canvas"
-            >
-              <div className="relative aspect-square w-full shrink-0 overflow-hidden bg-admin-surface">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={publicUrl(group.logo_path)}
-                  alt={group.name}
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-              </div>
-              <div className="flex flex-1 flex-col justify-between p-4">
-                <div>
-                  <h3 className="truncate font-medium text-admin-ink">
-                    {group.name}
-                  </h3>
-                  <p className="mt-1 line-clamp-2 admin-text-label font-normal text-admin-text-secondary">
-                    {group.description}
-                  </p>
-                  <div className="mt-3">
-                    <PublishToggle
-                      checked={group.is_published}
-                      pending={pendingId === group.id}
-                      onCheckedChange={(next) =>
-                        handleTogglePublished(group, next)
+              imageUrl={publicUrl(group.logo_path)}
+              imageAlt={group.name}
+              title={group.name}
+              subtitle={group.description}
+              inactive={!group.is_published}
+              footer={
+                <div className="space-y-2.5">
+                  <PublishToggle
+                    checked={group.is_published}
+                    pending={pendingId === group.id}
+                    onCheckedChange={(next) =>
+                      handleTogglePublished(group, next)
+                    }
+                    label={group.name}
+                  />
+                  <div className="flex items-center justify-between gap-2">
+                    <SortButtons
+                      isFirst={idx === 0}
+                      isLast={idx === filteredRows.length - 1}
+                      disabled={isPending || statusFilter !== "all"}
+                      onMove={(dir) =>
+                        startTransition(async () => {
+                          const res = await moveCommunityGroup(group.id, dir);
+                          if (!res.ok) toast.error(res.message);
+                        })
                       }
-                      label={group.name}
+                    />
+                    <RowActions
+                      onEdit={() => {
+                        setErrorMessage(null);
+                        setFieldErrors({});
+                        setEditing(group);
+                        setOpen(true);
+                      }}
+                      onDelete={() => {
+                        setDeleteError(null);
+                        setDeleting(group);
+                      }}
                     />
                   </div>
                 </div>
-                <div className="mt-4 flex items-center justify-between border-t border-admin-line pt-3">
-                  <SortButtons
-                    isFirst={idx === 0}
-                    isLast={idx === optimisticRows.length - 1}
-                    disabled={isPending}
-                    onMove={(dir) =>
-                      startTransition(async () => {
-                        const res = await moveCommunityGroup(group.id, dir);
-                        if (!res.ok) toast.error(res.message);
-                      })
-                    }
-                  />
-                  <RowActions
-                    onEdit={() => {
-                      setErrorMessage(null);
-                      setFieldErrors({});
-                      setEditing(group);
-                      setOpen(true);
-                    }}
-                    onDelete={() => {
-                      setDeleteError(null);
-                      setDeleting(group);
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
+              }
+            />
           ))}
-        </div>
+        </MediaCardGrid>
       )}
 
       <FormDialog

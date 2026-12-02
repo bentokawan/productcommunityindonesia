@@ -142,40 +142,43 @@ export function HeroManager({
   };
   const scopedStats = statsByScope[selectedScope];
 
+  const tabSwitcher = (
+    <div className="inline-flex rounded-full bg-admin-surface p-1">
+      <button
+        type="button"
+        onClick={() => setTab("slides")}
+        className={cn(
+          "h-9 cursor-pointer rounded-full px-4 admin-text-label transition-colors active:opacity-90",
+          adminFocusRing,
+          tab === "slides"
+            ? "bg-admin-ink text-admin-on-ink"
+            : "text-admin-text-secondary hover:text-admin-ink",
+        )}
+      >
+        Slide ({slides.length})
+      </button>
+      <button
+        type="button"
+        onClick={() => setTab("stats")}
+        className={cn(
+          "h-9 cursor-pointer rounded-full px-4 admin-text-label transition-colors active:opacity-90",
+          adminFocusRing,
+          tab === "stats"
+            ? "bg-admin-ink text-admin-on-ink"
+            : "text-admin-text-secondary hover:text-admin-ink",
+        )}
+      >
+        Statistik ({stats.length})
+      </button>
+    </div>
+  );
+
   return (
     <div className="space-y-6">
-      <div className="inline-flex rounded-full bg-admin-surface p-1">
-        <button
-          type="button"
-          onClick={() => setTab("slides")}
-          className={cn(
-            "h-10 cursor-pointer rounded-full px-5 admin-text-body font-medium transition-colors active:opacity-90",
-            adminFocusRing,
-            tab === "slides"
-              ? "bg-admin-ink text-admin-on-ink"
-              : "text-admin-text-secondary hover:text-admin-ink",
-          )}
-        >
-          Slide ({slides.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab("stats")}
-          className={cn(
-            "h-10 cursor-pointer rounded-full px-5 admin-text-body font-medium transition-colors active:opacity-90",
-            adminFocusRing,
-            tab === "stats"
-              ? "bg-admin-ink text-admin-on-ink"
-              : "text-admin-text-secondary hover:text-admin-ink",
-          )}
-        >
-          Statistik ({stats.length})
-        </button>
-      </div>
-
       {tab === "slides" ? (
         <div className="space-y-6">
           <TableToolbar
+            filters={tabSwitcher}
             addLabel="Tambah Slide"
             onAdd={() => {
               setErrorMessage(null);
@@ -246,24 +249,27 @@ export function HeroManager({
         <div className="space-y-6">
           <TableToolbar
             filters={
-              <div className="inline-flex flex-wrap rounded-full bg-admin-surface p-1">
-                {SITE_STAT_SCOPES.map((scope) => (
-                  <button
-                    key={scope}
-                    type="button"
-                    onClick={() => setSelectedScope(scope)}
-                    className={cn(
-                      "h-9 cursor-pointer rounded-full px-4 admin-text-label transition-colors active:opacity-90",
-                      adminFocusRing,
-                      selectedScope === scope
-                        ? "bg-admin-ink text-admin-on-ink"
-                        : "text-admin-text-secondary hover:text-admin-ink",
-                    )}
-                  >
-                    {SITE_STAT_SCOPE_LABELS[scope]} ({statsByScope[scope].length}/
-                    {MAX_STATS_PER_SCOPE})
-                  </button>
-                ))}
+              <div className="flex flex-wrap items-center gap-3">
+                {tabSwitcher}
+                <div className="inline-flex flex-wrap rounded-full bg-admin-surface p-1">
+                  {SITE_STAT_SCOPES.map((scope) => (
+                    <button
+                      key={scope}
+                      type="button"
+                      onClick={() => setSelectedScope(scope)}
+                      className={cn(
+                        "h-9 cursor-pointer rounded-full px-4 admin-text-label transition-colors active:opacity-90",
+                        adminFocusRing,
+                        selectedScope === scope
+                          ? "bg-admin-ink text-admin-on-ink"
+                          : "text-admin-text-secondary hover:text-admin-ink",
+                      )}
+                    >
+                      {SITE_STAT_SCOPE_LABELS[scope]} (
+                      {statsByScope[scope].length}/{MAX_STATS_PER_SCOPE})
+                    </button>
+                  ))}
+                </div>
               </div>
             }
             addLabel={

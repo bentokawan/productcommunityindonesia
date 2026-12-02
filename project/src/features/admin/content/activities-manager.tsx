@@ -18,7 +18,9 @@ import {
   AdminInput,
   AdminTextarea,
   CheckboxCard,
+  adminFocusRing,
 } from "@/features/admin/ui/form/controls";
+import { cn } from "@/lib/utils";
 import {
   moveActivity,
   removeActivity,
@@ -38,6 +40,7 @@ export function ActivitiesManager({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
   const [isPending, startTransition] = useTransition();
   const [optimisticRows, setOptimisticPublished] = useOptimistic(
     initialRows,
@@ -46,6 +49,18 @@ export function ActivitiesManager({
         r.id === update.id ? { ...r, is_published: update.is_published } : r,
       ),
   );
+
+  const counts = {
+    all: optimisticRows.length,
+    active: optimisticRows.filter((r) => r.is_published).length,
+    inactive: optimisticRows.filter((r) => !r.is_published).length,
+  };
+  const filteredRows =
+    statusFilter === "all"
+      ? optimisticRows
+      : optimisticRows.filter((r) =>
+          statusFilter === "active" ? r.is_published : !r.is_published,
+        );
 
   function handleTogglePublished(row: Tables<"activities">, next: boolean) {
     setPendingId(row.id);
@@ -96,6 +111,33 @@ export function ActivitiesManager({
   return (
     <div className="space-y-6">
       <TableToolbar
+        filters={
+          <div className="inline-flex flex-wrap rounded-full bg-admin-surface p-1">
+            {(
+              [
+                { id: "all", label: `Semua (${counts.all})` },
+                { id: "active", label: `Aktif (${counts.active})` },
+                { id: "inactive", label: `Nonaktif (${counts.inactive})` },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setStatusFilter(opt.id)}
+                className={cn(
+                  "h-9 cursor-pointer rounded-full px-4 admin-text-label transition-colors active:opacity-90",
+                  adminFocusRing,
+                  statusFilter === opt.id
+                    ? "bg-admin-ink text-admin-on-ink"
+                    : "text-admin-text-secondary hover:text-admin-ink",
+                )}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        }
+        activeFilterCount={statusFilter === "all" ? 0 : 1}
         addLabel="Tambah Kegiatan"
         onAdd={() => {
           setErrorMessage(null);
@@ -105,14 +147,18 @@ export function ActivitiesManager({
         }}
       />
 
-      {optimisticRows.length === 0 ? (
+      {filteredRows.length === 0 ? (
         <EmptyState
-          title="Belum ada kegiatan"
+          title={
+            optimisticRows.length === 0
+              ? "Belum ada kegiatan"
+              : "Tidak ada kegiatan di filter ini"
+          }
           description="Tambahkan kartu kegiatan komunitas untuk ditampilkan di beranda."
         />
       ) : (
         <MediaCardGrid>
-          {optimisticRows.map((row, idx) => (
+          {filteredRows.map((row, idx) => (
             <MediaCard
               key={row.id}
               imageUrl={row.image_path ? publicUrl(row.image_path) : null}
@@ -132,8 +178,8 @@ export function ActivitiesManager({
                   <div className="flex items-center justify-between gap-2">
                     <SortButtons
                       isFirst={idx === 0}
-                      isLast={idx === optimisticRows.length - 1}
-                      disabled={isPending}
+                      isLast={idx === filteredRows.length - 1}
+                      disabled={isPending || statusFilter !== "all"}
                       onMove={(dir) =>
                         startTransition(async () => {
                           const res = await moveActivity(row.id, dir);
