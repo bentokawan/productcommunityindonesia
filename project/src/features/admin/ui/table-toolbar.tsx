@@ -2,11 +2,9 @@
 
 import type { ReactNode } from "react";
 import { Plus, Search } from "lucide-react";
+import { Input } from "@/components/admin-ui/input";
 import { cn } from "@/lib/utils";
-import {
-  adminFieldClass,
-  adminFocusRing,
-} from "@/features/admin/ui/form/controls";
+import { adminFocusRing } from "@/features/admin/ui/form/controls";
 
 export interface TableToolbarProps {
   search?: string;
@@ -36,13 +34,13 @@ export function TableToolbar({
               className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-admin-text-faint"
               aria-hidden="true"
             />
-            <input
+            <Input
               type="search"
               value={search ?? ""}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={searchPlaceholder}
               aria-label={searchPlaceholder}
-              className={cn(adminFieldClass, "pr-4 pl-10")}
+              className="pr-4 pl-10"
             />
           </div>
         )}

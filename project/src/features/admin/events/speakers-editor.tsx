@@ -232,17 +232,18 @@ export function SpeakersEditor({
                         id={`${row.id}-kind`}
                         value={row.kind}
                         disabled={disabled}
-                        onChange={(e) =>
+                        onValueChange={(val) =>
                           updateRow(
                             index,
                             "kind",
-                            e.target.value === "mentor" ? "mentor" : "speaker",
+                            val === "mentor" ? "mentor" : "speaker",
                           )
                         }
-                      >
-                        <option value="speaker">Pembicara</option>
-                        <option value="mentor">Mentor</option>
-                      </AdminSelect>
+                        options={[
+                          { value: "speaker", label: "Pembicara" },
+                          { value: "mentor", label: "Mentor" },
+                        ]}
+                      />
                     </div>
                   )}
 

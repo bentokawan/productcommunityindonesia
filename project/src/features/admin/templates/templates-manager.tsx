@@ -139,28 +139,29 @@ export function TemplatesManager({
           <div className="flex flex-wrap gap-2">
             <AdminSelect
               value={stageFilter}
-              onChange={(e) => setStageFilter(e.target.value)}
+              onValueChange={setStageFilter}
               aria-label="Saring tahap"
               className="w-auto min-w-44"
-            >
-              <option value="all">Semua tahap</option>
-              {STAGES.map((st) => (
-                <option key={st.n} value={String(st.n)}>
-                  Tahap {String(st.n).padStart(2, "0")} · {st.name}
-                </option>
-              ))}
-            </AdminSelect>
+              options={[
+                { value: "all", label: "Semua tahap" },
+                ...STAGES.map((st) => ({
+                  value: String(st.n),
+                  label: `Tahap ${String(st.n).padStart(2, "0")} · ${st.name}`,
+                })),
+              ]}
+            />
             <AdminSelect
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              onValueChange={setStatusFilter}
               aria-label="Saring status"
               className="w-auto min-w-37.5"
-            >
-              <option value="all">Semua status</option>
-              <option value="published">Tampil</option>
-              <option value="draft">Disembunyikan</option>
-              <option value="featured">Unggulan</option>
-            </AdminSelect>
+              options={[
+                { value: "all", label: "Semua status" },
+                { value: "published", label: "Aktif" },
+                { value: "draft", label: "Nonaktif" },
+                { value: "featured", label: "Unggulan" },
+              ]}
+            />
           </div>
         }
       />

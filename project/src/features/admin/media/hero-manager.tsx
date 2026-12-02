@@ -461,13 +461,11 @@ export function HeroManager({
             id="stat-scope"
             name="scope"
             defaultValue={editingStat?.scope ?? selectedScope}
-          >
-            {SITE_STAT_SCOPES.map((scope) => (
-              <option key={scope} value={scope}>
-                {SITE_STAT_SCOPE_LABELS[scope]}
-              </option>
-            ))}
-          </AdminSelect>
+            options={SITE_STAT_SCOPES.map((scope) => ({
+              value: scope,
+              label: SITE_STAT_SCOPE_LABELS[scope],
+            }))}
+          />
         </Field>
         <Field
           label="Angka"

@@ -166,10 +166,15 @@ export function UsersManager({
           />
         </Field>
         <Field label="Role" htmlFor="u-role" required error={fieldErrors.role}>
-          <AdminSelect id="u-role" name="role" defaultValue="editor">
-            <option value="editor">Editor (Kelola konten)</option>
-            <option value="admin">Admin (Akses penuh)</option>
-          </AdminSelect>
+          <AdminSelect
+            id="u-role"
+            name="role"
+            defaultValue="editor"
+            options={[
+              { value: "editor", label: "Editor (Kelola konten)" },
+              { value: "admin", label: "Admin (Akses penuh)" },
+            ]}
+          />
         </Field>
       </FormDialog>
 
@@ -193,10 +198,11 @@ export function UsersManager({
             id="eu-role"
             name="role"
             defaultValue={editing?.role ?? "editor"}
-          >
-            <option value="editor">Editor</option>
-            <option value="admin">Admin</option>
-          </AdminSelect>
+            options={[
+              { value: "editor", label: "Editor" },
+              { value: "admin", label: "Admin" },
+            ]}
+          />
         </Field>
         <CheckboxCard
           id="eu-active"

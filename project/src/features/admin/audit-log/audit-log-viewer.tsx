@@ -40,17 +40,14 @@ export function AuditLogViewer({
         filters={
           <AdminSelect
             value={tableFilter}
-            onChange={(e) => setTableFilter(e.target.value)}
+            onValueChange={setTableFilter}
             aria-label="Saring modul"
             className="w-auto min-w-50"
-          >
-            <option value="all">Semua tabel</option>
-            {tables.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </AdminSelect>
+            options={[
+              { value: "all", label: "Semua tabel" },
+              ...tables.map((t) => ({ value: t, label: t })),
+            ]}
+          />
         }
       />
 

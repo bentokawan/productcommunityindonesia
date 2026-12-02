@@ -171,50 +171,51 @@ export function FaqManager({
             <AdminSelect
               aria-label="Filter lokasi FAQ"
               value={scopeFilter}
-              onChange={(e) => {
-                const next = e.target.value as FaqScopeFilter;
+              onValueChange={(val) => {
+                const next = val as FaqScopeFilter;
                 setScopeFilter(next);
                 setSelectedEventFilter("all");
                 setSelectedTemplateFilter("all");
               }}
               className="w-auto min-w-44"
-            >
-              <option value="all">Semua lokasi</option>
-              <option value="home">Beranda</option>
-              <option value="event">Event tertentu</option>
-              <option value="template">Template tertentu</option>
-            </AdminSelect>
+              options={[
+                { value: "all", label: "Semua lokasi" },
+                { value: "home", label: "Beranda" },
+                { value: "event", label: "Event tertentu" },
+                { value: "template", label: "Template tertentu" },
+              ]}
+            />
 
             {scopeFilter === "event" && (
               <AdminSelect
                 aria-label="Pilih event"
                 value={selectedEventFilter}
-                onChange={(e) => setSelectedEventFilter(e.target.value)}
+                onValueChange={setSelectedEventFilter}
                 className="w-auto max-w-64"
-              >
-                <option value="all">Semua event</option>
-                {eventOptions.map((opt) => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.label}
-                  </option>
-                ))}
-              </AdminSelect>
+                options={[
+                  { value: "all", label: "Semua event" },
+                  ...eventOptions.map((opt) => ({
+                    value: opt.id,
+                    label: opt.label,
+                  })),
+                ]}
+              />
             )}
 
             {scopeFilter === "template" && (
               <AdminSelect
                 aria-label="Pilih template"
                 value={selectedTemplateFilter}
-                onChange={(e) => setSelectedTemplateFilter(e.target.value)}
+                onValueChange={setSelectedTemplateFilter}
                 className="w-auto max-w-64"
-              >
-                <option value="all">Semua template</option>
-                {templateOptions.map((opt) => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.label}
-                  </option>
-                ))}
-              </AdminSelect>
+                options={[
+                  { value: "all", label: "Semua template" },
+                  ...templateOptions.map((opt) => ({
+                    value: opt.id,
+                    label: opt.label,
+                  })),
+                ]}
+              />
             )}
           </div>
         }
@@ -322,12 +323,13 @@ export function FaqManager({
           <AdminSelect
             id="faq-scope-type"
             value={formScope}
-            onChange={(e) => setFormScope(e.target.value as FaqFormScope)}
-          >
-            <option value="home">Beranda</option>
-            <option value="event">Event tertentu</option>
-            <option value="template">Template tertentu</option>
-          </AdminSelect>
+            onValueChange={(val) => setFormScope(val as FaqFormScope)}
+            options={[
+              { value: "home", label: "Beranda" },
+              { value: "event", label: "Event tertentu" },
+              { value: "template", label: "Template tertentu" },
+            ]}
+          />
         </Field>
 
         {formScope === "event" ? (
@@ -342,18 +344,16 @@ export function FaqManager({
                 id="faq-event-id"
                 name="event_id"
                 required
+                placeholder="Pilih event…"
                 defaultValue={
                   editing?.event_id ??
-                  (selectedEventFilter !== "all" ? selectedEventFilter : "")
+                  (selectedEventFilter !== "all" ? selectedEventFilter : undefined)
                 }
-              >
-                <option value="">Pilih event…</option>
-                {eventOptions.map((opt) => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.label}
-                  </option>
-                ))}
-              </AdminSelect>
+                options={eventOptions.map((opt) => ({
+                  value: opt.id,
+                  label: opt.label,
+                }))}
+              />
             </Field>
             <input type="hidden" name="template_id" value="" />
           </>
@@ -370,20 +370,18 @@ export function FaqManager({
                 id="faq-template-id"
                 name="template_id"
                 required
+                placeholder="Pilih template…"
                 defaultValue={
                   editing?.template_id ??
                   (selectedTemplateFilter !== "all"
                     ? selectedTemplateFilter
-                    : "")
+                    : undefined)
                 }
-              >
-                <option value="">Pilih template…</option>
-                {templateOptions.map((opt) => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.label}
-                  </option>
-                ))}
-              </AdminSelect>
+                options={templateOptions.map((opt) => ({
+                  value: opt.id,
+                  label: opt.label,
+                }))}
+              />
             </Field>
           </>
         ) : (

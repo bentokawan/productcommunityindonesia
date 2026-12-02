@@ -204,13 +204,11 @@ export function PartnersManager({
             defaultValue={
               editing?.kind ?? (kindFilter === "all" ? "partner" : kindFilter)
             }
-          >
-            {PARTNER_KINDS.map((kind) => (
-              <option key={kind} value={kind}>
-                {PARTNER_KIND_LABELS[kind]}
-              </option>
-            ))}
-          </AdminSelect>
+            options={PARTNER_KINDS.map((kind) => ({
+              value: kind,
+              label: PARTNER_KIND_LABELS[kind],
+            }))}
+          />
         </Field>
         <Field label="Nama Partner" htmlFor="p-name" required error={fieldErrors.name}>
           <AdminInput

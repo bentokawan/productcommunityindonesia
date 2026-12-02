@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { DateTimePicker } from "@/components/admin-ui/date-time-picker";
 import type { Tables } from "@/lib/supabase/database.types";
 import type { AdminEventWithChildren } from "@/lib/queries/admin/content";
 import { ImageUpload } from "@/features/admin/ui/image-upload";
@@ -140,17 +141,16 @@ export function EventForm({
                 id="ev-layout"
                 name="layout"
                 value={layout}
-                onChange={(e) =>
+                onValueChange={(val) =>
                   handleLayoutChange(
-                    e.target.value === "multi_session"
-                      ? "multi_session"
-                      : "single",
+                    val === "multi_session" ? "multi_session" : "single",
                   )
                 }
-              >
-                <option value="single">Webinar (1 sesi)</option>
-                <option value="multi_session">Class (Multi-sesi)</option>
-              </AdminSelect>
+                options={[
+                  { value: "single", label: "Webinar (1 sesi)" },
+                  { value: "multi_session", label: "Class (Multi-sesi)" },
+                ]}
+              />
             </Field>
 
             <Field
@@ -162,14 +162,13 @@ export function EventForm({
               <AdminSelect
                 id="ev-cat"
                 name="category_id"
+                required
                 defaultValue={event?.category_id ?? categories[0]?.id ?? ""}
-              >
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </option>
-                ))}
-              </AdminSelect>
+                options={categories.map((cat) => ({
+                  value: cat.id,
+                  label: cat.name,
+                }))}
+              />
             </Field>
           </FieldGrid>
 
@@ -195,10 +194,11 @@ export function EventForm({
               required
               error={fieldErrors.starts_at_local}
             >
-              <AdminInput
+              <DateTimePicker
                 id="ev-starts"
                 name="starts_at_local"
-                type="datetime-local"
+                required
+                invalid={Boolean(fieldErrors.starts_at_local)}
                 defaultValue={event ? isoToWibLocal(event.starts_at) : ""}
               />
             </Field>
@@ -281,14 +281,14 @@ export function EventForm({
               id="ev-partner"
               name="partner_id"
               defaultValue={event?.partner_id ?? ""}
-            >
-              <option value="">Tanpa partner</option>
-              {partners.map((partner) => (
-                <option key={partner.id} value={partner.id}>
-                  {partner.name}
-                </option>
-              ))}
-            </AdminSelect>
+              options={[
+                { value: "", label: "Tanpa partner" },
+                ...partners.map((partner) => ({
+                  value: partner.id,
+                  label: partner.name,
+                })),
+              ]}
+            />
           </Field>
 
           <Field

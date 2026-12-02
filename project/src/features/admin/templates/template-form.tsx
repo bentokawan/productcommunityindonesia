@@ -184,13 +184,11 @@ export function TemplateForm({
                 name="stage"
                 required
                 defaultValue={String(template?.stage ?? 1)}
-              >
-                {STAGES.map((st) => (
-                  <option key={st.n} value={String(st.n)}>
-                    Tahap {String(st.n).padStart(2, "0")} · {st.name}
-                  </option>
-                ))}
-              </AdminSelect>
+                options={STAGES.map((st) => ({
+                  value: String(st.n),
+                  label: `Tahap ${String(st.n).padStart(2, "0")} · ${st.name}`,
+                }))}
+              />
             </Field>
 
             <Field

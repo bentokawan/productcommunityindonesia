@@ -145,35 +145,36 @@ export function EventsManager({
           <div className="flex flex-wrap gap-2">
             <AdminSelect
               value={categoryFilter}
-              onChange={(e) => {
-                setCategoryFilter(e.target.value);
+              onValueChange={(val) => {
+                setCategoryFilter(val);
                 setPage(1);
               }}
               aria-label="Saring kategori"
               className="w-auto min-w-40"
-            >
-              <option value="all">Semua kategori</option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name}
-                </option>
-              ))}
-            </AdminSelect>
+              options={[
+                { value: "all", label: "Semua kategori" },
+                ...categories.map((cat) => ({
+                  value: cat.id,
+                  label: cat.name,
+                })),
+              ]}
+            />
             <AdminSelect
               value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value);
+              onValueChange={(val) => {
+                setStatusFilter(val);
                 setPage(1);
               }}
               aria-label="Saring status"
               className="w-auto min-w-37.5"
-            >
-              <option value="all">Semua status</option>
-              <option value="published">Aktif</option>
-              <option value="draft">Nonaktif</option>
-              <option value="upcoming">Akan datang</option>
-              <option value="past">Sudah lewat</option>
-            </AdminSelect>
+              options={[
+                { value: "all", label: "Semua status" },
+                { value: "published", label: "Aktif" },
+                { value: "draft", label: "Nonaktif" },
+                { value: "upcoming", label: "Akan datang" },
+                { value: "past", label: "Sudah lewat" },
+              ]}
+            />
           </div>
         }
       />

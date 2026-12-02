@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { DateTimePicker } from "@/components/admin-ui/date-time-picker";
 import type { Tables } from "@/lib/supabase/database.types";
 import { cn } from "@/lib/utils";
 import {
@@ -191,13 +192,12 @@ export function SessionsEditor({
                     Jadwal mulai (WIB)
                     <span className="ml-1 text-admin-danger">*</span>
                   </label>
-                  <AdminInput
+                  <DateTimePicker
                     id={`${row.id}-starts`}
-                    type="datetime-local"
                     value={row.starts_at_local}
                     disabled={disabled}
-                    onChange={(e) =>
-                      updateRow(index, "starts_at_local", e.target.value)
+                    onValueChange={(val) =>
+                      updateRow(index, "starts_at_local", val)
                     }
                   />
                 </div>
@@ -213,15 +213,16 @@ export function SessionsEditor({
                     id={`${row.id}-stage`}
                     value={row.stage}
                     disabled={disabled}
-                    onChange={(e) => updateRow(index, "stage", e.target.value)}
-                  >
-                    <option value="">Tanpa tahap</option>
-                    <option value="1">Tahap 1</option>
-                    <option value="2">Tahap 2</option>
-                    <option value="3">Tahap 3</option>
-                    <option value="4">Tahap 4</option>
-                    <option value="5">Tahap 5</option>
-                  </AdminSelect>
+                    onValueChange={(val) => updateRow(index, "stage", val)}
+                    options={[
+                      { value: "", label: "Tanpa tahap" },
+                      { value: "1", label: "Tahap 1" },
+                      { value: "2", label: "Tahap 2" },
+                      { value: "3", label: "Tahap 3" },
+                      { value: "4", label: "Tahap 4" },
+                      { value: "5", label: "Tahap 5" },
+                    ]}
+                  />
                 </div>
 
                 <div className="space-y-1.5 md:col-span-2">

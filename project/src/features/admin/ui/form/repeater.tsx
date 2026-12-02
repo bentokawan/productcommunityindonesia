@@ -399,16 +399,11 @@ export function ObjectListField<T extends Record<string, string>>({
                           value={value}
                           disabled={disabled}
                           aria-label={ariaLabel}
-                          onChange={(e) =>
-                            updateField(index, field.key, e.target.value)
+                          onValueChange={(val) =>
+                            updateField(index, field.key, val)
                           }
-                        >
-                          {(field.options ?? []).map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                              {opt.label}
-                            </option>
-                          ))}
-                        </AdminSelect>
+                          options={field.options ?? []}
+                        />
                       ) : (
                         <AdminInput
                           id={inputId}
