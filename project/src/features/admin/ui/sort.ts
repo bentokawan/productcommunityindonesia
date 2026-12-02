@@ -10,7 +10,9 @@ export type SortableTable =
   | "community_groups"
   | "event_categories"
   | "team_members"
-  | "faqs";
+  | "faqs"
+  | "templates"
+  | "template_bundles";
 
 export async function nextSortOrder(
   supabase: SupabaseClient<Database>,

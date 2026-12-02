@@ -19,6 +19,12 @@ import {
   usernameToAuthEmail,
 } from "@/features/admin/auth/schema";
 import { parseList, parseObjectList } from "@/features/admin/ui/form/parse-list";
+import {
+  bundleSchema,
+  ensureUniqueSlug,
+  templateSchema,
+  toTemplateSlug,
+} from "@/features/admin/templates/schema";
 
 describe("CMS zod schemas", () => {
   it("validates FAQ schema and checkbox coercion", () => {
@@ -415,6 +421,160 @@ describe("CMS zod schemas", () => {
       expect(classParsed.data.event_speakers[0]?.kind).toBe("mentor");
       expect(classParsed.data.event_sessions).toHaveLength(1);
       expect(classParsed.data.event_sessions[0]?.stage).toBe(1);
+    }
+  });
+
+  it("validates templateSchema formats, stage, free price, and auto-slug (F-17)", () => {
+    const baseTemplate = {
+      title: "PRD & Discovery Starter Kit",
+      slug: "",
+      stage: "2",
+      summary: "Kerangka kerja PRD ringkas untuk tim produk Indonesia.",
+      price_idr: "0",
+      formats: ["notion", "google_docs"],
+      is_published: "on",
+      is_featured: false,
+    };
+
+    // Accepts price_idr = 0 and auto-generates URL-safe slug from title
+    const okFree = templateSchema.safeParse(baseTemplate);
+    expect(okFree.success).toBe(true);
+    if (okFree.success) {
+      expect(okFree.data.price_idr).toBe(0);
+      expect(okFree.data.stage).toBe(2);
+      expect(okFree.data.slug).toBe("prd-discovery-starter-kit");
+      expect(okFree.data.formats).toEqual(["notion", "google_docs"]);
+      expect(okFree.data.is_published).toBe(true);
+      expect(okFree.data.is_featured).toBe(false);
+    }
+
+    // Rejects empty formats array
+    const emptyFormats = templateSchema.safeParse({
+      ...baseTemplate,
+      formats: [],
+    });
+    expect(emptyFormats.success).toBe(false);
+    if (!emptyFormats.success) {
+      expect(emptyFormats.error.issues.some((i) => i.path[0] === "formats")).toBe(true);
+    }
+
+    // Rejects more than 4 formats (DB check: cardinality between 1 and 4)
+    const tooManyFormats = templateSchema.safeParse({
+      ...baseTemplate,
+      formats: ["notion", "google_docs", "google_sheets", "figma", "figjam"],
+    });
+    expect(tooManyFormats.success).toBe(false);
+    if (!tooManyFormats.success) {
+      expect(tooManyFormats.error.issues.some((i) => i.path[0] === "formats")).toBe(true);
+    }
+
+    // Rejects stage = 6 (only 1..5 valid)
+    const badStage = templateSchema.safeParse({
+      ...baseTemplate,
+      stage: 6,
+    });
+    expect(badStage.success).toBe(false);
+    if (!badStage.success) {
+      expect(badStage.error.issues.some((i) => i.path[0] === "stage")).toBe(true);
+    }
+
+    // Rejects stage = 0
+    const zeroStage = templateSchema.safeParse({
+      ...baseTemplate,
+      stage: "0",
+    });
+    expect(zeroStage.success).toBe(false);
+
+    // Unique slug helper appends numeric suffix and stays within 80 chars
+    expect(toTemplateSlug("  User Interview & Synthesis (2026)! ")).toBe(
+      "user-interview-synthesis-2026",
+    );
+    expect(ensureUniqueSlug("prd-kit", [])).toBe("prd-kit");
+    expect(ensureUniqueSlug("prd-kit", ["prd-kit"])).toBe("prd-kit-2");
+    expect(ensureUniqueSlug("prd-kit", ["prd-kit", "prd-kit-2"])).toBe("prd-kit-3");
+    const longSlug = "a".repeat(80);
+    const dedupedLong = ensureUniqueSlug(longSlug, [longSlug]);
+    expect(dedupedLong.length).toBeLessThanOrEqual(80);
+    expect(dedupedLong.endsWith("-2")).toBe(true);
+
+    // Validates nested sections, benefits, audiences, and template FAQs
+    const withChildren = templateSchema.safeParse({
+      ...baseTemplate,
+      benefits: ["Hemat waktu menyusun PRD"],
+      audiences: ["Junior PM", "Product Lead"],
+      sections: [
+        { title: "Problem Statement", description: "Kerangka merumuskan masalah utama." },
+      ],
+      faqs: [
+        {
+          question: "Bisa dipakai untuk tim kecil?",
+          answer: "Bisa, cukup duplikasi ke workspace Notion kamu.",
+          is_published: true,
+        },
+      ],
+    });
+    expect(withChildren.success).toBe(true);
+    if (withChildren.success) {
+      expect(withChildren.data.sections).toHaveLength(1);
+      expect(withChildren.data.faqs).toHaveLength(1);
+    }
+  });
+
+  it("validates bundleSchema pricing and rejects price_original_idr <= price_idr (F-17)", () => {
+    const baseBundle = {
+      eyebrow: "PAKET HEMAT",
+      title: "Full-Stack PM Template Bundle",
+      description: "Semua 10 template dari tahap Kenali Masalah sampai Belajar.",
+      price_idr: "199000",
+      price_original_idr: "350000",
+      purchase_url: "https://mayar.id/pci/bundle-pm",
+      is_published: "on",
+    };
+
+    const ok = bundleSchema.safeParse(baseBundle);
+    expect(ok.success).toBe(true);
+    if (ok.success) {
+      expect(ok.data.price_idr).toBe(199000);
+      expect(ok.data.price_original_idr).toBe(350000);
+      expect(ok.data.is_published).toBe(true);
+    }
+
+    // Equal price_original_idr rejected on price_original_idr
+    const equalPrice = bundleSchema.safeParse({
+      ...baseBundle,
+      price_idr: 199000,
+      price_original_idr: 199000,
+    });
+    expect(equalPrice.success).toBe(false);
+    if (!equalPrice.success) {
+      expect(
+        equalPrice.error.issues.some((i) => i.path[0] === "price_original_idr"),
+      ).toBe(true);
+    }
+
+    // Lower price_original_idr rejected on price_original_idr
+    const lowerPrice = bundleSchema.safeParse({
+      ...baseBundle,
+      price_idr: "199000",
+      price_original_idr: "150000",
+    });
+    expect(lowerPrice.success).toBe(false);
+    if (!lowerPrice.success) {
+      expect(
+        lowerPrice.error.issues.some((i) => i.path[0] === "price_original_idr"),
+      ).toBe(true);
+    }
+
+    // Blank price_original_idr accepted as null
+    const noOriginal = bundleSchema.safeParse({
+      ...baseBundle,
+      price_original_idr: "",
+      purchase_url: "",
+    });
+    expect(noOriginal.success).toBe(true);
+    if (noOriginal.success) {
+      expect(noOriginal.data.price_original_idr).toBeNull();
+      expect(noOriginal.data.purchase_url).toBeNull();
     }
   });
 });
