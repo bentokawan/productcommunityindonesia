@@ -328,7 +328,7 @@ Definisi kolom lengkap, enum, dan constraint skema v2 dirujuk dari [docs/databas
 | T-20 | `event_speakers` | F-17, F-21 | `event_id` FK `events on delete cascade`; `kind` (`speaker` \| `mentor`), `name`, `role_title`, `photo_path`, `sort_order` | `11_event_details.sql` |
 | T-21 | `event_agenda_items` | F-17, F-21 | `event_id` FK `events on delete cascade`; `tag`, `title`, `description`, `sort_order` | `11_event_details.sql` |
 | T-22 | `event_sessions` | F-17, F-21 | `event_id` FK `events on delete cascade`; `stage` (`1..5`), `starts_at`, `title`, `description`, `sort_order` | `91_sample_paid_class.sql` |
-| T-23 | `templates` | F-17, F-22 | `slug` unique; `title`, `summary`, `description`, `stage` (`1..5`), `formats` (`template_format[]`), `price_idr`, `price_original_idr`, `cover_path`, `purchase_url`, `benefits`, `audiences`, `is_featured`, `is_published`, `sort_order` | 6 dari 9 baris (`12_templates.sql`) |
+| T-23 | `templates` | F-17, F-22 | `slug` unique; `title`, `summary`, `description`, `stage` (`1..5`), `formats` (`template_format[]`), `price_idr`, `contents_label`, `license_label`, `last_updated_on`, `cover_path`, `purchase_url`, `benefits`, `audiences`, `is_featured`, `is_published`, `sort_order` | 6 dari 9 baris (`12_templates.sql`) |
 | T-24 | `template_sections` | F-17, F-22 | `template_id` FK `templates on delete cascade`; `title`, `description`, `sort_order` | `12_templates.sql` |
 | T-25 | `template_bundles` | F-17, F-22 | `eyebrow`, `title`, `description`, `price_idr`, `price_original_idr`, `purchase_url`, `sort_order`, `is_published` | `12_templates.sql` |
 

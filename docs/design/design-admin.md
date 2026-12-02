@@ -277,7 +277,7 @@ Aturan: hanya `transform`/`opacity`. Tidak ada gerak saat mengetik, menyaring, g
 | FAQ | T1 tabel + urutkan + saring cakupan | Dialog `md` | 4 (cakupan/induk, pertanyaan, jawaban, tampil) | Sampel A (§12); beranda / per event / per template |
 | Semua Webinar | T1 tabel + saring kategori/status | **T2 halaman bertab** (`/new`, `/[id]`) | Tab Info, Harga & Kuota, Konten (`AgendaEditor`, `benefits`, `audiences`), Pembicara, dan Kurikulum (`multi_session`) | Memakai `C-67`, `C-68`, `C-69`; FAQ event dikelola di `/admin/faqs` |
 | Kategori | T1 tabel + urutkan | Dialog `sm` | 2 (nama, slug) | admin |
-| Semua Template | T1 tabel + saring tahap/status + urutkan | **T2 halaman bertab** (`/new`, `/[id]`) | Tab Info, Harga, Konten (`benefits`, `audiences`, isi template) | Memakai `C-67`, `C-68`, `C-69`; FAQ template dikelola di `/admin/faqs` |
+| Semua Template | T1 tabel + saring tahap/status + urutkan | **T2 halaman bertab** (`/new`, `/[id]`) | Tab Info & Harga, Isi & Manfaat (`benefits`, `audiences`, isi template), FAQ Template | Memakai `C-67`, `C-68`, `C-69`; FAQ template bisa dikelola langsung di form (selain `/admin/faqs`) |
 | Paket Bundle | T1 tabel + urutkan | Dialog `lg` | 7 (`eyebrow`, `title`, `description`, `price_idr`, `price_original_idr`, `purchase_url`, `is_published`) | Tanpa repeater |
 | Link & Sosial Media | — | **T2 ringkas** (tab di `/admin/account` atau `/admin/settings`) | 5 (termasuk `admin_whatsapp_url`) | Sampel C (§12) |
 | Pengguna | T1 tabel | Dialog `sm` (undang: email, role) · dialog `sm` (ubah role) | 2 | admin |
