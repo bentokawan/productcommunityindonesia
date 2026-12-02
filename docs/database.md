@@ -192,7 +192,7 @@ Index `(is_published, stage, sort_order)`.
 | `20261201000500_cms_write_policies_v2.sql` | policy staff + trigger audit tabel baru |
 | `20261201000600_storage_media_folders_v2.sql` | policy storage dengan folder baru |
 
-Seed (idempoten): ubah `02`, `04`, `05`, `07`, `08`, `09` (tambah pengurus ke-5 "Bagas · Web Developer"); baru `11_event_details`, `12_templates`, `13_site_stats_scopes`. Nilai yang Figma tandai **contoh** (Rp49.000, kuota 50, Product Thinking Class batch 1, harga bundle) masuk `supabase/seeds/9x_sample_*.sql` yang hanya untuk lokal/e2e, bukan seed konten production.
+Seed (idempoten): ubah `02`, `04`, `05`, `07`, `08`, `09` (tambah pengurus ke-5 "Bagas · Web Developer"); baru `11_event_details`, `12_templates`, `13_site_stats_scopes`. Nilai harga template & bundle di `12_templates.sql` diambil langsung dari frame Figma Template Listing (catatan: konflik harga beranda `GRATIS` vs listing `Rp49.000` masih terbuka di `DQ-1`). Nilai yang Figma tandai **contoh** pada kotak harga event (Rp49.000, kuota 50, Product Thinking Class batch 1) masuk `supabase/seeds/91_sample_paid_class.sql` yang hanya untuk lokal/e2e, bukan seed konten production.
 
 ## 9. Pertanyaan terbuka
 

@@ -208,13 +208,15 @@ export const NAV_GROUPS: NavGroup[] = [
     { label: "Semua Webinar", href: "/admin/events", icon: "video", description: "Webinar yang tampil di beranda dan arsip /webinar." },
     { label: "Kategori", href: "/admin/event-categories", icon: "tag", description: "Kategori yang menjadi tab di section Webinar.", roles: ["admin"] },
   ]},
-  { id: "pengaturan", label: "Pengaturan", href: "/admin/settings", icon: "settings", roles: ["admin"], modules: [
-    { label: "Link & Sosial Media", href: "/admin/settings", icon: "link", description: "Link WhatsApp, Instagram, dan LinkedIn di seluruh situs." },
-    { label: "Pengguna", href: "/admin/users", icon: "shield", description: "Undang pengurus dan atur role admin/editor." },
-    { label: "Log Aktivitas", href: "/admin/audit-log", icon: "activity", description: "Riwayat perubahan konten oleh pengguna CMS." },
+  { id: "template", label: "Template", href: "/admin/templates", icon: "file-text", modules: [
+    { label: "Semua Template", href: "/admin/templates", icon: "file-text", description: "Template kerja PM yang tampil di katalog /template." },
+    { label: "Paket Bundle", href: "/admin/template-bundles", icon: "layers", description: "Paket bundling beberapa template dengan harga hemat." },
   ]},
+  { id: "user-activity", label: "Log Aktivitas", href: "/admin/audit-log", icon: "activity", roles: ["admin"], modules: [], description: "Riwayat perubahan konten oleh pengguna CMS." },
 ];
 ```
+
+Catatan: Pengaturan akun, **Link & Sosial Media**, dan **Pengguna** (admin) diakses dari menu akun di header (`/admin/account`).
 
 ### 3.3 Kepala halaman (C-40)
 
@@ -267,15 +269,17 @@ Aturan: hanya `transform`/`opacity`. Tidak ada gerak saat mengetik, menyaring, g
 |-------|--------|---------------|-------|---------|
 | Dashboard | T4 | — | — | Sorotan hitam: webinar berikutnya. Metrik: webinar terbit, FAQ, pengurus. Panel "Perlu dilengkapi" (event tanpa poster/IG, slide tanpa alt) |
 | Hero · Slide | T1 grid kartu media (rasio slider design-web C-12) + urutkan | Dialog `lg` | 5 (gambar, alt, caption, caption panjang, tampil) | Tab Slide · Statistik (C-19 gaya admin: pil segmen) |
-| Hero · Statistik | T1 tabel kecil + urutkan | Dialog `sm` | 2 (angka, label) | Maks 4 |
-| Kolaborasi | T1 tabel + urutkan | Dialog `sm` | 2 (nama, URL) | Partner PCI hanya teks, jadi tabel, bukan kartu logo |
-| Kegiatan | T1 tabel + urutkan | Dialog `md` | 3 (emoji, judul, deskripsi) | |
+| Hero · Statistik | T1 tabel kecil + urutkan | Dialog `sm` | 3 (scope, angka, label) | Per `scope` (`home`, `webinar_listing`, `template_listing`) |
+| Kolaborasi | T1 tabel + urutkan | Dialog `sm` | 3 (kind, nama, URL) | `partner` atau `speaker_company` |
+| Kegiatan | T1 tabel + urutkan | Dialog `md` | 5 (emoji, foto, caption, judul, deskripsi) | Minimal emoji atau foto terisi |
 | Grup Komunitas | T1 grid kartu logo bulat + urutkan | Dialog `lg` | 3 (logo, nama, deskripsi) | |
 | Pengurus | T1 grid kartu potret + urutkan | Dialog `lg` | 5 (foto, nama, peran, LinkedIn, tampil) | Sampel B (§12) |
-| FAQ | T1 tabel + urutkan | Dialog `md` | 3 (pertanyaan, jawaban, tampil) | Sampel A (§12) |
-| Semua Webinar | T1 tabel + saring kategori/status | **T2 halaman** (`/new`, `/[id]`) | 9 | > 6 field + unggah poster → halaman (§6.1) |
+| FAQ | T1 tabel + urutkan + saring cakupan | Dialog `md` | 4 (cakupan/induk, pertanyaan, jawaban, tampil) | Sampel A (§12); beranda / per event / per template |
+| Semua Webinar | T1 tabel + saring kategori/status | **T2 halaman bertab** (`/new`, `/[id]`) | Tab Dasar & Harga, Pembicara, Agenda, Sesi, FAQ | Memakai `C-41`, `C-42`, `C-43` |
 | Kategori | T1 tabel + urutkan | Dialog `sm` | 2 (nama, slug) | admin |
-| Link & Sosial Media | — | **T2 ringkas** satu kartu | 4 | Sampel C (§12) |
+| Semua Template | T1 tabel + saring tahap/status + urutkan | **T2 halaman bertab** (`/new`, `/[id]`) | Tab Dasar & Harga, Isi Template, FAQ | Memakai `C-41`, `C-42`, `C-43` |
+| Paket Bundle | T1 tabel + urutkan | Dialog `lg` | 8 (slug, judul, deskripsi, harga, harga coret, CTA, template, benefit, tampil) | Memakai `C-41` |
+| Link & Sosial Media | — | **T2 ringkas** (tab di `/admin/account` atau `/admin/settings`) | 5 (termasuk `admin_whatsapp_url`) | Sampel C (§12) |
 | Pengguna | T1 tabel | Dialog `sm` (undang: email, role) · dialog `sm` (ubah role) | 2 | admin |
 | Log Aktivitas | T1 tabel read-only + saring tabel/user | — | — | Detail diff di T3 |
 | Akun Saya | — | T2 ringkas (nama, password, hubungkan Google) | 3 | dibuka dari menu akun |
@@ -500,6 +504,9 @@ Path relatif `src/`. Kolom "Port dari" = file referensi Albana yang disalin lalu
 | C-38 | `EmptyState` | `features/admin/ui/empty-state.tsx` | `components/admin/ui/empty-state.tsx` | F-17, F-19 |
 | C-39 | `RowActions` | `features/admin/ui/row-actions.tsx` | `components/admin/ui/row-actions.tsx` (cek role `can()`) | F-17, F-19 |
 | C-40 | `PageHeader` (`AdminPageTitle`, `AdminPageActions`) | `features/admin/shell/page-header.tsx` | `components/admin/PageHeader.tsx` | F-16 – F-19 |
+| C-41 | `StringListField` | `features/admin/ui/form/repeater.tsx` | — (baru, kit repeater) | F-17, F-21, F-22 |
+| C-42 | `ObjectListField` | `features/admin/ui/form/repeater.tsx` | — (baru, kit repeater) | F-17, F-21, F-22 |
+| C-43 | `TabsForm` | `features/admin/ui/form/tabs-form.tsx` | — (baru, form halaman bertab) | F-17, F-21, F-22 |
 
 Primitif di bawahnya (Dialog, Select, Checkbox, Label, DropdownMenu, Tooltip) dari **shadcn/ui** (kode disalin ke `components/ui/` via CLI, berbasis `radix-ui`), toast dari **`sonner`**. Keduanya dependency baru (§14).
 

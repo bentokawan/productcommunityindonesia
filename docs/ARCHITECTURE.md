@@ -2,9 +2,9 @@
 
 | Atribut | Nilai |
 |---------|-------|
-| Status | v0.4 — 2026-11-23 (CMS `/admin` wajib sebelum launch; desain admin dari design-admin.md) |
-| Stack | Next.js 15+ (App Router, TypeScript) · Tailwind CSS v4 · Supabase (Postgres, Auth, Storage) · Vercel |
-| Dokumen terkait | [PRD](PRD.md) · [design-web](design/design-web.md) · [design-admin](design/design-admin.md) · [AGENTS](AGENTS.md) |
+| Status | v0.5 — 2026-12-01 (skema v2, halaman Figma *Web Ready To dev*, CMS `/admin` v2) |
+| Stack | Next.js 16 (App Router, TypeScript) · Tailwind CSS v4 · Supabase (Postgres, Auth, Storage) · Vercel |
+| Dokumen terkait | [PRD](PRD.md) · [database](database.md) · [design-web](design/design-web.md) · [design-admin](design/design-admin.md) · [AGENTS](AGENTS.md) |
 
 ---
 
@@ -15,7 +15,7 @@
 | AD-1 | Memakai **React Server Components** secara default | Hampir semua konten read-only, jadi JS di klien minim dan SEO bagus | Client Component hanya untuk MobileMenu, HeroSlider, Tabs webinar, Accordion, dan form/interaksi CMS |
 | AD-2 | Halaman publik **statis + on-demand revalidation** (cache bertag) | Konten jarang berubah, sehingga halaman bisa disajikan dari CDN | Butuh `revalidateTag` dari webhook Supabase dan dari Server Action CMS |
 | AD-3 | Supabase dipakai sebagai **backend konten**. Satu-satunya editor untuk pengurus adalah **CMS `/admin`**, sudah ada saat launch. Supabase Studio hanya untuk engineer (migrasi, darurat) | Pengurus bisa update konten tanpa deploy (G-4) tanpa akses langsung ke database | Validasi data di constraint DB, bukan hanya di form. CMS masuk jalur kritis launch |
-| AD-4 | Kartu webinar menaut ke **Instagram**, tanpa halaman detail (sesuai Figma) | Menjaga MVP tetap kecil | Halaman detail + registrasi masuk Phase 2 (F-13) |
+| AD-4 | Halaman detail event/class (`/webinar/[slug]`, `F-21`) dan katalog/detail template (`/template*`, `F-22`) kini ada di MVP dengan pendaftaran/pemesanan lewat tautan eksternal (`registration_url`, `download_url`, `admin_whatsapp_url`) | Mengikuti 6 section Figma *Web Ready To dev* tanpa membangun checkout/registrasi internal | Form registrasi internal (`F-13`) dan newsletter (`F-14`) tetap Phase 2 |
 | AD-5 | Gambar disimpan di **Supabase Storage** (bucket `media`) dan ditampilkan lewat `next/image` | Pengurus bisa upload sendiri | `images.remotePatterns` diarahkan ke host Supabase |
 | AD-6 | Visi & Misi (F-04) disimpan **di kode** (`src/content/about.ts`) | Kontennya statis dan jarang berubah | Perubahan dilakukan lewat PR, tidak ada modul CMS |
 | AD-7 | Filter tab webinar dijalankan **di klien** atas data yang sudah dimuat | Jumlah datanya kecil (≤ 6) | `/webinar` memakai filter server via search param |
@@ -92,23 +92,29 @@ flowchart LR
    │  │  ├─ globals.css              # token situs (design-web §7) + token `.admin-shell` (design-admin §2.5)
    │  │  ├─ (site)/                  # ── situs publik (statis) ──
    │  │  │  ├─ layout.tsx            # Analytics, SpeedInsights
-   │  │  │  ├─ page.tsx              # landing: F-01…F-11
-   │  │  │  └─ webinar/page.tsx      # F-07 (P1)
+   │  │  │  ├─ page.tsx              # landing: F-01…F-11, F-22 (preview & PlansSection)
+   │  │  │  ├─ webinar/page.tsx      # F-07 listing semua webinar & class
+   │  │  │  ├─ webinar/[slug]/page.tsx # F-21 detail event & class
+   │  │  │  ├─ template/page.tsx     # F-22 katalog template + bundle
+   │  │  │  └─ template/[slug]/page.tsx # F-22 detail template
    │  │  ├─ (admin)/admin/           # ── CMS (dinamis, noindex) · lihat §9 ──
    │  │  ├─ api/revalidate/route.ts
    │  │  ├─ sitemap.ts · robots.ts   # F-12 (robots: disallow /admin)
    │  │  └─ not-found.tsx · error.tsx
    │  ├─ components/
-   │  │  ├─ ui/                      # situs: C-03, C-05, C-06, C-07, C-08, C-19, C-22, C-26
+   │  │  ├─ ui/                      # situs: C-03, C-05..C-08, C-19, C-22, C-26, C-51, C-53, C-57..C-59
    │  │  └─ layout/                  # C-01, C-02, C-04, container.tsx, section.tsx
    │  ├─ features/
-   │  │  ├─ home/                    # C-10…C-14, C-17, C-18, C-24, C-25, faq-section
-   │  │  ├─ webinar/                 # webinar-section, C-20, C-21, webinar-tabs (client)
+   │  │  ├─ home/                    # C-10…C-14, C-17, C-18, C-24, C-25, C-65, faq-section
+   │  │  ├─ webinar/                 # webinar-section, C-20, C-21, C-52, C-54..C-56, C-60, C-61, C-66
+   │  │  ├─ template/                # C-62..C-64, template-section
    │  │  └─ admin/                   # modul CMS · lihat §9.4
    │  ├─ content/
    │  │  ├─ about.ts                 # Visi & Misi
+   │  │  ├─ stages.ts                # 5 tahap product lifecycle (F-22)
    │  │  └─ fallback-links.ts        # link WA/IG/LinkedIn bila site_settings gagal
    │  └─ lib/
+   │     ├─ events/state.ts          # aturan turunan state harga & waktu selesai (F-21)
    │     ├─ supabase/
    │     │  ├─ server.ts             # anon, tanpa cookie → situs publik (cacheable)
    │     │  ├─ server-auth.ts        # @supabase/ssr, cookie sesi → CMS
@@ -143,29 +149,39 @@ supabase/
 │  ├─ 20261124000600_team_faqs.sql             # T-10, T-11
 │  ├─ 20261124000700_storage_media.sql         # bucket media (public read, limit ukuran & MIME)
 │  │  ── Fase CMS ──
-│  ├─ <ts>_auth_roles_profiles.sql             # enum app_role, T-14 profiles, private.is_staff()/is_admin(), guard admin terakhir
-│  ├─ <ts>_cms_write_policies.sql              # policy tulis editor/admin untuk T-01…T-11
-│  ├─ <ts>_storage_media_write.sql             # policy upload/hapus objek media untuk staff
-│  └─ <ts>_audit_logs.sql                      # T-15 + trigger private.log_change()
+│  ├─ 20261124000800_auth_roles_profiles.sql   # enum app_role, T-14 profiles, private.is_staff()/is_admin(), guard admin terakhir
+│  ├─ 20261124000900_cms_write_policies.sql    # policy tulis editor/admin untuk T-01…T-11
+│  ├─ 20261124001000_storage_media_write.sql   # policy upload/hapus objek media untuk staff
+│  ├─ 20261124001100_audit_logs.sql            # T-15 + trigger private.log_change()
+│  │  ── Skema v2 (Figma Web Ready To dev) ──
+│  ├─ 20261201000100_site_content_v2.sql       # T-01 (admin_whatsapp_url), T-02 (scope), T-04 (kind), T-05 (image_path/caption)
+│  ├─ 20261201000200_events_detail.sql         # enum event_layout, is_text_list(), kolom detail events, T-20, T-21, T-22
+│  ├─ 20261201000300_templates.sql             # enum template_format, T-23, T-24, T-25
+│  ├─ 20261201000400_faqs_scoped.sql           # FK event_id/template_id pada T-11
+│  ├─ 20261201000500_cms_write_policies_v2.sql # policy staff + trigger audit T-20…T-25 + policy baca T-11 bercakupan
+│  └─ 20261201000600_storage_media_folders_v2.sql # policy storage dengan 7 folder (tambah templates/, speakers/, activities/)
 ├─ seeds/                             # dijalankan berurutan oleh `pnpm db:reset`
 │  ├─ 01_site_settings.sql · 02_site_stats.sql · 03_hero_slides.sql · 04_partners.sql
 │  ├─ 05_activities.sql · 06_community_groups.sql · 07_event_categories.sql · 08_events.sql
 │  ├─ 09_team_members.sql · 10_faqs.sql
-│  └─ 90_local_dev_users.sql          # HANYA lokal: user test admin & editor (Fase CMS)
+│  ├─ 11_event_details.sql · 12_templates.sql · 13_site_stats_scopes.sql
+│  └─ 91_sample_paid_class.sql        # HANYA lokal/e2e: contoh class berbayar & kuota dari Figma
 └─ tests/database/                    # pgTAP · `pnpm db:test` (= supabase test db)
    ├─ 01_schema_constraints.test.sql
    ├─ 02_rls_anon.test.sql
-   ├─ 03_rls_editor.test.sql          # Fase CMS
-   ├─ 04_rls_admin.test.sql           # Fase CMS
-   └─ 05_storage_policies.test.sql    # Fase CMS
+   ├─ 03_schema_v2.test.sql
+   └─ 04_rls_v2.test.sql
 ```
 
-Aturan:
+Aturan & catatan operasional:
 - **RLS diaktifkan di migrasi yang sama** dengan `create table`, bersama policy baca publiknya. Tidak ada jendela waktu tabel tanpa RLS.
 - Isi tiap file domain berurutan: `create type` → `create table` (+ constraint) → index → trigger `set_updated_at` → `enable row level security` → policy → `comment on`.
 - Migrasi yang sudah di-merge tidak boleh diedit. Perubahan = file baru.
-- Seed idempoten (`insert … on conflict do nothing`) dan berisi copy Figma (PRD §5).
-- `90_local_dev_users.sql` **tidak boleh** sampai ke staging/production. Jangan pernah `supabase db push --include-seed`. Seed konten production dijalankan manual per file `01`–`10`.
+- Seed idempoten (`insert … on conflict do nothing` / upsert by slug) dan berisi copy Figma (PRD §5).
+- **Bahaya `--include-seed`:** `91_sample_paid_class.sql` (dan file `9x_*` lokal lainnya) ikut dijalankan pada setiap `supabase db reset` lokal dan **tidak boleh** sampai ke staging/production. Jangan pernah menjalankan `supabase db push --include-seed`; jalankan seed production manual per file `01`–`13`.
+- **Upsert kategori:** `07_event_categories.sql` memakai `on conflict (slug) do update`, sehingga nama kategori ditimpa kembali ke nilai seed saat reset lokal.
+- **Jam acara seed vs Figma:** `08_events.sql` saat ini memakai jam `19:00 WIB`, sedangkan Figma menampilkan `19:30 WIB` — ditandai untuk konfirmasi user ([PRD Q-13](PRD.md#8-open-questions)).
+- **Cakupan seed template:** baru **6 dari 9** template yang ter-seed di `12_templates.sql`; 3 template sisanya (*User Interview Guide*, *Sprint & Release Checklist*, *Release Notes Template*) menunggu ekstraksi detail dari Figma.
 
 ---
 
@@ -292,24 +308,34 @@ Tabel konten (T-01 – T-11) tidak punya relasi ke `auth.users`. Siapa mengubah 
 
 ### 4.3 Katalog tabel
 
+Definisi kolom lengkap, enum, dan constraint skema v2 dirujuk dari [docs/database.md](database.md).
+
 | ID | Tabel | Fitur | Kolom & constraint penting | Seed (Figma) |
 |----|-------|-------|---------------------------|--------------|
-| T-01 | `site_settings` | F-01, F-02, F-06, F-09, F-11, F-18 | PK `key` `check (key in ('whatsapp_url','instagram_url','instagram_handle','linkedin_url'))`; `value text not null`; URL key wajib `^https://` (check bersyarat) | 4 baris (URL: PRD Q-1) |
-| T-02 | `site_stats` | F-02, F-17 | `value text` ("8+", maks 8), `label text` ("webinar sejak Mei 2025", maks 60) | 2 baris |
-| T-03 | `hero_slides` | F-02, F-17 | `image_path`, `alt` not null; `caption` (pendek, maks 40); `caption_long` nullable (maks 80, tablet) | 4 baris; slide 1 "PCI × IPC 2026" / "PCI × INDONESIA PRODUCT CONFERENCE 2026" |
-| T-04 | `partners` | F-03, F-17 | `name` not null unique (maks 60), `url` nullable `^https://` | Riung Connect, Indonesia Product Conference, Bisain., Coptera, rubythalib.ai |
-| T-05 | `activities` | F-05, F-17 | `emoji text not null check (char_length(emoji) <= 8)`; `title` maks 60; `description` maks 200 | 4 baris (PRD F-05) |
+| T-01 | `site_settings` | F-01, F-02, F-06, F-09, F-11, F-18 | PK `key` (`whatsapp_url`, `instagram_url`, `instagram_handle`, `linkedin_url`, `admin_whatsapp_url`); `value text not null`; URL key wajib `^https://` | 5 baris (URL: PRD Q-1) |
+| T-02 | `site_stats` | F-02, F-07, F-17, F-22 | `scope` (`home` \| `webinar_listing` \| `template_listing`), `value` (maks 8), `label` (maks 60) | 2–3 baris per scope |
+| T-03 | `hero_slides` | F-02, F-17 | `image_path`, `alt` not null; `caption` (pendek, maks 40); `caption_long` nullable (maks 80, tablet) | 4 baris; slide 1 "PCI × IPC 2026" |
+| T-04 | `partners` | F-03, F-17, F-21 | `name` not null unique (maks 60), `url` nullable `^https://`, `kind` (`partner` \| `speaker_company`) | 5 partner + 6 speaker companies |
+| T-05 | `activities` | F-05, F-17 | `emoji` nullable (maks 8), `image_path` nullable, `caption` nullable; minimal salah satu `emoji`/`image_path` terisi; `title` maks 60; `description` maks 200 | 4 baris (PRD F-05) |
 | T-06 | `community_groups` | F-05, F-17 | `name` unique; `logo_path` not null | Job Akses, Akses Belajar, Bagi-Bagi Project, Forum Jual Beli |
-| T-07 | `events` | F-06, F-07, F-17 | `slug` unique; `category_id` FK `on delete restrict`; `edition_label` ("#SharingSession7", maks 40); `title` maks 140; `speakers` text (baris tampilan "Nama · Peran", maks 200); `poster_path` not null (1:1); `starts_at timestamptz not null`; `instagram_url` Instagram check; index `(is_published, starts_at desc)` | 6 baris (PRD F-06) |
-| T-08 | `event_categories` | F-06, F-07, F-17 | `slug` unique, `name` maks 40 | `sharing-session` "Sharing Session", `riung-class` "Riung Class" |
-| T-09 | ~~`event_speakers`~~ | — | **(deprecated)**: diganti kolom `events.speakers`, karena Figma hanya menampilkan satu baris teks | — |
-| T-10 | `team_members` | F-08, F-17 | `name` maks 60, `role` maks 60; `photo_path` not null; `linkedin_url` nullable `^https://` | 4 pengurus (PRD F-08) |
-| T-11 | `faqs` | F-10, F-12, F-17 | `question` maks 160; `answer` plain text maks 1000 | 4 baris (PRD F-10) |
-| T-14 | `profiles` | F-16, F-19 | PK `user_id` FK `auth.users(id) on delete cascade`; `role app_role not null` (`'admin'`,`'editor'`); `full_name` maks 80; `is_active bool not null default true`; trigger `private.guard_last_admin()` menolak demote/nonaktif/hapus admin aktif terakhir | lokal: 1 admin + 1 editor test (`90_local_dev_users.sql`). Prod: admin pertama di-bootstrap manual (plan Fase 12) |
-| T-15 | `audit_logs` | F-19 | `id bigint generated always as identity`; `actor_id` FK `auth.users on delete set null` (diisi `auth.uid()`); `table_name`, `record_id text`, `action text check (action in ('insert','update','delete'))`, `old_data`/`new_data jsonb`; index `(created_at desc)`, `(table_name, record_id)`. Append-only | — |
+| T-07 | `events` | F-06, F-07, F-17, F-21 | `slug` unique; `category_id` FK `on delete restrict`; `partner_id` FK `on delete set null`; `layout` (`single` \| `multi_session`); `price_idr`, `price_original_idr`, `capacity`, `participant_count`, `registration_url`, `summary`, `benefits`, `audience_tags`; `instagram_url` nullable; index `(is_published, starts_at desc)` | 6 baris (`08_events.sql`) + contoh lokal (`91_sample_paid_class.sql`) |
+| T-08 | `event_categories` | F-06, F-07, F-17 | `slug` unique, `name` maks 40 | `sharing-session`, `collaboration`, `workshop`, `class` |
+| T-09 | ~~`event_speakers` (v0.4)~~ | — | **(deprecated di v0.4; diganti T-20 di v2)** | — |
+| T-10 | `team_members` | F-08, F-17 | `name` maks 60, `role` maks 60; `photo_path` not null; `linkedin_url` nullable `^https://` | 5 pengurus (PRD F-08) |
+| T-11 | `faqs` | F-10, F-12, F-17, F-21, F-22 | `question` maks 160; `answer` plain text maks 1000; `event_id` nullable FK `events`, `template_id` nullable FK `templates` (tidak boleh keduanya terisi sekaligus) | 4 FAQ beranda + FAQ per event/template |
+| T-14 | `profiles` | F-16, F-19 | PK `user_id` FK `auth.users(id) on delete cascade`; `role app_role not null` (`'admin'`,`'editor'`); `full_name` maks 80; `is_active bool not null default true`; trigger `private.guard_last_admin()` menolak demote/nonaktif/hapus admin aktif terakhir | Prod: admin pertama di-bootstrap manual |
+| T-15 | `audit_logs` | F-19 | `id bigint generated always as identity`; `actor_id` FK `auth.users on delete set null`; `table_name`, `record_id`, `action`, `old_data`/`new_data jsonb`. Append-only | — |
+| T-20 | `event_speakers` | F-17, F-21 | `event_id` FK `events on delete cascade`; `name`, `role`, `company`, `bio`, `avatar_path`, `linkedin_url`, `sort_order` | `11_event_details.sql` |
+| T-21 | `event_agenda_items` | F-17, F-21 | `event_id` FK `events on delete cascade`; `title`, `description`, `duration_label`, `sort_order` | `11_event_details.sql` |
+| T-22 | `event_sessions` | F-17, F-21 | `event_id` FK `events on delete cascade`; `session_number`, `title`, `description`, `starts_at`, `stage` (`1..5`), `sort_order` | `91_sample_paid_class.sql` |
+| T-23 | `templates` | F-17, F-22 | `slug` unique; `title`, `subtitle`, `stage` (`1..5`), `format` enum `template_format`, `price_idr`, `price_original_idr`, `preview_path`, `download_url`, `benefits`, `audience_tags`, `is_featured`, `is_published`, `sort_order` | 6 dari 9 baris (`12_templates.sql`) |
+| T-24 | `template_sections` | F-17, F-22 | `template_id` FK `templates on delete cascade`; `title`, `description`, `sort_order` | `12_templates.sql` |
+| T-25 | `template_bundles` | F-17, F-22 | `slug` unique; `title`, `description`, `price_idr`, `price_original_idr`, `cta_url`, `template_slugs`, `benefits`, `is_published`, `sort_order` | `12_templates.sql` |
 
-Aturan turunan:
-- "Webinar berikutnya" (C-20) adalah event published dengan `starts_at > now()` yang paling awal. Jika tidak ada, tampilkan fallback statis.
+Aturan turunan (rincian di [database.md §6](database.md#6-aturan-turunan)):
+- `endsAt`: layout `single` memakai `starts_at`; `multi_session` memakai `max(event_sessions.starts_at)`. Event dianggap selesai bila `now > endsAt + 3 jam` (`EVENT_END_GRACE_HOURS`).
+- State `PriceBox` (`C-55`): `selesai` → `penuh` → `gratis` → `berbayar` (`project/src/lib/events/state.ts`).
+- "Webinar berikutnya" (C-20) adalah event published belum selesai dengan `starts_at` paling awal. Jika tidak ada, tampilkan fallback statis.
 - Format tanggal kartu adalah `Intl.DateTimeFormat('id-ID', { weekday:'long', day:'numeric', month:'short', year:'numeric', timeZone:'Asia/Jakarta' })`, hasilnya mis. "Rabu, 4 Nov 2026".
 - Input `starts_at` di CMS memakai zona `Asia/Jakarta` dan disimpan sebagai `timestamptz`.
 
@@ -342,7 +368,7 @@ grant execute on function private.is_staff(), private.is_admin() to authenticate
 
 | Bucket | Akses | Batas | Path |
 |--------|-------|-------|------|
-| `media` | public read. Tulis: staff via CMS (Server Action) | `file_size_limit` 2 MB; MIME `image/webp`, `image/png`, `image/jpeg` (SVG ditolak karena risiko XSS) | `hero/`, `events/`, `groups/`, `team/` + `<uuid>.<ext>` |
+| `media` | public read. Tulis: staff via CMS (Server Action) | `file_size_limit` 2 MB; MIME `image/webp`, `image/png`, `image/jpeg` (SVG ditolak karena risiko XSS) | `hero/`, `events/`, `groups/`, `team/`, `templates/`, `speakers/`, `activities/` + `<uuid>.<ext>` |
 
 - Kolom `*_path` menyimpan path relatif terhadap bucket. URL publik dibangun oleh `lib/supabase/storage.ts#publicUrl(path)`.
 - Nama file dibuat server (`crypto.randomUUID()`), bukan dari nama file user. Mengganti gambar = upload objek baru, update kolom, lalu hapus objek lama (cache CDN tidak basi).
@@ -375,10 +401,14 @@ Penulisan publik dilakukan oleh Server Actions dengan klien `service_role` (`lib
 | T-04 `partners`, T-05 `activities`, T-06 `community_groups` | semua | semua | ✔ | ✔ |
 | T-07 `events` | `is_published` | semua | ✔ | ✔ |
 | T-08 `event_categories` | semua | semua | — | ✔ (delete gagal bila masih dipakai, FK restrict) |
-| T-10 `team_members`, T-11 `faqs` | `is_published` | semua | ✔ | ✔ |
+| T-10 `team_members` | `is_published` | semua | ✔ | ✔ |
+| T-11 `faqs` | `is_published` (bila `event_id`/`template_id` terisi, induk wajib published) | semua | ✔ | ✔ |
 | T-14 `profiles` | — | baris sendiri; admin semua | — | ✔ lewat modul Pengguna (+ guard admin terakhir) |
 | T-15 `audit_logs` | — | admin saja | — (ditulis trigger) | — (append-only) |
-| `storage.objects` bucket `media` | baca publik | — | upload/update/delete di folder §4.5 | sama |
+| T-20 `event_speakers`, T-21 `event_agenda_items`, T-22 `event_sessions` | `exists` event published | semua | ✔ | ✔ |
+| T-23 `templates`, T-25 `template_bundles` | `is_published` | semua | ✔ | ✔ |
+| T-24 `template_sections` | `exists` template published | semua | ✔ | ✔ |
+| `storage.objects` bucket `media` | baca publik | — | upload/update/delete di 7 folder §4.5 (`hero`, `events`, `groups`, `team`, `templates`, `speakers`, `activities`) | sama |
 
 Contoh policy:
 
@@ -498,17 +528,25 @@ Jaring pengaman untuk perubahan di luar CMS (migrasi, seed, perbaikan darurat ol
 
 | Fungsi | Return (view model) | Tag | Fitur |
 |--------|--------------------|-----|-------|
-| `getSiteLinks()` | `{ whatsappUrl, instagramUrl, instagramHandle, linkedinUrl }` | `site_settings` | F-01, F-02, F-06, F-09, F-11 |
-| `getHeroData()` | `{ stats: Stat[]; slides: Slide[] }` | `site_stats`, `hero_slides` | F-02 |
-| `getPartners()` | `Partner[]` | `partners` | F-03 |
+| `getSiteLinks()` | `{ whatsappUrl, instagramUrl, instagramHandle, linkedinUrl, adminWhatsappUrl }` | `site_settings` | F-01, F-02, F-06, F-09, F-11, F-21, F-22 |
+| `getHeroData()` | `{ stats: Stat[]; slides: Slide[] }` (`scope = 'home'`) | `site_stats`, `hero_slides` | F-02 |
+| `getPartners()` | `Partner[]` (`kind = 'partner'`) | `partners` | F-03 |
+| `getSpeakerCompanies()` | `Partner[]` (`kind = 'speaker_company'`) | `partners` | F-03 |
 | `getActivities()` | `Activity[]` | `activities` | F-05 |
 | `getCommunityGroups()` | `CommunityGroup[]` | `community_groups` | F-05 |
 | `getWebinarSection()` | `{ categories; events: WebinarCardData[] (≤6); next: WebinarCardData \| null }` | `events`, `event_categories` | F-06 |
-| `getWebinarArchive({ category?, page })` | `{ items; totalPages }` | `events`, `event_categories` | F-07 |
+| `getEventListing({ category?, q?, n? })` | `{ stats; categories; upcoming: EventRow[]; past: EventRow[]; totalPast; hasMore }` | `events`, `event_categories`, `site_stats` | F-07 |
+| `getEventDetail(slug)` | `EventDetail \| null` (termasuk `priceState`, `speakers`, `agenda`, `sessions`, `faqs`, `related`) | `events`, `event_speakers`, `event_agenda_items`, `event_sessions`, `faqs`, `partners` | F-21 |
+| `getPublishedEventSlugs()` | `string[]` | `events` | F-12, F-21 |
+| `getTemplateListing({ stage? })` | `{ stats; templates: TemplateCard[]; bundle: Bundle \| null }` | `templates`, `template_bundles`, `site_stats` | F-22 |
+| `getTemplateDetail(slug)` | `TemplateDetail \| null` (termasuk `sections`, `faqs`, `bundle`, `related`) | `templates`, `template_sections`, `template_bundles`, `faqs` | F-22 |
+| `getFeaturedTemplates()` | `TemplateCard[]` (≤ 3) | `templates` | F-22 |
+| `getPublishedTemplateSlugs()` | `string[]` | `templates` | F-12, F-22 |
 | `getTeamMembers()` | `TeamMember[]` | `team_members` | F-08 |
-| `getFaqs()` | `Faq[]` | `faqs` | F-10, F-12 |
+| `getFaqs()` | `Faq[]` (`event_id is null and template_id is null`) | `faqs` | F-10, F-12 |
+| `parseListingParams(sp)` | `{ category?: string; q?: string; n: number; stage?: number }` (`lib/queries/listing-params.ts`) | — | F-07, F-22 |
 
-`getLandingData()` menggabungkan semua fungsi di atas dengan `Promise.all`. Komponen menerima view model, bukan row DB mentah. Pemetaan row ke view model dilakukan di `lib/queries/*` dan diuji unit.
+`getLandingData()` menggabungkan query beranda (`links`, `hero`, `partners`, `speakerCompanies`, `activities`, `groups`, `webinar`, `team`, `faqs`, `featuredTemplates`) dengan `Promise.all`. Komponen menerima view model, bukan row DB mentah. Pemetaan row ke view model dilakukan di `lib/queries/mappers.ts` dan diuji unit.
 
 ### 7.2 CMS (`src/lib/queries/admin`, Fase CMS)
 
@@ -548,27 +586,31 @@ Fitur PRD: F-16 – F-19. Tampilan, token, templat, dan komponen C-28 – C-40: 
 Sidebar dikelompokkan. Item yang tidak boleh diakses role saat ini **tidak ditampilkan**. Sumber tunggal: `features/admin/shell/nav.ts` (`NAV_GROUPS`, tiap item punya `roles`).
 
 ```
-Header (C-28):  logo "PCI CMS" → /admin · toggle tema · menu akun: Akun Saya (/admin/account) · Lihat Situs ↗ · Keluar (POST /admin/auth/signout)
+Header (C-28):  logo "PCI CMS" → /admin · toggle tema · menu akun: Pengaturan (/admin/account — tab Akun Saya, + tab Link & Sosial Media & Pengguna untuk admin) · Lihat Situs ↗ · Keluar (POST /admin/auth/signout)
 
 Sidebar (C-29):
 Dashboard                         /admin
 Konten Beranda
-  ├─ Hero (Slide · Statistik)     /admin/hero            F-02 · T-02, T-03
-  ├─ Kolaborasi                   /admin/partners        F-03 · T-04
-  ├─ Kegiatan                     /admin/activities      F-05 · T-05
-  ├─ Grup Komunitas               /admin/groups          F-05 · T-06
-  ├─ Pengurus                     /admin/team            F-08 · T-10
-  └─ FAQ                          /admin/faqs            F-10 · T-11
+  ├─ Hero (Slide · Statistik)     /admin/hero              F-02, F-07, F-22 · T-02, T-03
+  ├─ Kolaborasi                   /admin/partners          F-03 · T-04
+  ├─ Kegiatan                     /admin/activities        F-05 · T-05
+  ├─ Grup Komunitas               /admin/groups            F-05 · T-06
+  ├─ Pengurus                     /admin/team              F-08 · T-10
+  └─ FAQ                          /admin/faqs              F-10, F-21, F-22 · T-11
 Webinar
-  ├─ Semua Webinar                /admin/events          F-06, F-07 · T-07
+  ├─ Semua Webinar                /admin/events            F-06, F-07, F-21 · T-07, T-20, T-21, T-22
   │   ├─ Tambah                   /admin/events/new
   │   └─ Edit                     /admin/events/[id]
-  └─ Kategori            (admin)  /admin/event-categories F-06 · T-08
-Pengaturan               (admin)
-  ├─ Link & Sosial Media          /admin/settings        F-01, F-09, F-11 · T-01
-  ├─ Pengguna                     /admin/users           F-19 · T-14
-  └─ Log Aktivitas                /admin/audit-log       F-19 · T-15
+  └─ Kategori            (admin)  /admin/event-categories  F-06 · T-08
+Template
+  ├─ Semua Template               /admin/templates         F-22 · T-23, T-24
+  │   ├─ Tambah                   /admin/templates/new
+  │   └─ Edit                     /admin/templates/[id]
+  └─ Paket Bundle                 /admin/template-bundles  F-22 · T-25
+Log Aktivitas            (admin)  /admin/audit-log         F-19 · T-15
 ```
+
+Catatan: Link & Sosial Media (`/admin/settings`) dan Pengguna (`/admin/users`) dilipat sebagai tab di halaman **Pengaturan** (`/admin/account`) untuk `admin`; route langsungnya tetap tersedia bila diakses langsung.
 
 Kode `NAV_GROUPS` lengkap (label, ikon, deskripsi kepala halaman, `roles`): [design-admin §3.2](design/design-admin.md#32-sidebar-c-29).
 
@@ -582,15 +624,17 @@ Halaman tanpa sidebar: `/admin/login`, `/admin/forgot-password`, `/admin/reset-p
 |-------|------|--------|-------|---------|
 | Dashboard | ringkasan | R | R | Admin juga melihat 10 log terakhir |
 | Hero · Slide | T-03 | R C U D O P | R C U D O P | Upload gambar (C-32) |
-| Hero · Statistik | T-02 | R C U D O | R C U D O | Maks 4 item (cek di zod) |
-| Kolaborasi | T-04 | R C U D O | R C U D O | |
-| Kegiatan | T-05 | R C U D O | R C U D O | |
+| Hero · Statistik | T-02 | R C U D O | R C U D O | Per `scope` (`home`, `webinar_listing`, `template_listing`) |
+| Kolaborasi | T-04 | R C U D O | R C U D O | `kind`: `partner` \| `speaker_company` |
+| Kegiatan | T-05 | R C U D O | R C U D O | Emoji / foto (`image_path`) + `caption` |
 | Grup Komunitas | T-06 | R C U D O | R C U D O | Upload logo |
 | Pengurus | T-10 | R C U D O P | R C U D O P | Upload foto |
-| FAQ | T-11 | R C U D O P | R C U D O P | |
-| Webinar | T-07 | R C U D P | R C U D P | Urutan dari `starts_at`, bukan `sort_order` |
+| FAQ | T-11 | R C U D O P | R C U D O P | Bercakupan: beranda / per event / per template |
+| Webinar | T-07, T-20, T-21, T-22 | R C U D P | R C U D P | Urutan dari `starts_at`, bukan `sort_order`; form bertab (`C-43`) + repeater (`C-41`, `C-42`) |
 | Kategori Webinar | T-08 | — | R C U D O | Hapus ditolak bila masih dipakai |
-| Link & Sosial Media | T-01 | — | R U | 4 key tetap |
+| Template | T-23, T-24 | R C U D O P | R C U D O P | Upload pratinjau + repeater isi template & FAQ |
+| Paket Bundle | T-25 | R C U D O P | R C U D O P | Daftar slug template & benefit |
+| Link & Sosial Media | T-01 | — | R U | 5 key tetap (termasuk `admin_whatsapp_url`), diakses via tab Pengaturan `/admin/account` |
 | Pengguna | T-14 + Auth | — | R C U D | C = undang email + role. U = ganti role / aktif-nonaktif. D = nonaktifkan + `auth.admin.deleteUser`. Tidak bisa menurunkan diri sendiri bila admin terakhir |
 | Log Aktivitas | T-15 | — | R | Filter tabel & user, read-only |
 | Akun Saya | sesi sendiri | R U | R U | Ganti nama & password, hubungkan Google |
@@ -620,10 +664,12 @@ src/app/(admin)/admin/
    ├─ faqs/page.tsx
    ├─ events/page.tsx · events/new/page.tsx · events/[id]/page.tsx
    ├─ event-categories/page.tsx  # requireAdmin()
+   ├─ templates/page.tsx · templates/new/page.tsx · templates/[id]/page.tsx
+   ├─ template-bundles/page.tsx
    ├─ settings/page.tsx          # requireAdmin()
    ├─ users/page.tsx             # requireAdmin()
    ├─ audit-log/page.tsx         # requireAdmin()
-   └─ account/page.tsx
+   └─ account/page.tsx           # tab Akun Saya (+ Link & Pengguna untuk admin)
 
 src/features/admin/
 ├─ shell/        admin-shell.tsx (C-28) · admin-sidebar.tsx (C-29) · page-header.tsx (C-40) · nav.ts
@@ -633,10 +679,11 @@ src/features/admin/
 │                action-result.ts (ActionResult, fail, fromZod) · storage.ts (uploadImage, removeImage; server)
 │                sort.ts (nextSortOrder) · skeleton.tsx
 │  └─ form/      form-dialog.tsx (C-35) · fields.tsx (C-36) · controls.tsx (C-37)
+│                repeater.tsx (C-41 StringListField, C-42 ObjectListField) · tabs-form.tsx (C-43)
 ├─ auth/         login-form.tsx · google-button.tsx · actions.ts · schema.ts
 ├─ dashboard/    dashboard-stats.tsx · recent-activity.tsx
-└─ <modul>/      hero · partners · activities · groups · team · faqs · events
-                 event-categories · settings · users · audit-log · account
+└─ <modul>/      hero · partners · activities · groups · team · faqs · events · event-categories
+                 templates · template-bundles · settings · users · audit-log · account
    ├─ <modul>-manager.tsx        # client: toolbar + tabel/kartu + dialog (CRUD satu halaman, design-admin §12)
    ├─ <modul>-form.tsx           # hanya modul T2 (Webinar, Pengaturan, Akun)
    ├─ actions.ts                 # "use server": create/update/remove/reorder/togglePublish

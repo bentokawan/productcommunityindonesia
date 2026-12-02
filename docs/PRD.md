@@ -3,10 +3,10 @@
 | Atribut | Nilai |
 |---------|-------|
 | Produk | Website Product Community Indonesia (PCI) |
-| Status | v0.4 — 2026-11-23 (CMS `/admin` wajib sebelum launch; Studio tidak dipakai pengurus) |
-| Sumber desain | Figma `SHwk8txsKDV19XXgaBqiGk`, section `1:23` "PCI Website · MVP Komunitas" |
-| Frame | Desktop 1440 (`1:24`) · Tablet 768 (`1:288`) · Mobile 390 (`1:550`) · Mobile Menu Open (`1:781`) |
-| Dokumen terkait | [design-web](design/design-web.md) · [design-admin](design/design-admin.md) · [ARCHITECTURE](ARCHITECTURE.md) · [AGENTS](AGENTS.md) |
+| Status | v0.5 — 2026-12-01 (diselaraskan dengan Figma *Web Ready To dev* + CMS `/admin` v2) |
+| Sumber desain | Figma `bJ868M567aVbqftHEQFMyB` page *Web Ready To dev* (`2841:442`, 6 section: MVP Komunitas, Semua Webinar & Class, Detail Event, Detail Class, Template Listing, Template Detail). Referensi awal: `SHwk8txsKDV19XXgaBqiGk` section `1:23` |
+| Frame | Desktop 1440 · Tablet 768 · Mobile 390 (+ Menu Open & Sticky bar). Rincian node: [figma-spec](design/figma-spec/README.md) |
+| Dokumen terkait | [design-web](design/design-web.md) · [design-admin](design/design-admin.md) · [database](database.md) · [ARCHITECTURE](ARCHITECTURE.md) · [AGENTS](AGENTS.md) |
 
 Copy di dokumen ini diambil langsung dari layer teks Figma. Copy di Figma adalah copy final kecuali ditandai lain.
 
@@ -30,9 +30,8 @@ PCI adalah komunitas *product people* Indonesia: PM, PO, product analyst, design
 
 ### 1.2 Non-Goals (MVP)
 
-- Login member, forum di website, pembayaran, tiket, sertifikat.
-- Halaman detail webinar. Di desain, kartu webinar menautkan ke post Instagram.
-- Form registrasi dan newsletter. Keduanya masuk Phase 2 dan belum ada desainnya.
+- Login member, forum di website, pembayaran/checkout internal, tiket, sertifikat.
+- Form registrasi internal dan newsletter. Keduanya masuk Phase 2 (`F-13`, `F-14`) dan belum ada desainnya; pendaftaran event dan pemesanan template di MVP diarahkan ke tautan eksternal (`registration_url`, `download_url`, atau `admin_whatsapp_url`).
 
 ---
 
@@ -50,22 +49,28 @@ PCI adalah komunitas *product people* Indonesia: PM, PO, product analyst, design
 ## 3. Information Architecture
 
 ```
-/                     Landing page (single page)
+/                     Landing page
  ├─ #tentang          F-04 Tentang
  ├─ #kegiatan         F-05 Kegiatan & Grup
- ├─ #webinar          F-06 Webinar
+ ├─ #webinar          F-06 Webinar, Class & Workshop
+ ├─ #template         F-22 Preview Template (≤ 3 unggulan)
  ├─ #pengurus         F-08 Pengurus
+ ├─ #manfaat          F-22 Yang Kamu Dapet (PlansSection)
  └─ #faq              F-10 FAQ
-/webinar              F-07 Arsip semua webinar (P1, belum ada desain, susun dari komponen yang ada)
+/webinar              F-07 Semua Webinar & Class (listing, filter, cari, muat lebih banyak)
+/webinar/[slug]       F-21 Detail Event & Class (layout single & multi_session)
+/template             F-22 Katalog Template kerja PM + paket bundle
+/template/[slug]      F-22 Detail Template
 /admin                F-16 – F-19 CMS (Fase CMS, noindex). Hierarki menu: ARCHITECTURE §9.2
 ```
 
-Navbar: **Tentang · Kegiatan · Webinar · FAQ** + tombol **Gabung Komunitas**. Section Pengurus tidak ada di navbar.
+Navbar: **Tentang · Kegiatan · Webinar · Template · FAQ** + tombol **Gabung Komunitas**. Section Pengurus tidak ada di navbar.
 
 Link eksternal (disimpan di `site_settings`):
 - `whatsapp_url`: grup WhatsApp komunitas.
 - `instagram_url`: `@productcommunityid`.
 - `linkedin_url`: halaman LinkedIn PCI.
+- `admin_whatsapp_url`: WhatsApp admin PCI (tautan bantuan/konfirmasi event & bundle).
 
 ---
 
@@ -121,8 +126,8 @@ Prioritas: **P0** wajib MVP · **P1** MVP bila sempat · **PC** Fase CMS (wajib 
 
 ### F-01 — Navbar & Menu Mobile · P0
 - Navbar menempel di atas hero (latar gelap, lebar konten 1200px, tinggi 72px) dan **tidak sticky** sesuai desain.
-- Desktop (≥ 1024px): logo PCI di kiri. Di kanan ada link Tentang, Kegiatan, Webinar, FAQ dan tombol primary "Gabung Komunitas" yang menuju `whatsapp_url`.
-- Tablet & mobile: logo + tombol hamburger 48×48 yang membuka menu fullscreen (UF-3).
+- Desktop (≥ 1024px): logo PCI di kiri. Di kanan ada link **Tentang, Kegiatan, Webinar, Template, FAQ** dan tombol primary "Gabung Komunitas" yang menuju `whatsapp_url`.
+- Tablet & mobile: logo + tombol hamburger 48×48 yang membuka menu fullscreen (UF-3, memuat link Tentang, Kegiatan, Webinar, Template, FAQ).
 - Menu terbuka mengunci scroll body dan fokus. `Esc` menutup menu dan mengembalikan fokus ke hamburger.
 
 ### F-02 — Hero · P0
@@ -164,7 +169,7 @@ Prioritas: **P0** wajib MVP · **P1** MVP bila sempat · **PC** Fase CMS (wajib 
 
 ### F-05 — Kegiatan & Grup · P0
 - Eyebrow "KEGIATAN". H2 "Yang bisa kamu ikutin di PCI". Sub: "Bukan sekadar teori. Semua kegiatan di PCI dirancang buat ngehubungin ilmu dengan praktik di dunia kerja nyata."
-- 4 kartu kegiatan (`activities`), ikon berupa emoji:
+- 4 kartu kegiatan (`activities`): mendukung **foto kegiatan** (`image_path`) + **caption** (`caption`) di atas kartu (atau fallback ikon emoji bila foto belum tersedia):
 
   | Emoji | Judul | Deskripsi |
   |-------|-------|-----------|
@@ -188,24 +193,24 @@ Prioritas: **P0** wajib MVP · **P1** MVP bila sempat · **PC** Fase CMS (wajib 
   - Grup: 4 kolom desktop, 2 kolom tablet, 2 kolom mobile (kartu vertikal).
 
 ### F-06 — Webinar · P0
-- Section gelap. Eyebrow "WEBINAR & SHARING SESSION". H2 "Belajar langsung dari praktisi." Sub: "Tiap sesi bareng praktisi product dari berbagai perusahaan. Santai, tapi tetap berbobot."
-- Tabs pill (rata tengah): **Semua · Sharing Session · Riung Class** (`event_categories`). Filter berjalan di klien.
+- Section gelap. Eyebrow "WEBINAR, CLASS & WORKSHOP". H2 "Belajar langsung dari praktisi." Sub: "Tiap sesi bareng praktisi product dari berbagai perusahaan. Santai, tapi tetap berbobot."
+- Tabs pill (rata tengah): **5 tab** — **Semua · Sharing Session · Collaboration · Workshop · Class** (`event_categories`). Filter berjalan di klien.
 - Banner **"WEBINAR BERIKUTNYA"** (chip):
-  - Jika ada event mendatang yang published: tampilkan judul + tanggal + "Lihat di IG ↗".
+  - Jika ada event mendatang yang published: tampilkan judul + tanggal + tautan ke detail `/webinar/[slug]` (atau Instagram bila diarahkan).
   - Jika tidak ada: judul "Lagi disiapin, pantengin terus ya!", teks "Info webinar terbaru selalu diumumin duluan di grup WhatsApp dan Instagram @productcommunityid.", dan tombol "Follow Instagram ↗".
 - Kartu webinar (`events`), urut `starts_at` desc. Desktop dan tablet menampilkan 6 kartu, mobile 3 kartu. Setiap kartu memuat:
   - poster 1:1;
-  - chip edisi, mis. "Riung Class #1", "#SharingSession7";
+  - chip edisi (mis. "Collaboration #1", "#SharingSession7") dan **chip harga** (`GRATIS` atau `Rp…`);
   - judul;
   - baris pembicara, mis. "Hadian Rahmat · Founder nawaetu.com";
   - garis pemisah;
   - tanggal "📅 Rabu, 4 Nov 2026";
-  - link "Lihat di IG ↗" ke `instagram_url`.
+  - tautan ke halaman detail **`/webinar/[slug]`** (`F-21`).
 - Seed dari Figma:
 
   | Edisi | Kategori | Judul | Pembicara |
   |-------|----------|-------|-----------|
-  | Riung Class #1 | Riung Class | Building a Product with Purpose | Hadian Rahmat · Founder nawaetu.com |
+  | Riung Class #1 | Collaboration | Building a Product with Purpose | Hadian Rahmat · Founder nawaetu.com |
   | #SharingSession7 | Sharing Session | Semua Akan Outsource Pada Waktunya | Ardi Dwi Passusanto & Irma Suryaningsih · Kitahire Indonesia |
   | #SharingSession6 | Sharing Session | Belajar Coding Tanpa Resep, Siapa Tau Jadi Punya Resep Sendiri | Gilang Bintang · Head of AI Product, Verita Informatika |
   | #SharingSession5 | Sharing Session | #UdahKaburDuluan | Razi Abraham & Dimas Wicaksono |
@@ -215,14 +220,15 @@ Prioritas: **P0** wajib MVP · **P1** MVP bila sempat · **PC** Fase CMS (wajib 
 - Tombol outline "Lihat semua webinar" menuju `/webinar`.
 - Empty state per tab: "Belum ada webinar di kategori ini."
 
-### F-07 — Arsip Webinar `/webinar` · P1
-- Halaman semua webinar published memakai komponen F-06: header section, tabs, dan grid kartu.
-- Filter via `?kategori=<slug>` (dirender di server). Pagination 12 per halaman.
-- **Desain belum ada.** Susun dari komponen design-web (C-07, C-19, C-21, C-22) dan minta review desain sebelum rilis.
+### F-07 — Semua Webinar & Class `/webinar` · P0
+- Naik dari P1 ke **P0** mengikuti Figma *Web Ready To dev* section `2851:4052`.
+- Memuat `ListingHero` (`C-52`) dengan statistik `site_stats` (`scope = 'webinar_listing'`), `Tabs` kategori (`C-19`, `?kategori=<slug>`), `SearchField` (`C-53`, `?q=` cari judul/pembicara/edisi di server), dan daftar baris `EventRow` (`C-54`) yang dipisah **Akan datang** vs **Sudah lewat** (turunan `isEventEnded`).
+- Pagination bertahap lewat `LoadMoreLink` (`C-66`, `?n=<jumlah>`, naik 12, maks 96).
+- Setiap baris menautkan ke halaman detail `/webinar/[slug]` (`F-21`).
 
 ### F-08 — Pengurus · P0
 - Eyebrow "PENGURUS". H2 "Dibangun oleh product people". Sub: "Komunitas ini dibangun oleh para praktisi produk yang ingin menciptakan dampak nyata bagi ekosistem digital Indonesia."
-- 4 kartu (`team_members`): foto (radius 20), nama, peran, "LinkedIn ↗".
+- **5 kartu** (`team_members`): foto (radius 20), nama, peran, "LinkedIn ↗".
 
   | Nama | Peran |
   |------|-------|
@@ -230,8 +236,9 @@ Prioritas: **P0** wajib MVP · **P1** MVP bila sempat · **PC** Fase CMS (wajib 
   | Andrian Cahyanto | Co-Founder |
   | Gilang Marhadian | Co-Founder |
   | Ristina Nur | Community Partnership |
+  | Bagas | Web Developer |
 
-- Grid: 4 kolom desktop, 2 kolom tablet & mobile.
+- Grid: responsif (desktop 5/4 kolom sesuai layout, 2 kolom tablet & mobile).
 
 ### F-09 — CTA Gabung · P0
 - Kartu brand (hijau solid) dengan ornamen lingkaran.
@@ -263,15 +270,15 @@ Prioritas: **P0** wajib MVP · **P1** MVP bila sempat · **PC** Fase CMS (wajib 
 - JSON-LD: `Organization` (landing) dan `FAQPage`.
 - Core Web Vitals mobile p75: LCP ≤ 2.5s, CLS ≤ 0.1, INP ≤ 200ms. Lighthouse ≥ 90 di semua kategori.
 
-### F-13 — Registrasi Webinar · P2
-Form registrasi internal plus halaman detail webinar. **Desain belum ada.** Skema di [ARCHITECTURE §4.6](ARCHITECTURE.md#46-phase-2).
+### F-13 — Registrasi Webinar Internal · P2
+Form registrasi internal di dalam halaman detail webinar (`F-21` sudah membangun halaman detailnya di MVP dengan tautan pendaftaran eksternal). **Desain form internal belum ada.** Skema di [ARCHITECTURE §4.6](ARCHITECTURE.md#46-phase-2).
 
 ### F-14 — Newsletter · P2
 Form email di footer. **Desain belum ada.** Skema di [ARCHITECTURE §4.6](ARCHITECTURE.md#46-phase-2).
 
 ### F-15 — Analitik · P1
 Vercel Analytics dengan event berikut:
-- `cta_click`, dengan props `location` (navbar | hero | menu | webinar_banner | cta | footer) dan `target` (whatsapp | instagram | linkedin | webinar).
+- `cta_click`, dengan props `location` (`navbar` | `hero` | `menu` | `webinar_banner` | `cta` | `footer` | `price_box` | `sticky_bar` | `event_row`) dan `target` (`whatsapp` | `instagram` | `linkedin` | `webinar` | `register` | `template` | `bundle`).
 - `webinar_tab`, dengan props `category`.
 - `webinar_ig_click`, dengan props `slug`.
 
@@ -281,26 +288,51 @@ Vercel Analytics dengan event berikut:
 - Signup publik **tidak ada**. Akun hanya dibuat lewat undangan admin (F-19). Login Google hanya berhasil untuk email yang sudah diundang.
 - Dua role: `admin` dan `editor`. Hak akses per modul: [ARCHITECTURE §9.3](ARCHITECTURE.md#93-matriks-izin). Otorisasi di-enforce RLS, bukan hanya UI.
 - Semua route `/admin/*` (kecuali halaman login/lupa/reset) butuh sesi. Tanpa sesi → redirect ke login, lalu kembali ke halaman asal.
-- **Akun Saya** (dari menu akun di header): ubah nama, ubah password, hubungkan akun Google. Menu akun juga berisi **Lihat Situs ↗** dan **Keluar**.
+- **Pengaturan / Akun Saya** (`/admin/account`): tab akun (ubah nama, ubah password, hubungkan akun Google) serta tab Link & Sosial Media dan Pengguna khusus `admin`. Menu akun juga berisi **Lihat Situs ↗** dan **Keluar**.
 - `/admin` `noindex` dan tidak masuk sitemap.
 
 ### F-17 — CMS: Modul Konten · PC
 Modul dan menu: [ARCHITECTURE §9.2](ARCHITECTURE.md#92-navigasi--hierarki). Templat per modul (tabel/kartu, dialog/halaman): [design-admin §5.1](design/design-admin.md#51-peta-modul-pci--templat).
 - **Dashboard:** jumlah item per modul, webinar berikutnya, tautan cepat "Tambah webinar".
-- **Konten Beranda:** Hero (Slide + Statistik), Kolaborasi, Kegiatan, Grup Komunitas, Pengurus, FAQ.
-- **Webinar:** daftar dengan filter kategori & status (published/draft, akan datang/lewat), form tambah/edit, kategori (admin).
+- **Konten Beranda:**
+  - **Hero:** tab Slide + Statistik per `scope` (`home`, `webinar_listing`, `template_listing`).
+  - **Kolaborasi:** partner & perusahaan pembicara (`kind`: `partner` | `speaker_company`).
+  - **Kegiatan:** kartu kegiatan mendukung foto (`image_path`) + `caption` selain emoji.
+  - **Grup Komunitas:** grup WA tematik + logo.
+  - **Pengurus:** profil pengurus (5 orang).
+  - **FAQ:** filter & kelola FAQ bercakupan (`home`, per `event`, atau per `template`).
+- **Webinar:** daftar dengan filter kategori & status (published/draft, akan datang/lewat), form halaman bertab (`C-43` `TabsForm`: Dasar & Harga, Pembicara `T-20`, Agenda `T-21`, Sesi `T-22`, FAQ `T-11`) memakai repeater `C-41` `StringListField` & `C-42` `ObjectListField`, serta Kategori (admin).
+- **Template:**
+  - **Semua Template** (`/admin/templates`): CRUD template (`T-23`), isi/bagian template (`T-24`), FAQ template (`T-11`), harga, tahap, format, dan unggah pratinjau.
+  - **Paket Bundle** (`/admin/template-bundles`): CRUD paket bundle (`T-25`) beserta daftar slug/benefit dan tautan pesan.
 - Setiap modul list: tambah, edit, hapus (dengan konfirmasi), urutkan naik/turun (`sort_order`), dan toggle tampil/sembunyi (`is_published`) bila tabelnya punya kolom itu.
-- Form memvalidasi panjang teks, URL, dan field wajib sesuai constraint DB ([ARCHITECTURE §4.3](ARCHITECTURE.md#43-katalog-tabel)). Pesan error dalam Bahasa Indonesia santai, per field.
-- Upload gambar (slide, poster, logo grup, foto pengurus): WebP/PNG/JPEG ≤ 2 MB, pratinjau sebelum simpan, `alt` wajib untuk slide.
+- Form memvalidasi panjang teks, URL, dan field wajib sesuai constraint DB ([ARCHITECTURE §4.3](ARCHITECTURE.md#43-katalog-tabel), [database.md](database.md)). Pesan error dalam Bahasa Indonesia santai, per field.
+- Upload gambar (slide, poster, logo grup, foto pengurus, foto kegiatan, avatar pembicara, pratinjau template): WebP/PNG/JPEG ≤ 2 MB, pratinjau sebelum simpan, `alt` wajib untuk slide.
 - Perubahan tampil di situs publik ≤ 60 detik tanpa deploy.
 - Visi & Misi (F-04) **tidak** ada di CMS (tetap di kode, ARCHITECTURE AD-6).
 
 ### F-18 — CMS: Pengaturan Situs · PC
-- **Link & Sosial Media** (admin): ubah `whatsapp_url`, `instagram_url`, `instagram_handle`, `linkedin_url`. Validasi `https://`.
+- **Link & Sosial Media** (admin): ubah `whatsapp_url`, `instagram_url`, `instagram_handle`, `linkedin_url`, dan `admin_whatsapp_url`. Validasi `https://`.
 
 ### F-19 — CMS: Pengguna & Log Aktivitas · PC
 - **Pengguna** (admin): daftar user (nama, email, role, status, login terakhir), undang via email + role, ubah role, nonaktifkan/aktifkan, hapus. Sistem menolak menurunkan atau menonaktifkan admin aktif terakhir.
 - **Log Aktivitas** (admin): siapa mengubah apa dan kapan (tabel, aksi, waktu, diff sebelum/sesudah), filter per modul dan user. Read-only.
+
+### F-21 — Detail Event & Class `/webinar/[slug]` · P0
+- Desain dari Figma *Web Ready To dev*: **Detail Event** (`2851:3277`, layout `single`) dan **Detail Class** (`2851:4553`, layout `multi_session`). Slug tak dikenal atau unpublished mengembalikan 404.
+- Memuat:
+  - `Breadcrumb` (`C-51`), chip edisi/kategori, judul, ringkasan, dan metadata jadwal/platform (`Asia/Jakarta`).
+  - `PriceBox` (`C-55`) dengan 4 state turunan (`getEventPriceState`): `berbayar` ("Daftar sekarang" + harga), `gratis` ("Daftar gratis"), `penuh` ("Masuk waiting list" + kuota), dan `selesai` ("Sesi ini udah selesai" + "Lihat jadwal berikutnya").
+  - `StickyCtaBar` (`C-56`, Client Component mobile yang muncul saat `PriceBox` keluar viewport).
+  - `SessionStrip` (`C-61`, khusus `multi_session`, dari `T-22` `event_sessions`; bila sesi kosong otomatis fallback ke layout `single`).
+  - `NumberedList` (`C-57`, agenda/kurikulum dari `T-21` `event_agenda_items`), `BenefitList` (`C-58`, dari `events.benefits`), `ChipList` (`C-59`, cocok untuk dari `events.audience_tags`), dan `SpeakerBlock` (`C-60`, dari `T-20` `event_speakers`). Bagian tanpa data disembunyikan total.
+  - FAQ khusus event (`C-26`, dari `T-11` dengan `event_id`) dan rekomendasi 3 "Sesi lainnya" (`C-54` / `C-21`).
+
+### F-22 — Katalog & Detail Template (`/template`, `/template/[slug]`) · P0
+- Desain dari Figma *Web Ready To dev*: preview Template & section **Yang Kamu Dapet** (`C-65` `PlansSection`) di beranda (`2841:443`), **Template Listing** (`2852:5487`), dan **Template Detail** (`2852:7147`).
+- **Beranda (`/`):** menampilkan maksimal 3 template unggulan (`TemplateCard` `C-62`) menuju `/template/[slug]` + tautan ke `/template`, serta section `PlansSection` (`C-65`) membandingkan akses komunitas gratis vs program/template.
+- **Listing `/template`:** `ListingHero` (`C-52`) + statistik (`site_stats` `scope = 'template_listing'`), `StageFilter` (`C-63` — 5 tahap product lifecycle: Kenali masalah, Rumuskan, Rancang, Bangun, Belajar via `?tahap=1..5`), grid `TemplateCard` (`C-62`, dari `T-23` `templates`), dan `BundleBanner` (`C-64`, dari `T-25` `template_bundles`).
+- **Detail `/template/[slug]`:** `Breadcrumb` (`C-51`), pratinjau, `PriceBox` (`C-55`), `StickyCtaBar` (`C-56`), `NumberedList` (`C-57`, isi template dari `T-24` `template_sections`), `BenefitList` (`C-58`), `ChipList` (`C-59`), FAQ template (`C-26`, dari `T-11` dengan `template_id`), `BundleBanner` (`C-64`), dan 3 template lainnya. Slug tak dikenal atau unpublished mengembalikan 404.
 
 ---
 
@@ -319,36 +351,38 @@ Modul dan menu: [ARCHITECTURE §9.2](ARCHITECTURE.md#92-navigasi--hierarki). Tem
 
 | Phase | Isi |
 |-------|-----|
-| MVP (launch) | F-01 – F-06, F-08 – F-12 (P0) + F-16 – F-19 (PC, CMS `/admin`). Lalu F-07 dan F-15 (P1). |
-| Phase 2 | F-13 registrasi + halaman detail, F-14 newsletter. Keduanya butuh desain dulu. Data registrasi/subscriber dilihat di CMS (admin). |
+| MVP (launch) | F-01 – F-12, F-21, F-22 (P0) + F-16 – F-19 (PC, CMS `/admin` v2). Lalu F-15 (P1). |
+| Phase 2 | F-13 form registrasi internal, F-14 newsletter. Keduanya butuh desain dulu. Data registrasi/subscriber dilihat di CMS (admin). |
 
-Rencana eksekusi ada di [plan/2026-11-23-mvp-cms-implementation.md](plan/2026-11-23-mvp-cms-implementation.md).
+Rencana eksekusi: [plan/2026-11-23-mvp-cms-implementation.md](plan/2026-11-23-mvp-cms-implementation.md) (fondasi) dan [plan/2026-12-01-figma-pages-database-cms.md](plan/2026-12-01-figma-pages-database-cms.md) (halaman Figma *Web Ready To dev*, skema v2, CMS v2).
 
 ---
 
 ## 7. Matriks Keterlacakan
 
-| Fitur | Komponen ([design-web §3](design/design-web.md#3-komponen), [design-admin §11](design/design-admin.md#11-komponen)) | Data ([ARCHITECTURE §4](ARCHITECTURE.md#4-skema-data)) | Modul |
+| Fitur | Komponen ([design-web §3](design/design-web.md#3-komponen), [design-admin §11](design/design-admin.md#11-komponen)) | Data ([ARCHITECTURE §4](ARCHITECTURE.md#4-skema-data), [database.md](database.md)) | Modul |
 |-------|------------------|------------------|-------|
 | F-01 Navbar & Menu | C-01 SiteNavbar, C-02 MobileMenu, C-03 Logo, C-05 Button | T-01 site_settings | `components/layout/site-navbar.tsx`, `mobile-menu.tsx` |
 | F-02 Hero | C-10 HeroSection, C-06 Badge, C-05, C-11 StatItem, C-12 HeroSlider | T-01, T-02 site_stats, T-03 hero_slides | `features/home/hero-section.tsx` |
-| F-03 Kolaborasi | C-13 PartnerStrip | T-04 partners | `features/home/partner-strip.tsx` |
+| F-03 Kolaborasi | C-13 PartnerStrip | T-04 partners (`kind`) | `features/home/partner-strip.tsx` |
 | F-04 Tentang | C-14 AboutSection, C-07 SectionHeading, C-08 Card | — (`src/content/about.ts`) | `features/home/about-section.tsx` |
 | F-05 Kegiatan & Grup | C-07, C-17 ActivityCard, C-18 GroupCard | T-05 activities, T-06 community_groups | `features/home/activities-section.tsx` |
 | F-06 Webinar | C-07, C-19 Tabs, C-20 NextWebinarBanner, C-21 WebinarCard, C-05 | T-07 events, T-08 event_categories, T-01 | `features/webinar/webinar-section.tsx` |
-| F-07 Arsip Webinar | C-07, C-19, C-21, C-22 Pagination | T-07, T-08 | `app/(site)/webinar/page.tsx` |
+| F-07 Semua Webinar & Class | C-52 ListingHero, C-19 Tabs, C-53 SearchField, C-54 EventRow, C-66 LoadMoreLink | T-02 (`webinar_listing`), T-07, T-08 | `app/(site)/webinar/page.tsx` |
 | F-08 Pengurus | C-07, C-24 TeamCard | T-10 team_members | `features/home/team-section.tsx` |
 | F-09 CTA Gabung | C-25 CtaBanner, C-05 | T-01 | `features/home/cta-banner.tsx` |
 | F-10 FAQ | C-07, C-26 Accordion | T-11 faqs | `features/home/faq-section.tsx` |
 | F-11 Footer | C-04 SiteFooter, C-03 | T-01 | `components/layout/site-footer.tsx` |
-| F-12 SEO | — | T-11 (FAQPage) | `app/sitemap.ts`, `app/robots.ts`, `lib/seo.ts` |
-| F-13 Registrasi (P2) | C-15 FormField, C-16 Checkbox, C-27 Toast, C-23 EventMeta | T-12 event_registrations | `features/registration/*` |
+| F-12 SEO | — | T-07, T-11 (FAQPage), T-23 | `app/sitemap.ts`, `app/robots.ts`, `lib/seo.ts` |
+| F-13 Registrasi Internal (P2) | C-15 FormField, C-16 Checkbox, C-27 Toast, C-23 EventMeta | T-12 event_registrations | `features/registration/*` |
 | F-14 Newsletter (P2) | C-15, C-27 | T-13 newsletter_subscribers | `features/newsletter/*` |
 | F-15 Analitik | — | — | `lib/analytics.ts` |
 | F-16 CMS Auth (PC) | C-28 AdminShell, C-29 AdminSidebar, C-35 FormDialog, C-36 Field, C-37 AdminInput, C-40 PageHeader | T-14 profiles, Supabase Auth | `app/(admin)/admin/(auth)/*`, `app/(admin)/admin/auth/*`, `features/admin/auth/*`, `lib/auth/*`, `proxy.ts` |
-| F-17 CMS Konten (PC) | C-28 – C-40 | T-02 – T-08, T-10, T-11, storage `media` | `app/(admin)/admin/(cms)/*`, `features/admin/<modul>/*`, `lib/queries/admin/*` |
-| F-18 CMS Pengaturan (PC) | C-28, C-29, C-36 FormPage, C-37, C-40 | T-01 | `features/admin/settings/*` |
+| F-17 CMS Konten (PC) | C-28 – C-43 (termasuk C-41 StringListField, C-42 ObjectListField, C-43 TabsForm) | T-02 – T-08, T-10, T-11, T-20 – T-25, storage `media` | `app/(admin)/admin/(cms)/*`, `features/admin/<modul>/*`, `lib/queries/admin/*` |
+| F-18 CMS Pengaturan (PC) | C-28, C-29, C-36 FormPage, C-37, C-40 | T-01 | `features/admin/settings/*`, `app/(admin)/admin/(cms)/account/page.tsx` |
 | F-19 CMS Pengguna & Log (PC) | C-28, C-29, C-30, C-33, C-34, C-35, C-37, C-38, C-39 | T-14, T-15 audit_logs | `features/admin/users/*`, `features/admin/audit-log/*`, `lib/supabase/admin.ts` |
+| F-21 Detail Event & Class | C-51 Breadcrumb, C-54 EventRow, C-55 PriceBox, C-56 StickyCtaBar, C-57 NumberedList, C-58 BenefitList, C-59 ChipList, C-60 SpeakerBlock, C-61 SessionStrip, C-26 Accordion | T-07 events, T-04 partners, T-11 faqs, T-20 event_speakers, T-21 event_agenda_items, T-22 event_sessions | `app/(site)/webinar/[slug]/page.tsx`, `features/webinar/*` |
+| F-22 Template (Listing & Detail) | C-51 Breadcrumb, C-52 ListingHero, C-55 PriceBox, C-56 StickyCtaBar, C-57 NumberedList, C-58 BenefitList, C-59 ChipList, C-62 TemplateCard, C-63 StageFilter, C-64 BundleBanner, C-65 PlansSection, C-26 Accordion | T-02 (`template_listing`), T-11 faqs, T-23 templates, T-24 template_sections, T-25 template_bundles | `app/(site)/template/page.tsx`, `app/(site)/template/[slug]/page.tsx`, `features/template/*`, `features/home/plans-section.tsx` |
 
 ---
 
@@ -356,12 +390,18 @@ Rencana eksekusi ada di [plan/2026-11-23-mvp-cms-implementation.md](plan/2026-11
 
 | # | Pertanyaan | Dampak |
 |---|-----------|--------|
-| Q-1 | URL final WhatsApp, Instagram, LinkedIn? | T-01 seed |
-| Q-2 | Asset logo 4 grup komunitas dan foto 4 slide hero (resolusi asli)? | T-03, T-06 |
+| Q-1 | URL final WhatsApp, Instagram, LinkedIn, dan WhatsApp Admin (`admin_whatsapp_url`)? | T-01 seed |
+| Q-2 | Asset logo 4 grup komunitas, foto 4 slide hero, foto kegiatan, dan pratinjau template (resolusi asli)? | T-03, T-05, T-06, T-23 |
 | Q-3 | URL LinkedIn pengurus dan URL post IG tiap webinar? | T-07, T-10 seed |
 | Q-4 | Apakah "Gabung Komunitas" di navbar menuju WhatsApp (asumsi saat ini) atau scroll ke CTA? | F-01 |
-| Q-5 | Desain `/webinar`, detail webinar, registrasi, newsletter? | F-07, F-13, F-14 |
+| Q-5 | Desain form registrasi internal (`F-13`) dan newsletter (`F-14`)? *(Desain `/webinar` dan detail event/class sudah terjawab lewat Figma Web Ready To dev)* | F-13, F-14 |
 | Q-6 | Domain produksi? | F-12, deploy |
 | ~~Q-7~~ | ~~Hero slider autoplay atau manual saja?~~ **Terjawab:** autoplay 5 detik, pause saat hover/focus, nonaktif jika `prefers-reduced-motion` | C-12 |
 | ~~Q-8~~ | ~~Desain CMS~~ **Terjawab:** ikuti desain admin Albana Speech Academy ([design/design-admin.md](design/design-admin.md)) | F-16 – F-19 |
 | Q-9 | Siapa admin pertama (email), dan siapa pemilik Google Cloud project untuk OAuth client? | F-16, F-19, plan Fase 7 & 12 |
+| ~~Q-10~~ | ~~Restrukturisasi homepage + redesign visual "Playful Canvas"~~ **Ditunda** — digantikan oleh Figma *Web Ready To dev* ([plan 2026-12-01-figma-pages-database-cms.md](plan/2026-12-01-figma-pages-database-cms.md)). Plan lama ([2026-12-01-homepage-restructure.md](plan/2026-12-01-homepage-restructure.md)) dan [design-web v0.5 DRAFT](design/design-web.md) ditandai ditunda. | — |
+| Q-11 | Testimoni anggota — **on hold** (keputusan user 2026-12-01). Dibuka lagi bila konten & izin tersedia | section Testimoni (tidak dibangun) |
+| Q-12 | *(DQ-1)* Figma tidak konsisten: kartu beranda menulis template **GRATIS**, listing menulis **Rp49.000** untuk template yang sama. Mana yang benar? | T-23, F-22 |
+| Q-13 | *(DQ-2)* Daftar 8 webinar belum lengkap (seed 6). Dua sisanya, serta konfirmasi jam acara (`08_events.sql` memakai 19.00 WIB vs Figma 19.30 WIB)? | T-07 seed, F-06 |
+| Q-14 | *(DQ-3)* "Urutkan: Terpopuler" di listing template: tidak ada data popularitas. Default plan: label statis, urut `sort_order`. | F-22 |
+| Q-15 | *(DQ-4)* Harga, kuota, dan metode bayar per event: siapa yang menerima pembayaran dan lewat apa (`registration_url`)? | T-07, F-21 |
