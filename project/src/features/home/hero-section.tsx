@@ -70,9 +70,9 @@ export function HeroSection({
           instagramUrl={links.instagramUrl}
         />
 
-        <section className="flex flex-1 items-center pt-6 pb-8 md:pt-8 md:pb-10 lg:py-4 xl:py-6">
+        <section className="flex flex-1 items-center pt-5 pb-7 md:pt-7 md:pb-9 lg:py-4 xl:py-6">
           <Container>
-            <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-8 xl:grid-cols-[600px_540px] xl:justify-between xl:gap-10">
+            <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-8 xl:grid-cols-[minmax(0,560px)_480px] xl:justify-between xl:gap-12">
               <div>
                 <Badge variant="pill">
                   <span aria-hidden="true">💡</span>

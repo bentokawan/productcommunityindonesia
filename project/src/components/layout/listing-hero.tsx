@@ -28,17 +28,17 @@ export function ListingHero({
   children,
 }: ListingHeroProps) {
   return (
-    <Section tone="dark" className="pt-8 pb-14 md:pt-10 md:pb-18 xl:pb-24">
+    <Section tone="dark" className="pt-8 pb-10 md:pt-10 md:pb-12 xl:pb-14">
       <Container>
         <Breadcrumb items={breadcrumb} />
-        <h1 className="mt-6 max-w-[20ch] text-display text-balance">{title}</h1>
+        <h1 className="mt-4 max-w-[20ch] text-h2 text-balance">{title}</h1>
         {description && (
-          <p className="mt-6 max-w-[40rem] text-lead text-(--color-fg-muted)">
+          <p className="mt-4 max-w-[40rem] text-lead text-(--color-fg-muted)">
             {description}
           </p>
         )}
         {stats.length > 0 && (
-          <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-6 md:gap-x-14">
+          <dl className="mt-7 flex flex-wrap gap-x-10 gap-y-4 md:gap-x-14">
             {stats.map((stat) => (
               <div key={stat.id ?? stat.label} className="flex flex-col-reverse gap-2">
                 <dt className="text-mono tracking-[0.12em] uppercase text-(--color-fg-muted)">

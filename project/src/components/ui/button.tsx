@@ -5,7 +5,7 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "reac
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "group inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-[1.5px] px-7 py-4 text-button transition-[color,background-color,border-color,transform] duration-(--duration-fast) ease-(--ease-out) motion-safe:active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus) disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 cursor-pointer select-none whitespace-nowrap",
+  "group inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-[1.5px] px-6 py-3 text-button transition-[color,background-color,border-color,transform] duration-(--duration-fast) ease-(--ease-out) motion-safe:active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus) disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 cursor-pointer select-none whitespace-nowrap",
   {
     variants: {
       variant: {

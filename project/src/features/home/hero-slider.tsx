@@ -80,7 +80,7 @@ export function HeroSlider({ slides }: HeroSliderProps) {
             else goPrev();
           }
         }}
-        className="relative aspect-[350/240] w-full overflow-hidden rounded-xl border-[1.5px] border-white/12 bg-ink-800 shadow-(--shadow-float) md:aspect-[8/5] lg:aspect-auto lg:h-[clamp(380px,calc(100svh-200px),600px)]"
+        className="relative aspect-[350/240] w-full overflow-hidden rounded-xl border-[1.5px] border-white/12 bg-ink-800 shadow-(--shadow-float) md:aspect-[8/5] lg:aspect-auto lg:h-[clamp(320px,calc(100svh-230px),500px)]"
       >
         {slides.map((slide, idx) => (
           <div

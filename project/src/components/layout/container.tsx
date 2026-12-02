@@ -8,7 +8,7 @@ export function Container({
   return (
     <div
       className={cn(
-        "mx-auto w-full max-w-[1200px] px-5 md:px-10 xl:px-0",
+        "mx-auto w-full max-w-[1200px] px-5 md:px-10 xl:px-8",
         className,
       )}
       {...props}
