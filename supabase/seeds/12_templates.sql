@@ -1,13 +1,14 @@
 -- T-23 templates, T-24 sections, T-25 bundle, T-11 template FAQs (Figma "Template" listing + detail).
 -- Prices follow the listing frame. Conflict DQ-1: the home section shows "GRATIS" for PRD Template and
 -- Roadmap Now / Next / Later, the listing shows Rp49.000; the listing value is used here.
--- Not seeded (copy not extracted from Figma yet): User Interview Guide (stage 1),
--- Sprint & Release Checklist and Release Notes Template (stage 4). sort_order keeps their listing slots.
 -- Columns not in Figma stay null (description, cover_path, purchase_url); last_updated_on is only known for PRD.
 
 insert into public.templates (slug, stage, title, summary, price_idr, formats, sort_order, is_published, is_featured)
 values
   ('problem-statement-canvas', 1, 'Problem Statement Canvas', 'Petain masalah, siapa yang kena, dan buktinya dalam satu halaman.', 0, '{figjam}', 1, true, true),
+  ('user-interview-guide', 1, 'User Interview Guide', 'Daftar pertanyaan, script pembuka, dan lembar rangkuman insight.', 29000, '{notion}', 2, true, false),
+  ('sprint-release-checklist', 4, 'Sprint & Release Checklist', 'Checklist dari kickoff sampai rilis, biar nggak ada yang kelewat.', 29000, '{notion}', 7, true, false),
+  ('release-notes-template', 4, 'Release Notes Template', 'Format catatan rilis buat user dan tim internal.', 19000, '{google_docs}', 8, true, false),
   ('prd-template', 2, 'PRD Template', 'Struktur PRD yang ringkas dan gampang dibaca engineer.', 49000, '{notion,google_docs}', 3, true, true),
   ('okr-metrics-tracker', 2, 'OKR & Metrics Tracker', 'Turunin tujuan jadi metrik dan pantau progresnya tiap minggu.', 39000, '{google_sheets}', 4, true, false),
   ('roadmap-now-next-later', 3, 'Roadmap Now / Next / Later', 'Roadmap yang fokus ke masalah, bukan daftar fitur.', 49000, '{notion,figma}', 5, true, true),
@@ -83,3 +84,17 @@ select
 where not exists (
   select 1 from public.template_bundles b where b.title = 'Semua template, dari kenali masalah sampai belajar.'
 );
+
+-- Covers exported from the Figma listing previews (never overwrites a CMS upload)
+update public.templates
+set cover_path = 'images/templates/' || slug || '.png'
+where cover_path is null
+  and slug in (
+    'problem-statement-canvas', 'user-interview-guide', 'prd-template',
+    'okr-metrics-tracker', 'roadmap-now-next-later', 'rice-prioritization-sheet',
+    'sprint-release-checklist', 'release-notes-template', 'retro-learning-log'
+  );
+
+update public.templates
+set description = 'Struktur PRD yang ringkas dan gampang dibaca engineer. Lengkap dengan panduan pengisian dan satu contoh PRD yang udah terisi.'
+where slug = 'prd-template' and description is null;

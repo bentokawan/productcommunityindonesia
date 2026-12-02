@@ -30,7 +30,7 @@ export function MotionCard({
 
   return (
     <Component
-      initial={prefersReduced ? false : { y: 20, scale: 0.985 }}
+      initial={prefersReduced ? false : { y: 32, scale: 0.97 }}
       whileInView={prefersReduced ? undefined : { y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{

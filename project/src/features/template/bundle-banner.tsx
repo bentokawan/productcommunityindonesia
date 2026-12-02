@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/ui/logo";
 import type { Bundle } from "@/lib/queries/mappers";
 import { cn } from "@/lib/utils";
 
@@ -9,7 +10,7 @@ export interface BundleBannerProps {
   className?: string;
 }
 
-/** C-65 BundleBanner: full-width bundle promo banner on brand-500 surface. */
+/** C-65 BundleBanner: full-width bundle promo banner on a dark card. */
 export function BundleBanner({
   bundle,
   detailHref,
@@ -17,25 +18,32 @@ export function BundleBanner({
 }: BundleBannerProps) {
   return (
     <section
+      data-tone="dark"
       className={cn(
-        "rounded-2xl bg-brand-500 p-7 text-ink-900 [--color-focus:var(--color-ink-900)] md:p-10 xl:p-12",
+        "rounded-2xl bg-(--color-bg) p-7 text-(--color-fg) md:p-10 xl:p-12",
         className,
       )}
     >
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+      <div className="relative flex flex-col gap-4 lg:pr-72">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 right-0 hidden -translate-y-1/2 lg:block"
+        >
+          <Logo variant="footer" />
+        </div>
         <div className="max-w-2xl">
-          <p className="text-mono tracking-[0.12em] uppercase text-ink-900/75">
+          <p className="text-mono tracking-[0.12em] uppercase text-brand-500">
             {bundle.eyebrow}
           </p>
-          <h2 className="mt-3 text-h3 text-ink-900">{bundle.title}</h2>
-          <p className="mt-3 text-lead text-ink-900/80">{bundle.description}</p>
+          <h2 className="mt-3 text-h3 text-(--color-fg)">{bundle.title}</h2>
+          <p className="mt-3 text-lead text-(--color-fg-muted)">{bundle.description}</p>
         </div>
 
-        <div className="flex shrink-0 flex-col items-start gap-4 lg:items-end">
+        <div className="flex shrink-0 flex-col items-start gap-4 ">
           <div className="flex flex-wrap items-baseline gap-3">
-            <p className="text-h3 text-ink-900">{bundle.priceLabel}</p>
+            <p className="text-h3 text-(--color-fg)">{bundle.priceLabel}</p>
             {bundle.priceOriginalLabel && (
-              <s className="text-meta text-ink-900/65">
+              <s className="text-meta text-(--color-fg-muted)">
                 {bundle.priceOriginalLabel}
               </s>
             )}
@@ -44,7 +52,7 @@ export function BundleBanner({
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
             {bundle.purchaseUrl ? (
               <Button
-                variant="dark"
+                variant="primary"
                 href={bundle.purchaseUrl}
                 external
                 className="w-full sm:w-auto"
@@ -52,7 +60,7 @@ export function BundleBanner({
                 Beli bundle
               </Button>
             ) : (
-              <Button variant="dark" disabled className="w-full sm:w-auto">
+              <Button variant="primary" disabled className="w-full sm:w-auto">
                 Beli bundle
               </Button>
             )}
@@ -61,7 +69,7 @@ export function BundleBanner({
               <Button
                 variant="outline"
                 href={detailHref}
-                className="w-full border-ink-900 text-ink-900 hover:bg-ink-900/8 sm:w-auto"
+                className="w-full sm:w-auto"
               >
                 Lihat isi bundle
               </Button>

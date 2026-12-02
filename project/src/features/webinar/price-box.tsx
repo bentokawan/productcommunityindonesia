@@ -32,6 +32,8 @@ export interface PriceBoxProps {
   priceLabel: string;
   priceOriginalLabel?: string | null;
   note?: string | null;
+  /** Small print under the buttons (payment method etc). */
+  footnote?: string | null;
   rows: readonly PriceBoxRow[];
   ctaHref: string | null;
   whatsappHref?: string | null;
@@ -49,6 +51,7 @@ export function PriceBox({
   priceLabel,
   priceOriginalLabel,
   note,
+  footnote,
   rows,
   ctaHref,
   whatsappHref,
@@ -77,11 +80,12 @@ export function PriceBox({
   const resolvedCtaHref =
     state === "selesai" ? (ctaHref ?? "/webinar") : ctaHref;
   const ctaExternal = isExternalHref(resolvedCtaHref);
-  const ctaVariant = state === "selesai" ? "outline" : "primary";
+  const ctaVariant =
+    state === "selesai" || state === "penuh" ? "dark" : "primary";
 
   return (
     <aside id={id} className={cn(priceBoxVariants({ state }), className)}>
-      <p className="text-mono tracking-[0.12em] uppercase text-(--color-fg-muted)">
+      <p className="text-mono tracking-[0.12em] uppercase text-(--color-accent)">
         {eyebrow}
       </p>
 
@@ -102,15 +106,18 @@ export function PriceBox({
               </s>
             )}
           </div>
-          {note && (
-            <p className="mt-2 text-small text-(--color-fg-muted)">{note}</p>
-          )}
-          {state === "penuh" && (
-            <p className="mt-3 rounded-md bg-(--color-fg)/6 px-3.5 py-2.5 text-small text-(--color-fg-muted)">
+          {state === "penuh" ? (
+            <p className="mt-2 text-small text-(--color-fg-muted)">
               Kuota udah penuh. Masuk waiting list, nanti dikabarin kalau ada
               slot.
             </p>
-          )}
+          ) : note ? (
+            <p className="mt-2 text-small text-(--color-fg-muted)">{note}</p>
+          ) : state === "gratis" ? (
+            <p className="mt-2 text-small text-(--color-fg-muted)">
+              Terbuka buat umum. Daftar dulu biar dapet link Zoom.
+            </p>
+          ) : null}
         </div>
       )}
 
@@ -161,6 +168,10 @@ export function PriceBox({
           </TrackedCtaButton>
         )}
       </div>
+
+      {footnote && state !== "selesai" && state !== "penuh" && (
+        <p className="mt-4 text-small text-(--color-fg-muted)">{footnote}</p>
+      )}
     </aside>
   );
 }

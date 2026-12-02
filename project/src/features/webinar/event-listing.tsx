@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { ListingHero } from "@/components/layout/listing-hero";
 import { Section } from "@/components/layout/section";
+import { Button } from "@/components/ui/button";
 import { SearchField } from "@/components/ui/search-field";
 import { Tabs } from "@/components/ui/tabs";
 import { EventRow } from "@/features/webinar/event-row";
@@ -14,6 +15,9 @@ export interface EventListingProps {
   activeCategory?: string;
   query?: string;
   limit: number;
+  whatsappUrl: string;
+  instagramUrl: string;
+  instagramHandle: string;
 }
 
 function buildListingHref({
@@ -38,6 +42,9 @@ export function EventListing({
   activeCategory,
   query,
   limit,
+  whatsappUrl,
+  instagramUrl,
+  instagramHandle,
 }: EventListingProps) {
   const tabItems = [
     {
@@ -66,36 +73,43 @@ export function EventListing({
       <ListingHero
         breadcrumb={[
           { label: "Beranda", href: "/" },
-          { label: "Webinar" },
+          { label: "Webinar & Class" },
         ]}
-        title="Semua Webinar & Kelas"
-        description="Sharing Session, Workshop, dan Riung Class bareng praktisi produk digital Indonesia."
+        title="Semua webinar, class, dan workshop."
+        description="Semua sesi bareng praktisi product dari PCI. Sebagian gratis, sebagian berbayar. Cari yang paling pas buat kebutuhanmu."
         stats={listing.stats}
-      >
-        <SearchField
-          action="/webinar"
-          label="Cari webinar atau kelas"
-          placeholder="Cari judul, edisi, atau pembicara"
-          defaultValue={query}
-          hiddenParams={activeCategory ? { kategori: activeCategory } : undefined}
-          className="max-w-xl"
-        />
-      </ListingHero>
+      />
 
       <Section tone="light">
         <Container>
-          <Tabs
-            items={tabItems}
-            value={activeCategory ?? "all"}
-            ariaLabel="Kategori webinar"
-          />
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <Tabs
+              items={tabItems}
+              value={activeCategory ?? "all"}
+              ariaLabel="Kategori webinar"
+              align="start"
+            />
+            <SearchField
+              action="/webinar"
+              label="Cari topik atau pembicara"
+              placeholder="Cari topik atau pembicara"
+              defaultValue={query}
+              hiddenParams={
+                activeCategory ? { kategori: activeCategory } : undefined
+              }
+              className="lg:w-80"
+            />
+          </div>
 
           <section aria-labelledby="webinar-upcoming-heading" className="mt-10 md:mt-12">
             <h2
               id="webinar-upcoming-heading"
-              className="text-h4 text-(--color-fg)"
+              className="text-mono tracking-[0.12em] uppercase text-(--color-accent)"
             >
-              Akan datang
+              Akan datang{" "}
+              <span className="text-(--color-fg-muted)">
+                {listing.upcoming.length}
+              </span>
             </h2>
             {listing.upcoming.length > 0 ? (
               <div className="mt-4">
@@ -104,18 +118,36 @@ export function EventListing({
                 ))}
               </div>
             ) : (
-              <p className="mt-4 rounded-lg border border-(--color-divider) bg-(--color-surface) px-6 py-8 text-body text-(--color-fg-muted)">
-                Jadwal berikutnya lagi disiapin.
-              </p>
+              <div className="mt-4 rounded-xl border-[1.5px] border-dashed border-(--color-outline-subtle) bg-(--color-fg)/4 p-6 md:p-8">
+                <p className="text-title text-(--color-fg)">
+                  Jadwal berikutnya lagi disiapin.
+                </p>
+                <p className="mt-2 max-w-md text-small text-(--color-fg-muted)">
+                  Info sesi baru, termasuk class dan workshop berbayar, selalu
+                  diumumin duluan di grup WhatsApp dan Instagram{" "}
+                  {instagramHandle}.
+                </p>
+                <div className="mt-5 flex flex-wrap gap-3">
+                  <Button variant="dark" external href={whatsappUrl}>
+                    Gabung grup WhatsApp
+                  </Button>
+                  <Button variant="outline" external href={instagramUrl}>
+                    Follow Instagram
+                  </Button>
+                </div>
+              </div>
             )}
           </section>
 
           <section aria-labelledby="webinar-past-heading" className="mt-12 md:mt-16">
             <h2
               id="webinar-past-heading"
-              className="text-h4 text-(--color-fg)"
+              className="text-mono tracking-[0.12em] uppercase text-(--color-accent)"
             >
-              Sebelumnya
+              Sudah lewat{" "}
+              <span className="text-(--color-fg-muted)">
+                {listing.total - listing.upcoming.length}
+              </span>
             </h2>
             {listing.past.length > 0 ? (
               <div className="mt-4">
@@ -143,7 +175,7 @@ export function EventListing({
           </section>
 
           {listing.total > 0 && (
-            <div className="mt-10 flex flex-col items-center gap-5 border-t border-(--color-divider) pt-8">
+            <div className="mt-6 flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
               <p className="text-meta text-(--color-fg-muted)">
                 Menampilkan {listing.shown} dari {listing.total} sesi
               </p>

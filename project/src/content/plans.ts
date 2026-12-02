@@ -1,16 +1,12 @@
 export interface PlanTier {
   id: string;
-  badge: string;
+  eyebrow: string;
   title: string;
-  priceLabel: string;
-  priceNote: string;
   description: string;
   items: readonly string[];
   highlighted: boolean;
   ctaLabel: string;
-  ctaTarget: "whatsapp" | "webinar";
-  secondaryLabel?: string;
-  secondaryHref?: string;
+  ctaTarget: "whatsapp" | "instagram";
 }
 
 export const PLANS_CONTENT = {
@@ -18,21 +14,20 @@ export const PLANS_CONTENT = {
   titlePrefix: "Mulai gratis, lanjut ",
   titleAccent: "sesuai kebutuhan.",
   description:
-    "Gabung komunitasnya gratis. Kalau butuh belajar lebih dalam atau pakai template siap pakai, kamu bisa pilih sesuai kebutuhanmu.",
+    "Gabung komunitas nggak dipungut biaya. Beberapa program dan kelas kolaborasi berbayar, infonya selalu diumumin di grup dan Instagram.",
   tiers: [
     {
       id: "komunitas",
-      badge: "GRATIS",
-      title: "Komunitas PCI",
-      priceLabel: "Rp0",
-      priceNote: "Gratis selamanya",
+      eyebrow: "KOMUNITAS",
+      title: "Gratis",
       description:
-        "Pintu masuk buat kenalan, diskusi harian, dan ikut kegiatan rutin bareng praktisi product Indonesia.",
+        "Buat siapa aja yang tertarik sama dunia product, dari yang baru mulai sampai yang udah lama di industri.",
       items: [
-        "Grup WhatsApp utama & sub-grup (Job Akses, Akses Belajar, Bagi-Bagi Project, Forum Jual Beli)",
-        "Sharing Session rutin bareng praktisi product lintas perusahaan",
-        "Akses template gratis per tahap product development",
-        "Info gathering offline dan kolaborasi komunitas",
+        "Grup WhatsApp komunitas",
+        "Sharing Session bareng praktisi",
+        "Job Akses: info lowongan di bidang product",
+        "Akses Belajar: materi dan resource",
+        "Bagi-Bagi Project dan Forum Jual Beli",
       ],
       highlighted: false,
       ctaLabel: "Gabung Grup WhatsApp",
@@ -40,23 +35,19 @@ export const PLANS_CONTENT = {
     },
     {
       id: "program",
-      badge: "BAYAR PER PROGRAM",
-      title: "Class, Workshop & Template",
-      priceLabel: "Sesuai kebutuhan",
-      priceNote: "Tanpa langganan",
+      eyebrow: "PROGRAM & KELAS KOLABORASI",
+      title: "Per program",
       description:
-        "Buat kamu yang mau belajar terstruktur bareng mentor atau langsung pakai template lengkap di kerjaan.",
+        "Kelas bareng partner, kayak Riung Class. Sebagian berbayar, harga dan detailnya diumumin tiap program.",
       items: [
-        "Workshop & Class multi-sesi dengan studi kasus nyata",
-        "Template berbayar & bundle lengkap 5 tahap logo PCI",
-        "Rekaman sesi, slide materi, dan e-certificate peserta",
-        "Diskusi langsung dan feedback dari praktisi & mentor",
+        "Materi lebih dalam dan terstruktur",
+        "Sesi live bareng praktisi",
+        "Kelas kolaborasi bareng partner",
+        "Info duluan di grup dan Instagram",
       ],
       highlighted: true,
-      ctaLabel: "Lihat Webinar & Class",
-      ctaTarget: "webinar",
-      secondaryLabel: "Lihat Template",
-      secondaryHref: "/template",
+      ctaLabel: "Pantau di Instagram",
+      ctaTarget: "instagram",
     },
   ] satisfies readonly PlanTier[],
 } as const;

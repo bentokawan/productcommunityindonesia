@@ -43,6 +43,9 @@ export default async function WebinarListingPage({
           activeCategory={category}
           query={q}
           limit={n}
+          whatsappUrl={links.whatsappUrl}
+          instagramUrl={links.instagramUrl}
+          instagramHandle={links.instagramHandle}
         />
       </main>
 

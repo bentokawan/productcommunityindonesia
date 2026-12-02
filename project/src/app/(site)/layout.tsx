@@ -1,5 +1,6 @@
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { ScrollStory } from "@/components/motion/scroll-story";
 import { SmoothScrollProvider } from "@/components/motion/smooth-scroll-provider";
 
 export default function SiteLayout({
@@ -15,6 +16,7 @@ export default function SiteLayout({
       >
         Lewati ke konten utama
       </a>
+      <ScrollStory />
       {children}
       <Analytics />
       <SpeedInsights />

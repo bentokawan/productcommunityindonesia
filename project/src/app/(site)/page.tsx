@@ -60,6 +60,7 @@ export default async function HomePage() {
           slides={hero.slides}
           partners={partners}
           speakerCompanies={speakerCompanies}
+          events={webinar.events}
         />
         <AboutSection />
         <ActivitiesSection activities={activities} groups={groups} />
@@ -72,7 +73,10 @@ export default async function HomePage() {
         />
         <TemplateSection templates={featuredTemplates} />
         <TeamSection members={team} />
-        <PlansSection whatsappUrl={links.whatsappUrl} />
+        <PlansSection
+          whatsappUrl={links.whatsappUrl}
+          instagramUrl={links.instagramUrl}
+        />
         <CtaBanner
           whatsappUrl={links.whatsappUrl}
           instagramUrl={links.instagramUrl}

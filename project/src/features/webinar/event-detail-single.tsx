@@ -7,11 +7,12 @@ import { BenefitList } from "@/components/ui/benefit-list";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ChipList } from "@/components/ui/chip-list";
 import { NumberedList } from "@/components/ui/numbered-list";
-import { EventRow } from "@/features/webinar/event-row";
 import { PriceBox, type PriceBoxRow } from "@/features/webinar/price-box";
 import { SpeakerBlock } from "@/features/webinar/speaker-block";
 import { StickyCtaBar } from "@/features/webinar/sticky-cta-bar";
+import { WebinarCard } from "@/features/webinar/webinar-card";
 import type { EventDetail } from "@/lib/queries/mappers";
+import { formatEventTime } from "@/lib/utils";
 
 const PRICE_BOX_ID = "event-price-box";
 
@@ -24,12 +25,16 @@ export function buildPriceBoxRows(
   event: EventDetail,
   extraRows: PriceBoxRow[] = [],
 ): PriceBoxRow[] {
-  const rows: PriceBoxRow[] = [
-    { label: "Tanggal", value: event.formattedDate },
-    { label: "Format", value: event.formatLabel },
-    { label: "Durasi", value: event.durationLabel },
-    ...extraRows,
-  ];
+  const rows: PriceBoxRow[] =
+    event.priceState === "selesai" || event.priceState === "penuh"
+      ? [{ label: "Tanggal", value: event.formattedDate }, ...extraRows]
+      : [
+          { label: "Tanggal", value: event.formattedDate },
+          { label: "Waktu", value: formatEventTime(event.startsAt) },
+          { label: "Format", value: event.formatLabel },
+          { label: "Durasi", value: event.durationLabel },
+          ...extraRows,
+        ];
 
   if (event.priceState === "selesai") {
     if (event.participantCount > 0) {
@@ -96,17 +101,24 @@ export function EventDetailSingle({
 
   return (
     <>
-      <Section tone="dark" className="pt-8 pb-14 md:pt-10 md:pb-18 xl:pb-24">
+      <Section tone="dark" flush className="pt-4 pb-10 md:pt-6 md:pb-12 xl:pb-16">
         <Container>
           <Breadcrumb
             items={[
-              { label: "Beranda", href: "/" },
               { label: "Webinar", href: "/webinar" },
+              ...(event.categoryName
+                ? [
+                    {
+                      label: event.categoryName,
+                      href: `/webinar?kategori=${event.categorySlug}`,
+                    },
+                  ]
+                : []),
               { label: event.title },
             ]}
           />
 
-          <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center xl:grid-cols-[minmax(0,1fr)_25rem]">
+          <div className="mt-4 grid gap-8 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center xl:grid-cols-[minmax(0,1fr)_25rem]">
             <div>
               <div className="flex flex-wrap items-center gap-3">
                 {event.categoryName && (
@@ -127,13 +139,21 @@ export function EventDetailSingle({
                 </p>
               )}
 
-              <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-4 border-t border-(--color-divider) pt-6 text-meta">
+              <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-5 border-t border-(--color-divider) pt-6 text-meta">
                 <div>
                   <dt className="text-mono tracking-[0.1em] uppercase text-(--color-fg-muted)">
                     Tanggal
                   </dt>
                   <dd className="mt-1 font-semibold text-(--color-fg)">
                     {event.formattedDate}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-mono tracking-[0.1em] uppercase text-(--color-fg-muted)">
+                    Waktu
+                  </dt>
+                  <dd className="mt-1 font-semibold text-(--color-fg)">
+                    {formatEventTime(event.startsAt)}
                   </dd>
                 </div>
                 {event.formatLabel && (
@@ -162,14 +182,14 @@ export function EventDetailSingle({
                       Kolaborasi
                     </dt>
                     <dd className="mt-1 font-semibold text-(--color-fg)">
-                      {event.partner.name}
+                      {event.partner.name} × PCI
                     </dd>
                   </div>
                 )}
               </dl>
             </div>
 
-            <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-(--color-divider) bg-ink-900">
+            <div className="relative mx-auto aspect-square w-full max-w-md overflow-hidden rounded-xl lg:max-w-none border border-(--color-divider) bg-ink-900">
               <Image
                 src={event.posterUrl}
                 alt={event.title}
@@ -196,14 +216,9 @@ export function EventDetailSingle({
                 </div>
               )}
 
-              <SpeakerBlock speakers={event.speakers} heading="Pembicara" />
-
               <NumberedList items={event.agenda} heading="Yang bakal dibahas" />
 
-              <BenefitList
-                items={event.benefits}
-                heading="Yang bakal kamu dapet"
-              />
+              <BenefitList items={event.benefits} heading="Yang kamu dapet" />
 
               {event.audiences.length > 0 && (
                 <div>
@@ -217,6 +232,8 @@ export function EventDetailSingle({
                   />
                 </div>
               )}
+
+              <SpeakerBlock speakers={event.speakers} heading="Pembicara" />
 
               {event.faqs.length > 0 && (
                 <div>
@@ -236,7 +253,8 @@ export function EventDetailSingle({
                 state={event.priceState}
                 priceLabel={event.priceLabel}
                 priceOriginalLabel={event.priceOriginalLabel}
-                note={event.priceNote ?? event.paymentNote}
+                note={event.priceNote}
+                footnote={event.paymentNote}
                 rows={priceRows}
                 ctaHref={ctaHref}
                 whatsappHref={whatsappHref}
@@ -246,18 +264,7 @@ export function EventDetailSingle({
         </Container>
       </Section>
 
-      {event.related.length > 0 && (
-        <Section tone="muted">
-          <Container>
-            <h2 className="text-h3 text-(--color-fg)">Sesi lainnya</h2>
-            <div className="mt-6">
-              {event.related.map((item) => (
-                <EventRow key={item.id} event={item} headingAs="h3" />
-              ))}
-            </div>
-          </Container>
-        </Section>
-      )}
+      <RelatedSessions events={event.related} />
 
       <StickyCtaBar
         targetId={PRICE_BOX_ID}
@@ -267,5 +274,27 @@ export function EventDetailSingle({
         ctaHref={sticky.ctaHref}
       />
     </>
+  );
+}
+
+function RelatedSessions({ events }: { events: EventDetail["related"] }) {
+  if (events.length === 0) return null;
+
+  return (
+    <Section tone="dark">
+      <Container>
+        <p className="text-mono tracking-[0.12em] uppercase text-(--color-accent)">
+          Sesi lainnya
+        </p>
+        <h2 className="mt-3 text-h3 text-(--color-fg)">
+          Lanjut belajar dari praktisi lain.
+        </h2>
+        <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {events.map((item, index) => (
+            <WebinarCard key={item.id} event={item} index={index} />
+          ))}
+        </div>
+      </Container>
+    </Section>
   );
 }

@@ -80,7 +80,7 @@ export function HeroSlider({ slides }: HeroSliderProps) {
             else goPrev();
           }
         }}
-        className="relative aspect-[350/240] w-full overflow-hidden rounded-xl border-[1.5px] border-white/12 bg-ink-800 shadow-(--shadow-float) md:aspect-[8/5] lg:aspect-auto lg:h-[clamp(320px,calc(100svh-230px),500px)]"
+        className="relative aspect-[350/240] w-full overflow-hidden rounded-xl border-[1.5px] border-white/12 bg-ink-800 shadow-(--shadow-float) md:aspect-[8/5] lg:aspect-auto lg:h-[clamp(300px,calc(100svh-290px),460px)]"
       >
         {slides.map((slide, idx) => (
           <div
@@ -104,7 +104,7 @@ export function HeroSlider({ slides }: HeroSliderProps) {
 
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-ink-900/75 via-ink-900/25 to-transparent" />
 
-        <div className="absolute bottom-4 left-4 z-10 max-w-[calc(100%-156px)] md:max-w-[calc(100%-240px)]">
+        <div className="absolute bottom-4 left-4 z-10 max-w-[calc(100%-32px)]">
           <Badge
             variant="caption"
             title={current.captionLong}
@@ -117,82 +117,74 @@ export function HeroSlider({ slides }: HeroSliderProps) {
           </Badge>
         </div>
 
-        <div className="absolute right-4 bottom-4 z-10 flex items-center gap-2">
+      </div>
+
+      {count > 1 && (
+        <div className="mt-3 flex items-center gap-3">
+          <div
+            className="grid flex-1 gap-1.5"
+            style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}
+          >
+            {slides.map((slide, idx) => (
+              <button
+                key={slide.id}
+                type="button"
+                aria-label={`Slide ${idx + 1}: ${slide.caption}`}
+                aria-current={idx === index ? "true" : undefined}
+                onClick={() => setIndex(idx)}
+                className="group/bar cursor-pointer py-[10.5px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus)"
+              >
+                <span
+                  className={cn(
+                    "block h-[3px] w-full rounded-full transition-colors duration-(--duration-base) ease-(--ease-out)",
+                    idx === index
+                      ? "bg-brand-500"
+                      : "bg-white/18 group-hover/bar:bg-white/40",
+                  )}
+                />
+              </button>
+            ))}
+          </div>
+
           <span
             aria-live={isEffectivelyPaused ? "polite" : "off"}
-            className="inline-flex h-10 items-center rounded-(--radius-control) bg-ink-900/90 px-3 text-mono text-white backdrop-blur-xs"
+            className="text-mono text-white/70"
           >
             {counterText}
           </span>
 
-          {count > 1 && (
-            <>
-              <button
-                type="button"
-                aria-label={
-                  userPaused ? "Putar otomatis slide" : "Jeda slide otomatis"
-                }
-                onClick={() => setUserPaused((prev) => !prev)}
-                className="relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-(--radius-control) bg-ink-900/90 text-white backdrop-blur-xs transition-colors hover:bg-ink-800 active:bg-ink-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus) after:absolute after:-inset-0.5"
-              >
-                {userPaused ? (
-                  <Play className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <Pause className="h-4 w-4" aria-hidden="true" />
-                )}
-              </button>
-
-              <div className="hidden items-center gap-2 md:flex">
-                <button
-                  type="button"
-                  aria-label="Slide sebelumnya"
-                  onClick={goPrev}
-                  className="relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-(--radius-control) bg-ink-900/90 text-white backdrop-blur-xs transition-colors hover:bg-ink-800 active:bg-ink-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus) after:absolute after:-inset-0.5"
-                >
-                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Slide berikutnya"
-                  onClick={goNext}
-                  className="relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-(--radius-control) bg-brand-500 text-ink-900 transition-colors hover:bg-brand-500/90 active:bg-brand-500/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus) after:absolute after:-inset-0.5"
-                >
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-            </>
-          )}
-        </div>
-      </div>
-
-      {count > 1 && (
-        <div
-          className="mt-2 grid gap-2"
-          style={{
-            gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))`,
-          }}
-        >
-          {slides.map((slide, idx) => (
+          <div className="flex items-center">
             <button
-              key={slide.id}
               type="button"
-              aria-label={`Slide ${idx + 1}: ${slide.caption}`}
-              aria-current={idx === index ? "true" : undefined}
-              onClick={() => setIndex(idx)}
-              className="group/bar cursor-pointer py-[10.5px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus)"
+              aria-label={
+                userPaused ? "Putar otomatis slide" : "Jeda slide otomatis"
+              }
+              onClick={() => setUserPaused((prev) => !prev)}
+              className="relative inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus) after:absolute after:-inset-1"
             >
-              <span className="block h-[3px] w-full overflow-hidden rounded-[2px] bg-white/18">
-                <span
-                  className={cn(
-                    "block h-full transition-colors duration-(--duration-base) ease-(--ease-out)",
-                    idx === index
-                      ? "bg-brand-500"
-                      : "bg-transparent group-hover/bar:bg-white/40",
-                  )}
-                />
-              </span>
+              {userPaused ? (
+                <Play className="size-4" aria-hidden="true" />
+              ) : (
+                <Pause className="size-4" aria-hidden="true" />
+              )}
             </button>
-          ))}
+            <button
+              type="button"
+              aria-label="Slide sebelumnya"
+              onClick={goPrev}
+              className="relative inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus) after:absolute after:-inset-1 max-sm:hidden"
+            >
+              <ArrowLeft className="size-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label="Slide berikutnya"
+              onClick={goNext}
+              className="relative inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus) after:absolute after:-inset-1 max-sm:hidden"
+            >
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       )}
     </div>

@@ -19,7 +19,7 @@ export function Section({
       data-tone={tone}
       className={cn(
         "relative overflow-x-clip bg-(--color-bg) text-(--color-fg)",
-        !flush && "py-14 md:py-18 xl:py-22",
+        !flush && "py-12 md:py-16 xl:py-18",
         className,
       )}
       {...props}

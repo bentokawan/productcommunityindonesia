@@ -1,7 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import type {
   TemplateCard as TemplateCardModel,
   TemplateFormat,
@@ -36,7 +34,7 @@ export function TemplateCard({
         className,
       )}
     >
-      <div className="relative aspect-16/10 w-full overflow-hidden bg-ink-900">
+      <div className="relative aspect-3/2 w-full overflow-hidden bg-ink-900">
         {template.coverUrl ? (
           <Image
             src={template.coverUrl}
@@ -58,12 +56,9 @@ export function TemplateCard({
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-mono tracking-[0.08em] uppercase text-(--color-accent)">
-            {template.stageLabel}
-          </span>
-          <Badge variant="chip">{template.priceLabel}</Badge>
-        </div>
+        <span className="text-mono tracking-[0.08em] uppercase text-(--color-accent)">
+          {template.stageLabel}
+        </span>
 
         <Heading className="mt-3 text-title text-(--color-fg) transition-colors duration-(--duration-fast) group-hover:text-(--color-accent)">
           {template.title}
@@ -85,10 +80,9 @@ export function TemplateCard({
                 </li>
               ))}
             </ul>
-            <ArrowUpRight
-              aria-hidden="true"
-              className="size-4 shrink-0 text-(--color-accent) transition-transform duration-(--duration-fast) group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            />
+            <span className="shrink-0 text-meta font-bold text-(--color-fg)">
+              {template.priceLabel}
+            </span>
           </div>
         </div>
       </div>

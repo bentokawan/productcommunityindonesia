@@ -271,9 +271,9 @@ describe("BundleBanner", () => {
     expect(out).toContain("Lihat isi bundle");
   });
 
-  it("overrides --color-focus to ink-900 so focus rings stay visible on brand-500 in dark sections", () => {
+  it("scopes dark tone tokens so text and focus rings stay visible", () => {
     const out = html(<BundleBanner bundle={bundle} detailHref="#isi" />);
-    expect(out).toContain("[--color-focus:var(--color-ink-900)]");
+    expect(out).toContain('data-tone="dark"');
   });
 });
 

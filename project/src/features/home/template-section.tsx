@@ -27,7 +27,10 @@ export function TemplateSection({ templates }: TemplateSectionProps) {
         />
 
         {featured.length > 0 ? (
-          <div className="mt-8 grid grid-cols-1 gap-6 md:mt-10 md:grid-cols-2 xl:mt-12 xl:grid-cols-3">
+          <div
+            data-reveal-group=""
+            className="mt-8 grid grid-cols-1 gap-6 md:mt-10 md:grid-cols-2 xl:mt-12 xl:grid-cols-3"
+          >
             {featured.map((template) => (
               <TemplateCard key={template.id} template={template} />
             ))}

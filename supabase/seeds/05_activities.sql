@@ -1,4 +1,4 @@
--- T-05 activities. image_path stays null until the photos are uploaded (emoji is the fallback)
+-- T-05 activities. Photos exported from Figma (project/public/images/activities); emoji is the fallback
 insert into public.activities (emoji, title, description, image_caption, sort_order)
 select v.emoji, v.title, v.description, v.image_caption, v.sort_order
 from (
@@ -24,3 +24,16 @@ from (
 ) as v(title, image_caption)
 where a.title = v.title
   and a.image_caption is null;
+
+-- Fill photos on rows without one (never overwrites a CMS upload)
+update public.activities a
+set image_path = v.image_path
+from (
+  values
+    ('Sharing Session', 'images/activities/sharing-session.png'),
+    ('Diskusi Grup', 'images/activities/diskusi-grup.png'),
+    ('Kolaborasi', 'images/activities/kolaborasi.png'),
+    ('Gathering & Event', 'images/activities/gathering-event.png')
+) as v(title, image_path)
+where a.title = v.title
+  and a.image_path is null;

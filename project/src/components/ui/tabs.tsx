@@ -16,6 +16,7 @@ export interface TabsProps {
   onValueChange?: (value: string) => void;
   ariaLabel?: string;
   className?: string;
+  align?: "center" | "start";
 }
 
 export function Tabs({
@@ -24,6 +25,7 @@ export function Tabs({
   onValueChange,
   ariaLabel = "Filter kategori",
   className,
+  align = "center",
 }: TabsProps) {
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -50,17 +52,22 @@ export function Tabs({
   }
 
   return (
-    <div className={cn("overflow-x-auto pb-1", className)}>
+    <div
+      className={cn(align === "center" && "overflow-x-auto pb-1", className)}
+    >
       <div
         ref={listRef}
         role={onValueChange ? "tablist" : undefined}
         aria-label={ariaLabel}
-        className="mx-auto flex w-max items-center gap-3"
+        className={cn(
+          "flex items-center gap-2",
+          align === "center" ? "mx-auto w-max" : "flex-wrap",
+        )}
       >
         {items.map((item, idx) => {
           const isActive = item.value === value;
           const tabClass = cn(
-            "inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border-[1.5px] px-5 py-3 text-tab transition-colors duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus) cursor-pointer select-none whitespace-nowrap",
+            "inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border-[1.5px] px-4 py-2.5 text-tab transition-colors duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus) cursor-pointer select-none whitespace-nowrap",
             isActive
               ? "border-brand-500 bg-brand-500 text-ink-900 active:bg-brand-500/80"
               : "border-(--color-outline-subtle) bg-transparent text-(--color-fg) hover:bg-(--color-fg)/8 active:bg-(--color-fg)/14",

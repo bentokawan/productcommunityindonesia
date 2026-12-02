@@ -28,7 +28,7 @@ export function SectionHeading({
         className,
       )}
     >
-      <p className="text-eyebrow text-(--color-accent)">{eyebrow}</p>
+      <p data-reveal="" className="text-eyebrow text-(--color-accent)">{eyebrow}</p>
       <SplitWordsHeading
         as={Heading}
         mode={headingMode}
@@ -37,7 +37,10 @@ export function SectionHeading({
         {title}
       </SplitWordsHeading>
       {description && (
-        <p className="mt-3 text-lead text-(--color-fg-muted) md:mt-4">
+        <p
+          data-reveal=""
+          className="mt-3 text-lead text-(--color-fg-muted) md:mt-4"
+        >
           {description}
         </p>
       )}

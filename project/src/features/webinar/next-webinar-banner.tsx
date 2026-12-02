@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
 import { MotionCard } from "@/components/motion/motion-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,32 +19,18 @@ export function NextWebinarBanner({
 }: NextWebinarBannerProps) {
   if (!next) {
     return (
-      <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-lg border border-(--color-border) bg-(--color-surface)/60 px-4 py-3 text-meta text-(--color-fg-muted)">
-        <p className="flex items-center gap-2.5">
-          <span
-            className="h-2 w-2 shrink-0 rounded-full bg-brand-500"
-            aria-hidden="true"
-          />
-          <span>
-            Sesi berikutnya lagi disiapin — update jadwal diumumin duluan di
-            Instagram{" "}
-            <span className="font-medium text-(--color-fg)">
-              {instagramHandle}
-            </span>
-            .
-          </span>
-        </p>
+      <p className="mx-auto max-w-xl text-center text-small text-(--color-fg-muted)">
+        Sesi berikutnya lagi disiapin. Jadwalnya diumumin duluan di{" "}
         <a
           href={instagramUrl}
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => trackCtaClick("webinar_banner", "instagram")}
-          className="inline-flex shrink-0 items-center gap-1 font-bold text-(--color-accent) hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus)"
+          className="font-semibold text-(--color-accent) underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus)"
         >
-          <span>Follow Instagram</span>
-          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          Instagram {instagramHandle}
         </a>
-      </div>
+      </p>
     );
   }
 

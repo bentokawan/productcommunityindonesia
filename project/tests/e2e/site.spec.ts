@@ -47,7 +47,7 @@ test.describe("Public site UF-1 – UF-3 & accessibility", () => {
     ).toBeVisible();
     await expect(counter).toHaveAttribute("aria-live", "polite");
 
-    // Verify A-01 computed typography on Button (18px / 700 at 1440/1366) & Badge caption (12px DM Mono)
+    // Verify A-01 computed typography on Button (15px / 700) & Badge caption (12px DM Mono)
     const heroBtnStyle = await page
       .locator("#top section")
       .getByRole("link", { name: /Gabung Grup WhatsApp/i })
@@ -55,7 +55,7 @@ test.describe("Public site UF-1 – UF-3 & accessibility", () => {
         const s = getComputedStyle(el);
         return { fontSize: s.fontSize, fontWeight: s.fontWeight };
       });
-    expect(heroBtnStyle).toEqual({ fontSize: "18px", fontWeight: "700" });
+    expect(heroBtnStyle).toEqual({ fontSize: "15px", fontWeight: "700" });
 
     // Verify A-18 skip link exists and targets #konten
     const skipLink = page.getByRole("link", { name: "Lewati ke konten utama" });
@@ -74,6 +74,8 @@ test.describe("Public site UF-1 – UF-3 & accessibility", () => {
   test("UF-1 & UF-2: landing page sections, WhatsApp CTA, and webinar tabs at 1440px", async ({
     page,
   }) => {
+    // Axe must judge the settled page, not a frame halfway through a scroll reveal
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 

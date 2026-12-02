@@ -11,7 +11,7 @@ const rowVariants = cva(
   {
     variants: {
       ended: {
-        true: "opacity-80",
+        true: "",
         false: "",
       },
     },
@@ -55,14 +55,13 @@ export function EventRow({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           {event.categoryName && (
-            <Badge variant="chip">{event.categoryName}</Badge>
+            <Badge variant="chip" className="text-(--color-accent)">
+              {event.categoryName}
+            </Badge>
           )}
-          <span className="text-mono tracking-[0.08em] uppercase text-(--color-fg-muted)">
-            {event.formattedDate.toUpperCase()}
-          </span>
-          {ended && (
-            <span className="rounded-xs bg-(--color-fg)/10 px-2.5 py-1 text-chip text-(--color-fg-muted)">
-              Selesai
+          {event.editionLabel && (
+            <span className="text-mono tracking-[0.08em] uppercase text-(--color-fg-muted)">
+              {event.editionLabel}
             </span>
           )}
         </div>
@@ -78,10 +77,20 @@ export function EventRow({
         )}
       </div>
 
-      <div className="flex shrink-0 items-center justify-between gap-4 md:justify-end">
-        <span className="rounded-full border-[1.5px] border-(--color-outline-subtle) px-3.5 py-1.5 text-chip tracking-[0.06em] text-(--color-fg)">
-          {event.priceLabel}
-        </span>
+      <div className="flex shrink-0 items-center justify-between gap-4 md:justify-end md:gap-10">
+        <div className="flex flex-col items-start gap-1.5 md:w-44">
+          <span className="text-mono tracking-[0.08em] uppercase text-(--color-fg-muted)">
+            {event.formattedDate.toUpperCase()}
+          </span>
+          <span className="text-mono font-bold text-(--color-fg)">
+            {event.priceLabel}
+          </span>
+          {ended && (
+            <span className="rounded-full border border-(--color-outline-subtle) px-2.5 py-1 text-chip font-normal text-(--color-fg-muted)">
+              Selesai
+            </span>
+          )}
+        </div>
         <span
           aria-hidden="true"
           className="inline-flex size-11 items-center justify-center rounded-full border-[1.5px] border-(--color-outline-subtle) text-(--color-fg) transition-transform duration-(--duration-fast) group-hover:translate-x-0.5 group-hover:border-(--color-accent) group-hover:text-(--color-accent)"

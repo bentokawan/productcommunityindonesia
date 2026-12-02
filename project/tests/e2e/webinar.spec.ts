@@ -10,9 +10,7 @@ test.describe("Webinar listing & detail (F-07, F-21)", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
     // Empty upcoming section shows friendly Indonesian copy when no upcoming event exists
-    const upcomingSection = page.locator("section", {
-      has: page.getByRole("heading", { name: /Akan datang/i }),
-    });
+    const upcomingSection = page.getByRole("region", { name: /Akan datang/i });
     await expect(upcomingSection).toBeVisible();
     const upcomingLinks = upcomingSection.locator('a[href^="/webinar/"]');
     if ((await upcomingLinks.count()) === 0) {
@@ -44,7 +42,7 @@ test.describe("Webinar listing & detail (F-07, F-21)", () => {
     // Search form (method=get) narrows results for "Hadian"
     const searchInput = page.getByRole("searchbox");
     await searchInput.fill("Hadian");
-    await page.getByRole("button", { name: "Cari" }).click();
+    await searchInput.press("Enter");
     await expect(page).toHaveURL(/[?&]q=Hadian/);
     await expect(
       page.locator('main a[href^="/webinar/"]').first(),
@@ -69,8 +67,9 @@ test.describe("Webinar listing & detail (F-07, F-21)", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/webinar");
 
-    const firstEventLink = page.locator('main a[href^="/webinar/"]').first();
-    const href = await firstEventLink.getAttribute("href");
+    // Oldest event: no speakers or agenda rows
+    const bareEventLink = page.locator('main a[href^="/webinar/"]').last();
+    const href = await bareEventLink.getAttribute("href");
     expect(href).toBeTruthy();
 
     await page.goto(href!);

@@ -42,7 +42,7 @@ export function EventDetailClass({
 
   return (
     <>
-      <Section tone="dark" className="pt-8 pb-14 md:pt-10 md:pb-18 xl:pb-24">
+      <Section tone="dark" flush className="pt-4 pb-10 md:pt-6 md:pb-12 xl:pb-16">
         <Container>
           <Breadcrumb
             items={[
@@ -52,7 +52,7 @@ export function EventDetailClass({
             ]}
           />
 
-          <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center xl:grid-cols-[minmax(0,1fr)_25rem]">
+          <div className="mt-4 grid gap-8 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center xl:grid-cols-[minmax(0,1fr)_25rem]">
             <div>
               <div className="flex flex-wrap items-center gap-3">
                 {event.categoryName && (
@@ -118,7 +118,7 @@ export function EventDetailClass({
               </dl>
             </div>
 
-            <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-(--color-divider) bg-ink-900">
+            <div className="relative mx-auto aspect-square w-full max-w-md overflow-hidden rounded-xl lg:max-w-none border border-(--color-divider) bg-ink-900">
               <Image
                 src={event.posterUrl}
                 alt={event.title}
@@ -148,7 +148,7 @@ export function EventDetailClass({
               {event.description && (
                 <div>
                   <h2 className="text-h4 text-(--color-fg)">
-                    Tentang kelas ini
+                    Tentang class ini
                   </h2>
                   <p className="mt-4 whitespace-pre-line text-body text-(--color-fg-muted)">
                     {event.description}
@@ -158,14 +158,14 @@ export function EventDetailClass({
 
               <SpeakerBlock
                 speakers={event.speakers}
-                heading="Mentor & Pembicara"
+                heading="Mentor"
               />
 
-              <NumberedList items={event.agenda} heading="Yang bakal dibahas" />
+              <NumberedList items={event.agenda} heading="Kurikulum" />
 
               <BenefitList
                 items={event.benefits}
-                heading="Yang bakal kamu dapet"
+                heading="Cara belajarnya"
               />
 
               {event.audiences.length > 0 && (
@@ -183,7 +183,7 @@ export function EventDetailClass({
 
               {event.faqs.length > 0 && (
                 <div>
-                  <h2 className="text-h4 text-(--color-fg)">Pertanyaan umum</h2>
+                  <h2 className="text-h4 text-(--color-fg)">Pertanyaan yang sering muncul</h2>
                   <Accordion
                     items={event.faqs}
                     defaultOpenAll={false}
@@ -199,7 +199,8 @@ export function EventDetailClass({
                 state={event.priceState}
                 priceLabel={event.priceLabel}
                 priceOriginalLabel={event.priceOriginalLabel}
-                note={event.priceNote ?? event.paymentNote}
+                note={event.priceNote}
+                footnote={event.paymentNote}
                 rows={priceRows}
                 ctaHref={ctaHref}
                 whatsappHref={whatsappHref}

@@ -3,7 +3,10 @@ import { resolve } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { SiteNavbar } from "@/components/layout/site-navbar";
-import { PartnerStrip } from "@/features/home/partner-strip";
+import {
+  PartnerStrip,
+  findPartnerEditions,
+} from "@/features/home/partner-strip";
 import { ActivitiesSection } from "@/features/home/activities-section";
 import { TeamSection } from "@/features/home/team-section";
 import { TemplateSection } from "@/features/home/template-section";
@@ -68,6 +71,35 @@ describe("PartnerStrip", () => {
     expect(out).toContain("BCA Digital");
     expect(out).toContain("DOKU");
     expect(out).not.toContain("opacity-72");
+  });
+
+  it("names the editions a company spoke at, and ignores the trailing dot", () => {
+    const events = [
+      {
+        editionLabel: "#SharingPM4",
+        speakers: "Mark Swapo · Senior AVP Product, BCA Digital",
+      },
+      {
+        editionLabel: "#SharingSession5",
+        speakers: "Razi Abraham & Dimas Wicaksono",
+      },
+    ];
+    expect(findPartnerEditions("BCA Digital", events)).toEqual(["#SharingPM4"]);
+    expect(findPartnerEditions("HelloFresh", events)).toEqual([]);
+    expect(
+      findPartnerEditions("Bisain.", [
+        { editionLabel: "X", speakers: "A · Bisain" },
+      ]),
+    ).toEqual(["X"]);
+    const out = html(
+      <PartnerStrip
+        partners={[]}
+        speakerCompanies={speakerCompanies}
+        events={events}
+      />,
+    );
+    expect(out).toContain("Sharing di #SharingPM4");
+    expect(out).toContain('role="tooltip"');
   });
 
   it("renders nothing when both lists are empty", () => {
@@ -210,13 +242,17 @@ describe("TeamSection", () => {
 describe("PlansSection", () => {
   it("renders Yang Kamu Dapet heading and copy", () => {
     const out = html(
-      <PlansSection whatsappUrl="https://chat.whatsapp.com/test" />,
+      <PlansSection
+        whatsappUrl="https://chat.whatsapp.com/test"
+        instagramUrl="https://instagram.com/pci-test"
+      />,
     );
     expect(out).toContain('id="yang-kamu-dapet"');
     expect(out).toContain("YANG KAMU DAPET");
     expect(text(out)).toContain("Mulai gratis, lanjut sesuai kebutuhan.");
     expect(out).toContain("https://chat.whatsapp.com/test");
-    expect(out).toContain('href="/webinar"');
+    expect(out).toContain("https://instagram.com/pci-test");
+    expect(text(out)).toContain("Pantau di Instagram");
   });
 });
 
@@ -224,7 +260,8 @@ describe("Homepage JSON-LD escaping", () => {
   it("escapes </script> in Organization and FAQ JSON-LD via serializeJsonLd", () => {
     const orgJsonLd = buildOrganizationJsonLd({
       whatsappUrl: "https://chat.whatsapp.com/test",
-      instagramUrl: "https://instagram.com/pci</script><script>alert(1)</script>",
+      instagramUrl:
+        "https://instagram.com/pci</script><script>alert(1)</script>",
       instagramHandle: "@pci",
       linkedinUrl: "https://linkedin.com/company/pci",
       adminWhatsappUrl: "https://wa.me/628123",

@@ -23,14 +23,24 @@ export function TemplateListing({
           { label: "Beranda", href: "/" },
           { label: "Template" },
         ]}
-        title="Template Kerja Produk"
-        description="Template Notion, Google Docs, Figma, dan FigJam yang siap kamu pakai di tiap tahap kerja produk."
+        title="Template product yang siap kamu pakai."
+        description="Disusun dari cara kerja praktisi di komunitas. Tinggal duplikat, isi, dan langsung pakai di kerjaan."
         stats={listing.stats}
       />
 
       <Section tone="light">
         <Container>
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          {listing.bundle && (
+            <BundleBanner
+              bundle={listing.bundle}
+              detailHref="#daftar-template"
+              className="mb-10 md:mb-12"
+            />
+          )}
+
+          <div
+            id="daftar-template"
+            className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <StageFilter
               activeStage={activeStage ?? null}
               basePath="/template"
@@ -68,12 +78,10 @@ export function TemplateListing({
             </div>
           )}
 
-          {listing.bundle && (
-            <BundleBanner
-              bundle={listing.bundle}
-              className="mt-14 md:mt-16"
-            />
-          )}
+          <p className="mt-10 text-small text-(--color-fg-muted)">
+            Bayar via QRIS atau transfer bank. Link file dikirim ke email
+            setelah pembayaran dikonfirmasi.
+          </p>
         </Container>
       </Section>
     </>

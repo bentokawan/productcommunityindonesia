@@ -82,13 +82,15 @@ export function WebinarSection({
           />
         </div>
 
-        <div className="mt-8">
-          <NextWebinarBanner
-            next={next}
-            instagramUrl={instagramUrl}
-            instagramHandle={instagramHandle}
-          />
-        </div>
+        {next && (
+          <div className="mt-8">
+            <NextWebinarBanner
+              next={next}
+              instagramUrl={instagramUrl}
+              instagramHandle={instagramHandle}
+            />
+          </div>
+        )}
 
         {filteredEvents.length > 0 ? (
           <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
@@ -112,6 +114,16 @@ export function WebinarSection({
             Lihat semua webinar
           </Button>
         </div>
+
+        {!next && (
+          <div className="mt-5">
+            <NextWebinarBanner
+              next={null}
+              instagramUrl={instagramUrl}
+              instagramHandle={instagramHandle}
+            />
+          </div>
+        )}
       </Container>
     </Section>
   );

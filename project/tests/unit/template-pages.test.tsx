@@ -140,9 +140,9 @@ describe("TemplateDetail", () => {
     expect(out).toContain("template-cover-placeholder");
     expect(out).not.toContain("<img");
     expect(out).not.toContain("Tentang template ini");
-    expect(out).not.toContain("Isi di dalamnya");
-    expect(out).not.toContain("Yang bakal kamu dapet");
-    expect(out).not.toContain("Cocok buat kamu yang");
+    expect(out).not.toContain("Isi template");
+    expect(out).not.toContain("Yang kamu dapet");
+    expect(out).not.toContain(">Cocok buat<");
     expect(out).not.toContain("Pertanyaan yang sering muncul");
     expect(out).not.toContain("Template lainnya");
   });
@@ -218,13 +218,12 @@ describe("TemplateDetail", () => {
     );
 
     expect(out).toContain("<img");
-    expect(out).toContain("Tentang template ini");
     expect(out).toContain("Penjelasan lengkap PRD Playbook.");
-    expect(out).toContain("Isi di dalamnya");
+    expect(out).toContain("Isi template");
     expect(out).toContain("Problem Statement");
-    expect(out).toContain("Yang bakal kamu dapet");
+    expect(out).toContain("Yang kamu dapet");
     expect(out).toContain("Siap langsung duplikasi ke Notion");
-    expect(out).toContain("Cocok buat kamu yang");
+    expect(out).toContain("Cocok buat");
     expect(out).toContain("PM Junior");
     expect(out).toContain("Pertanyaan yang sering muncul");
     expect(out).toContain("Bisa dipakai buat tim?");

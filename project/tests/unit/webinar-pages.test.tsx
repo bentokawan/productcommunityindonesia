@@ -128,6 +128,9 @@ describe("EventListing", () => {
         activeCategory={undefined}
         query={undefined}
         limit={12}
+        whatsappUrl="https://chat.whatsapp.com/test"
+        instagramUrl="https://instagram.com/pci"
+        instagramHandle="@pci"
       />,
     );
 
@@ -146,6 +149,9 @@ describe("EventListing", () => {
         activeCategory="sharing-session"
         query="Hadian"
         limit={12}
+        whatsappUrl="https://chat.whatsapp.com/test"
+        instagramUrl="https://instagram.com/pci"
+        instagramHandle="@pci"
       />,
     );
 
@@ -166,7 +172,7 @@ describe("EventDetailSingle", () => {
     expect(out).toContain("Riung Class: End-to-End Product Management");
     expect(out).not.toContain("Pembicara");
     expect(out).not.toContain("Yang bakal dibahas");
-    expect(out).not.toContain("Yang bakal kamu dapet");
+    expect(out).not.toContain("Yang kamu dapet");
     expect(out).not.toContain("Cocok buat");
     expect(out).not.toContain("Pertanyaan umum");
     expect(out).not.toContain("Kuota");
@@ -217,7 +223,7 @@ describe("EventDetailSingle", () => {
     expect(out).toContain("Nadia Putri");
     expect(out).toContain("Yang bakal dibahas");
     expect(out).toContain("Problem Framing");
-    expect(out).toContain("Yang bakal kamu dapet");
+    expect(out).toContain("Yang kamu dapet");
     expect(out).toContain("Akses rekaman selamanya");
     expect(out).toContain("PM Junior");
     expect(out).toContain("Dapet rekaman?");

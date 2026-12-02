@@ -306,6 +306,14 @@ Komponen yang dipakai pada implementasi aktif berbasis token v0.4 (§8) untuk be
 | C-65 | `PlansSection` | `features/home/plans-section.tsx` | Section "Yang Kamu Dapet" di beranda (perbandingan akses komunitas gratis vs program/template) | F-22 |
 | C-66 | `LoadMoreLink` | `features/webinar/load-more-link.tsx` | Tautan paginasi bertahap (`?n=`, naik 12, maks 96) pada daftar `/webinar` | F-07 |
 
+**Skala tipografi diperkecil (permintaan user, 2026-12-02):** satu tingkat di bawah ukuran Figma, fluid dengan `clamp(rem + vw)`. Maksimum di desktop: display 48px · h2 32 · h3 26 · h4 20 · title 18 · stat 28 · lead 16 · body 15 · tab 14. Nilai acuan ada di `globals.css`. Padding section 48/64/72px; hero halaman dalam memakai padding sendiri.
+
+**Navbar (2026-12-02):** `SiteNavbar` menempel di atas; tersembunyi saat scroll ke bawah dan muncul lagi saat scroll ke atas, dengan latar gelap tembus setelah lewat 80px.
+
+**Penyederhanaan & motion (permintaan user, 2026-12-02), beda dari Figma:** navbar lebih ringkas (nav 13px, logo kecil); hero tanpa pill bergaris, ornamen samping, dan garis pemisah statistik; kontrol slider di bawah foto; strip partner berlatar putih: judul di antara dua garis tipis, nama dalam satu baris rata tengah; pemberitahuan "Sesi berikutnya" jadi satu baris di bawah grid webinar. Motion: intro hero + parallax (`HeroIntro`), angka berhitung (`CountUp`), garis progres baca dan `data-reveal` / `data-reveal-group` (`ScrollStory`). Semua mati saat `prefers-reduced-motion`.
+
+**Selaras Figma 2026-12-02:** `BundleBanner` memakai kartu gelap (bukan permukaan brand); `PriceBox` punya `footnote` (metode bayar) di bawah tombol; `Tabs` punya `align`; `EventRow` menampilkan label edisi, lalu tanggal, harga, dan status di kolom kanan; `TemplateCard` menaruh harga di footer. Cover template, foto kegiatan, dan foto pembicara hasil ekspor Figma ada di `project/public/images/` dan bisa diganti lewat CMS.
+
 ---
 
 ## 4. Urutan Section & Halaman

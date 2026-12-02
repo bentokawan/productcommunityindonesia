@@ -35,3 +35,8 @@ where e.slug = 'riung-class-1-building-a-product-with-purpose'
   and not exists (
     select 1 from public.event_agenda_items a where a.event_id = e.id and a.title = v.title
   );
+
+-- Speaker photo from the Figma detail frame (never overwrites a CMS upload)
+update public.event_speakers
+set photo_path = 'images/speakers/hadian-rahmat.png'
+where name = 'Hadian Rahmat' and photo_path is null;

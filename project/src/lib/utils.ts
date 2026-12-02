@@ -82,3 +82,17 @@ export function formatPriceIdr(n: number): string {
 export function priceChipLabel(n: number): string {
   return n === 0 ? "GRATIS" : formatPriceIdr(n);
 }
+
+const eventTimeFormatter = new Intl.DateTimeFormat("en-GB", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZone: "Asia/Jakarta",
+});
+
+/** "19.30 WIB" */
+export function formatEventTime(value: string | Date): string {
+  const date = typeof value === "string" ? new Date(value) : value;
+  if (Number.isNaN(date.getTime())) return "";
+  return `${eventTimeFormatter.format(date).replace(":", ".")} WIB`;
+}

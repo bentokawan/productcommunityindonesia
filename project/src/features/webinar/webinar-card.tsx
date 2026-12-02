@@ -9,7 +9,17 @@ import type { WebinarCardData } from "@/lib/queries/mappers";
 import { cn } from "@/lib/utils";
 
 export interface WebinarCardProps {
-  event: WebinarCardData;
+  event: Pick<
+    WebinarCardData,
+    | "slug"
+    | "posterUrl"
+    | "editionLabel"
+    | "priceIdr"
+    | "priceLabel"
+    | "title"
+    | "speakers"
+    | "formattedDate"
+  >;
   headingAs?: "h2" | "h3";
   index?: number;
   className?: string;

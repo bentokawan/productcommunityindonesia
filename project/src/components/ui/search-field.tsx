@@ -27,7 +27,7 @@ export function SearchField({
       action={action}
       role="search"
       className={cn(
-        "flex min-h-14 items-center gap-3 rounded-full border-[1.5px] border-(--color-outline-subtle) bg-(--color-surface) pr-2 pl-5 focus-within:border-(--color-focus)",
+        "flex min-h-12 items-center gap-3 rounded-full border-[1.5px] border-(--color-outline-subtle) bg-(--color-surface) pr-2 pl-5 focus-within:border-(--color-focus)",
         className,
       )}
     >
@@ -54,7 +54,7 @@ export function SearchField({
       />
       <button
         type="submit"
-        className="min-h-11 cursor-pointer rounded-full bg-brand-500 px-5 text-button text-ink-900 transition-colors duration-(--duration-fast) hover:bg-brand-500/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus)"
+        className="sr-only focus:not-sr-only focus:min-h-9 focus:cursor-pointer focus:rounded-full focus:bg-brand-500 focus:px-4 focus:text-button focus:text-ink-900"
       >
         Cari
       </button>

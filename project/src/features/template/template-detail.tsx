@@ -6,8 +6,8 @@ import { BenefitList } from "@/components/ui/benefit-list";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { ChipList } from "@/components/ui/chip-list";
+import { STAGES } from "@/content/stages";
 import { NumberedList } from "@/components/ui/numbered-list";
-import { BundleBanner } from "@/features/template/bundle-banner";
 import { TemplateCard } from "@/features/template/template-card";
 import { StickyCtaBar } from "@/features/webinar/sticky-cta-bar";
 import type {
@@ -43,19 +43,28 @@ export function TemplateDetail({
 
   const formatNames = template.formats.map((format) => FORMAT_LABELS[format]);
 
+  const formatValue =
+    formatNames.length > 0 ? formatNames.join(" + ") : null;
+  const hasValue = (row: {
+    label: string;
+    value: string | null;
+  }): row is { label: string; value: string } =>
+    row.value !== null && row.value.trim().length > 0;
+
   const metaRows = [
-    { label: "Tahap", value: template.stageLabel },
-    {
-      label: "Format",
-      value: formatNames.length > 0 ? formatNames.join(", ") : null,
-    },
+    { label: "Format", value: formatValue },
     { label: "Isi", value: template.contentsLabel },
+    {
+      label: "Update terakhir",
+      value: template.lastUpdatedLabel?.replace(/^\D+, \d+ /, "") ?? null,
+    },
     { label: "Lisensi", value: template.licenseLabel },
-    { label: "Terakhir diperbarui", value: template.lastUpdatedLabel },
-  ].filter(
-    (row): row is { label: string; value: string } =>
-      row.value !== null && row.value.trim().length > 0,
-  );
+  ].filter(hasValue);
+
+  const priceRows = [
+    { label: "Format", value: formatValue },
+    { label: "Isi", value: template.contentsLabel },
+  ].filter(hasValue);
 
   const stickyCtaLabel = purchaseHref
     ? primaryBuyLabel
@@ -66,44 +75,61 @@ export function TemplateDetail({
 
   return (
     <>
-      <Section tone="dark" className="pt-8 pb-14 md:pt-10 md:pb-18 xl:pb-24">
+      <Section tone="dark" flush className="pt-4 pb-10 md:pt-6 md:pb-12 xl:pb-16">
         <Container>
           <Breadcrumb
             items={[
-              { label: "Beranda", href: "/" },
               { label: "Template", href: "/template" },
+              {
+                label: `${String(template.stage).padStart(2, "0")} ${
+                  STAGES.find((s) => s.n === template.stage)?.name ?? ""
+                }`,
+                href: `/template?tahap=${template.stage}`,
+              },
               { label: template.title },
             ]}
           />
 
-          <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-center xl:grid-cols-[minmax(0,1fr)_28rem]">
+          <div className="mt-4 grid gap-8 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-center xl:grid-cols-[minmax(0,1fr)_28rem]">
             <div>
-              <p className="text-mono tracking-[0.12em] uppercase text-brand-500">
-                {template.stageLabel}
-              </p>
+              <ul
+                aria-label="Tahap dan format file"
+                className="flex flex-wrap gap-2"
+              >
+                <li className="rounded-sm bg-brand-500/15 px-3 py-1.5 text-mono tracking-[0.12em] uppercase text-brand-500">
+                  {template.stageLabel}
+                </li>
+                {formatNames.map((label) => (
+                  <li
+                    key={label}
+                    className="rounded-sm border border-(--color-outline-subtle) px-3 py-1.5 text-chip font-normal text-(--color-fg)"
+                  >
+                    {label}
+                  </li>
+                ))}
+              </ul>
 
               <h1 className="mt-4 text-display text-balance">
                 {template.title}
               </h1>
 
               <p className="mt-6 max-w-2xl text-lead text-(--color-fg-muted)">
-                {template.summary}
+                {template.description ?? template.summary}
               </p>
 
-              {formatNames.length > 0 && (
-                <ul
-                  aria-label="Format file"
-                  className="mt-8 flex flex-wrap gap-2 border-t border-(--color-divider) pt-6"
-                >
-                  {formatNames.map((label) => (
-                    <li
-                      key={label}
-                      className="rounded-full border border-(--color-outline-subtle) px-3.5 py-1.5 text-chip font-normal text-(--color-fg)"
-                    >
-                      {label}
-                    </li>
+              {metaRows.length > 0 && (
+                <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-5 border-t border-(--color-divider) pt-6 text-meta">
+                  {metaRows.map((row) => (
+                    <div key={row.label}>
+                      <dt className="text-mono tracking-[0.1em] uppercase text-(--color-fg-muted)">
+                        {row.label}
+                      </dt>
+                      <dd className="mt-1 font-semibold text-(--color-fg)">
+                        {row.value}
+                      </dd>
+                    </div>
                   ))}
-                </ul>
+                </dl>
               )}
             </div>
 
@@ -139,31 +165,20 @@ export function TemplateDetail({
         <Container>
           <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_25rem]">
             <div className="space-y-12">
-              {template.description && (
-                <div>
-                  <h2 className="text-h4 text-(--color-fg)">
-                    Tentang template ini
-                  </h2>
-                  <p className="mt-4 whitespace-pre-line text-body text-(--color-fg-muted)">
-                    {template.description}
-                  </p>
-                </div>
-              )}
-
               <NumberedList
                 items={template.sections}
-                heading="Isi di dalamnya"
+                heading="Isi template"
               />
 
               <BenefitList
                 items={template.benefits}
-                heading="Yang bakal kamu dapet"
+                heading="Yang kamu dapet"
               />
 
               {template.audiences.length > 0 && (
                 <div>
                   <h2 className="text-h4 text-(--color-fg)">
-                    Cocok buat kamu yang
+                    Cocok buat
                   </h2>
                   <ChipList
                     items={template.audiences}
@@ -180,7 +195,7 @@ export function TemplateDetail({
                   </h2>
                   <Accordion
                     items={template.faqs}
-                    defaultOpenAll={false}
+                    defaultOpenAll
                     className="mt-6"
                   />
                 </div>
@@ -192,15 +207,20 @@ export function TemplateDetail({
                 id={BUY_BOX_ID}
                 className="rounded-xl border-[1.5px] border-(--color-border) bg-(--color-surface) p-6 md:p-7"
               >
-                <p className="text-mono tracking-[0.12em] uppercase text-(--color-fg-muted)">
+                <p className="text-mono tracking-[0.12em] uppercase text-(--color-accent)">
                   HARGA TEMPLATE
                 </p>
 
                 <p className="mt-3 text-h3 text-(--color-fg)">{displayPrice}</p>
+                {template.priceIdr > 0 && (
+                  <p className="mt-2 text-small text-(--color-fg-muted)">
+                    Sekali bayar, bisa dipakai terus.
+                  </p>
+                )}
 
-                {metaRows.length > 0 && (
+                {priceRows.length > 0 && (
                   <dl className="mt-6 divide-y divide-(--color-divider) border-y border-(--color-divider)">
-                    {metaRows.map((row) => (
+                    {priceRows.map((row) => (
                       <div
                         key={row.label}
                         className="flex items-baseline justify-between gap-4 py-3 text-meta"
@@ -251,21 +271,34 @@ export function TemplateDetail({
                       Belum tersedia
                     </Button>
                   )}
+                  {template.bundle && (
+                    <Button variant="outline" fullWidth href="/template">
+                      Ambil bundle 5 tahap · {template.bundle.priceLabel}
+                    </Button>
+                  )}
                 </div>
+                {template.priceIdr > 0 && (
+                  <p className="mt-4 text-small text-(--color-fg-muted)">
+                    Bayar via QRIS atau transfer bank. Link file dikirim ke
+                    email setelah pembayaran dikonfirmasi.
+                  </p>
+                )}
               </aside>
             </div>
           </div>
 
-          {template.bundle && (
-            <BundleBanner bundle={template.bundle} className="mt-16" />
-          )}
         </Container>
       </Section>
 
       {template.related.length > 0 && (
         <Section tone="muted">
           <Container>
-            <h2 className="text-h3 text-(--color-fg)">Template lainnya</h2>
+            <p className="text-mono tracking-[0.12em] uppercase text-(--color-accent)">
+              Template lainnya
+            </p>
+            <h2 className="mt-3 text-h3 text-(--color-fg)">
+              Lanjut ke tahap berikutnya.
+            </h2>
             <div className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {template.related.map((item) => (
                 <TemplateCard key={item.id} template={item} headingAs="h3" />
