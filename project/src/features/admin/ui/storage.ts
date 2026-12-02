@@ -7,7 +7,7 @@ import {
   type SupportedImageMime,
 } from "@/features/admin/ui/image-utils";
 
-export type MediaFolder = "hero" | "events" | "groups" | "team";
+export type MediaFolder = "hero" | "events" | "groups" | "team" | "speakers";
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const MIME_TO_EXT: Record<SupportedImageMime, string> = {

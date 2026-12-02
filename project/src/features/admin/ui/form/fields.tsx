@@ -89,6 +89,7 @@ export function FormPage({
   isPending,
   submitLabel = "Simpan",
   cancelHref,
+  noValidate = false,
   onSubmit,
   children,
 }: {
@@ -100,6 +101,7 @@ export function FormPage({
   isPending?: boolean;
   submitLabel?: string;
   cancelHref?: string;
+  noValidate?: boolean;
   onSubmit: (formData: FormData) => void;
   children: ReactNode;
 }) {
@@ -139,6 +141,7 @@ export function FormPage({
 
       <form
         action={onSubmit}
+        noValidate={noValidate}
         className="space-y-7 rounded-admin-inner border border-admin-line bg-admin-canvas p-5 md:rounded-admin-form md:p-10"
       >
         {errorMessage && (

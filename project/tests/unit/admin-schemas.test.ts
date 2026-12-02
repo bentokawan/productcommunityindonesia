@@ -5,7 +5,14 @@ import {
   eventCategorySchema,
   partnerSchema,
 } from "@/features/admin/content/schemas";
-import { eventSchema, isoToWibLocal, wibLocalToIso } from "@/features/admin/events/schema";
+import {
+  eventAgendaItemSchema,
+  eventSchema,
+  eventSessionSchema,
+  eventSpeakerSchema,
+  isoToWibLocal,
+  wibLocalToIso,
+} from "@/features/admin/events/schema";
 import {
   formatAuthIdentity,
   loginSchema,
@@ -165,6 +172,249 @@ describe("CMS zod schemas", () => {
     expect(badRes.ok).toBe(false);
     if (!badRes.ok) {
       expect(badRes.error).toMatch(/tidak valid/i);
+    }
+  });
+
+  it("validates extended event pricing, capacity, DB-6 speakers fallback, and WIB datetime (F-04)", () => {
+    const baseEvent = {
+      title: "Product Discovery Workshop",
+      slug: "product-discovery-workshop",
+      category_id: "00000000-0000-4000-8000-000000000001",
+      edition_label: "#Class1",
+      speakers: "Nadia Putri",
+      starts_at_local: "2026-11-04T23:30",
+      instagram_url: "",
+      is_published: true,
+    };
+
+    // WIB 23:30 -> UTC 16:30 same day
+    expect(wibLocalToIso("2026-11-04T23:30")).toBe("2026-11-04T16:30:00.000Z");
+    expect(isoToWibLocal("2026-11-04T16:30:00.000Z")).toBe("2026-11-04T23:30");
+
+    // F-04: invalid starts_at_local returns field error without throwing
+    const badDate = eventSchema.safeParse({
+      ...baseEvent,
+      starts_at_local: "2026-02-30T19:00",
+    });
+    expect(badDate.success).toBe(false);
+    if (!badDate.success) {
+      expect(badDate.error.issues.some((i) => i.path[0] === "starts_at_local")).toBe(true);
+    }
+
+    const garbageDate = eventSchema.safeParse({
+      ...baseEvent,
+      starts_at_local: "bukan-tanggal",
+    });
+    expect(garbageDate.success).toBe(false);
+    if (!garbageDate.success) {
+      expect(garbageDate.error.issues.some((i) => i.path[0] === "starts_at_local")).toBe(true);
+    }
+
+    // price_original_idr <= price_idr rejected on price_original_idr
+    const badOriginalEqual = eventSchema.safeParse({
+      ...baseEvent,
+      price_idr: "100000",
+      price_original_idr: "100000",
+    });
+    expect(badOriginalEqual.success).toBe(false);
+    if (!badOriginalEqual.success) {
+      expect(
+        badOriginalEqual.error.issues.some((i) => i.path[0] === "price_original_idr"),
+      ).toBe(true);
+    }
+
+    const badOriginalLower = eventSchema.safeParse({
+      ...baseEvent,
+      price_idr: 150000,
+      price_original_idr: 120000,
+    });
+    expect(badOriginalLower.success).toBe(false);
+    if (!badOriginalLower.success) {
+      expect(
+        badOriginalLower.error.issues.some((i) => i.path[0] === "price_original_idr"),
+      ).toBe(true);
+    }
+
+    // Valid struck-through price + nullable instagram_url
+    const okPaid = eventSchema.safeParse({
+      ...baseEvent,
+      price_idr: "99000",
+      price_original_idr: "150000",
+      capacity: "50",
+      participant_count: "12",
+      registration_url: "https://lu.ma/pci-class-1",
+    });
+    expect(okPaid.success).toBe(true);
+    if (okPaid.success) {
+      expect(okPaid.data.price_idr).toBe(99000);
+      expect(okPaid.data.price_original_idr).toBe(150000);
+      expect(okPaid.data.instagram_url).toBeNull();
+    }
+
+    // participant_count > capacity rejected on participant_count
+    const overCapacity = eventSchema.safeParse({
+      ...baseEvent,
+      capacity: "30",
+      participant_count: "31",
+    });
+    expect(overCapacity.success).toBe(false);
+    if (!overCapacity.success) {
+      expect(
+        overCapacity.error.issues.some((i) => i.path[0] === "participant_count"),
+      ).toBe(true);
+    }
+
+    // capacity = 0 rejected on capacity
+    const zeroCapacity = eventSchema.safeParse({
+      ...baseEvent,
+      capacity: "0",
+    });
+    expect(zeroCapacity.success).toBe(false);
+    if (!zeroCapacity.success) {
+      expect(zeroCapacity.error.issues.some((i) => i.path[0] === "capacity")).toBe(true);
+    }
+
+    // DB-6: blank speakers auto-populated from event_speakers
+    const autoSpeakers = eventSchema.safeParse({
+      ...baseEvent,
+      speakers: "   ",
+      event_speakers: [
+        { name: "Budi Santoso", role_title: "Principal PM, Gojek", kind: "speaker" },
+        { name: "Sari Dewi", role_title: "VP Product, Traveloka", kind: "speaker" },
+      ],
+    });
+    expect(autoSpeakers.success).toBe(true);
+    if (autoSpeakers.success) {
+      expect(autoSpeakers.data.speakers).toBe("Budi Santoso, Sari Dewi");
+    }
+
+    // Both speakers and event_speakers empty -> rejected on speakers
+    const noSpeakers = eventSchema.safeParse({
+      ...baseEvent,
+      speakers: "",
+      event_speakers: [],
+    });
+    expect(noSpeakers.success).toBe(false);
+    if (!noSpeakers.success) {
+      expect(noSpeakers.error.issues.some((i) => i.path[0] === "speakers")).toBe(true);
+    }
+
+    // benefits / audiences limits match DB private.is_text_list
+    const tooManyBenefits = eventSchema.safeParse({
+      ...baseEvent,
+      benefits: Array.from({ length: 9 }, (_, i) => `Manfaat ${i + 1}`),
+    });
+    expect(tooManyBenefits.success).toBe(false);
+
+    const tooLongAudience = eventSchema.safeParse({
+      ...baseEvent,
+      audiences: ["x".repeat(41)],
+    });
+    expect(tooLongAudience.success).toBe(false);
+  });
+
+  it("validates event child schemas and layout normalization", () => {
+    expect(
+      eventSpeakerSchema.safeParse({
+        kind: "mentor",
+        name: "Raka Pratama",
+        role_title: "Head of Product, FinTech",
+        photo_path: "speakers/raka.webp",
+      }).success,
+    ).toBe(true);
+
+    expect(
+      eventSpeakerSchema.safeParse({
+        kind: "speaker",
+        name: "Raka",
+        role_title: "PM",
+        photo_path: "../etc/passwd",
+      }).success,
+    ).toBe(false);
+
+    expect(
+      eventAgendaItemSchema.safeParse({
+        tag: "01",
+        title: "Problem Framing",
+        description: "Cara merumuskan masalah pengguna.",
+      }).success,
+    ).toBe(true);
+
+    expect(
+      eventSessionSchema.safeParse({
+        stage: "5",
+        starts_at_local: "2026-11-12T19:00",
+        title: "Sesi 5: Capstone Review",
+        description: "Review proyek akhir bersama mentor.",
+      }).success,
+    ).toBe(true);
+
+    expect(
+      eventSessionSchema.safeParse({
+        stage: "6",
+        starts_at_local: "2026-11-12T19:00",
+        title: "Sesi 6",
+        description: "",
+      }).success,
+    ).toBe(false);
+
+    expect(
+      eventSessionSchema.safeParse({
+        stage: "1",
+        starts_at_local: "invalid-date",
+        title: "Sesi 1",
+        description: "",
+      }).success,
+    ).toBe(false);
+
+    // layout = single normalizes mentor -> speaker and clears sessions
+    const singleParsed = eventSchema.safeParse({
+      layout: "single",
+      title: "Single Webinar",
+      slug: "single-webinar",
+      category_id: "00000000-0000-4000-8000-000000000001",
+      edition_label: "#9",
+      speakers: "",
+      starts_at_local: "2026-11-10T19:00",
+      instagram_url: "",
+      is_published: true,
+      event_speakers: [
+        { kind: "mentor", name: "Dina", role_title: "PM, Tokopedia" },
+      ],
+      event_sessions: [
+        { stage: "1", starts_at_local: "2026-11-10T19:00", title: "Sesi 1" },
+      ],
+    });
+    expect(singleParsed.success).toBe(true);
+    if (singleParsed.success) {
+      expect(singleParsed.data.event_speakers[0]?.kind).toBe("speaker");
+      expect(singleParsed.data.event_sessions).toEqual([]);
+      expect(singleParsed.data.speakers).toBe("Dina");
+    }
+
+    // layout = multi_session preserves mentor kind and sessions
+    const classParsed = eventSchema.safeParse({
+      layout: "multi_session",
+      title: "PM Bootcamp",
+      slug: "pm-bootcamp",
+      category_id: "00000000-0000-4000-8000-000000000001",
+      edition_label: "#Class2",
+      speakers: "",
+      starts_at_local: "2026-11-10T19:00",
+      instagram_url: "",
+      is_published: true,
+      event_speakers: [
+        { kind: "mentor", name: "Dina", role_title: "PM, Tokopedia" },
+      ],
+      event_sessions: [
+        { stage: "1", starts_at_local: "2026-11-10T19:00", title: "Sesi 1" },
+      ],
+    });
+    expect(classParsed.success).toBe(true);
+    if (classParsed.success) {
+      expect(classParsed.data.event_speakers[0]?.kind).toBe("mentor");
+      expect(classParsed.data.event_sessions).toHaveLength(1);
+      expect(classParsed.data.event_sessions[0]?.stage).toBe(1);
     }
   });
 });

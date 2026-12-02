@@ -1,6 +1,10 @@
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/auth/session";
-import { getEventById, listEventCategories } from "@/lib/queries/admin/content";
+import {
+  getEventWithChildrenById,
+  listEventCategories,
+  listPartners,
+} from "@/lib/queries/admin/content";
 import { EventForm } from "@/features/admin/events/event-form";
 
 export default async function AdminEditEventPage({
@@ -10,10 +14,11 @@ export default async function AdminEditEventPage({
 }) {
   await requireStaff();
   const { id } = await params;
-  const [event, categories] = await Promise.all([
-    getEventById(id),
+  const [event, categories, partners] = await Promise.all([
+    getEventWithChildrenById(id),
     listEventCategories(),
+    listPartners(),
   ]);
   if (!event) notFound();
-  return <EventForm event={event} categories={categories} />;
+  return <EventForm event={event} categories={categories} partners={partners} />;
 }
