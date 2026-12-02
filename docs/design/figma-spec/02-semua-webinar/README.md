@@ -7,7 +7,7 @@
 | Frame | Desktop 1440 `2851:4053` · Tablet 768 `2851:4203` · Mobile 390 `2851:4321` |
 | Route | `/webinar` (`F-07`) |
 | Komponen | `C-52` `ListingHero` · `C-19` `Tabs` · `C-53` `SearchField` · `C-54` `EventRow` · `C-66` `LoadMoreLink` |
-| Data | `T-02` `site_stats` (`scope = 'webinar_listing'`) · `T-07` `events` · `T-08` `event_categories` |
+| Data | `T-02` `site_stats` (`scope = 'events'`) · `T-07` `events` · `T-08` `event_categories` |
 
 ## Status ekstraksi
 

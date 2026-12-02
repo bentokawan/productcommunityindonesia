@@ -269,16 +269,16 @@ Aturan: hanya `transform`/`opacity`. Tidak ada gerak saat mengetik, menyaring, g
 |-------|--------|---------------|-------|---------|
 | Dashboard | T4 | — | — | Sorotan hitam: webinar berikutnya. Metrik: webinar terbit, FAQ, pengurus. Panel "Perlu dilengkapi" (event tanpa poster/IG, slide tanpa alt) |
 | Hero · Slide | T1 grid kartu media (rasio slider design-web C-12) + urutkan | Dialog `lg` | 5 (gambar, alt, caption, caption panjang, tampil) | Tab Slide · Statistik (C-19 gaya admin: pil segmen) |
-| Hero · Statistik | T1 tabel kecil + urutkan | Dialog `sm` | 3 (scope, angka, label) | Per `scope` (`home`, `webinar_listing`, `template_listing`) |
+| Hero · Statistik | T1 tabel kecil + urutkan | Dialog `sm` | 3 (scope, angka, label) | Per `scope` (`home`, `events`, `templates`) |
 | Kolaborasi | T1 tabel + urutkan | Dialog `sm` | 3 (kind, nama, URL) | `partner` atau `speaker_company` |
-| Kegiatan | T1 tabel + urutkan | Dialog `md` | 5 (emoji, foto, caption, judul, deskripsi) | Minimal emoji atau foto terisi |
+| Kegiatan | T1 tabel + urutkan | Dialog `md` | 5 (emoji, foto, `image_caption`, judul, deskripsi) | Minimal emoji atau foto terisi |
 | Grup Komunitas | T1 grid kartu logo bulat + urutkan | Dialog `lg` | 3 (logo, nama, deskripsi) | |
 | Pengurus | T1 grid kartu potret + urutkan | Dialog `lg` | 5 (foto, nama, peran, LinkedIn, tampil) | Sampel B (§12) |
 | FAQ | T1 tabel + urutkan + saring cakupan | Dialog `md` | 4 (cakupan/induk, pertanyaan, jawaban, tampil) | Sampel A (§12); beranda / per event / per template |
-| Semua Webinar | T1 tabel + saring kategori/status | **T2 halaman bertab** (`/new`, `/[id]`) | Tab Dasar & Harga, Pembicara, Agenda, Sesi, FAQ | Memakai `C-41`, `C-42`, `C-43` |
+| Semua Webinar | T1 tabel + saring kategori/status | **T2 halaman bertab** (`/new`, `/[id]`) | Tab Info, Harga & Kuota, Konten (`AgendaEditor`, `benefits`, `audiences`), Pembicara, dan Kurikulum (`multi_session`) | Memakai `C-67`, `C-68`, `C-69`; FAQ event dikelola di `/admin/faqs` |
 | Kategori | T1 tabel + urutkan | Dialog `sm` | 2 (nama, slug) | admin |
-| Semua Template | T1 tabel + saring tahap/status + urutkan | **T2 halaman bertab** (`/new`, `/[id]`) | Tab Dasar & Harga, Isi Template, FAQ | Memakai `C-41`, `C-42`, `C-43` |
-| Paket Bundle | T1 tabel + urutkan | Dialog `lg` | 8 (slug, judul, deskripsi, harga, harga coret, CTA, template, benefit, tampil) | Memakai `C-41` |
+| Semua Template | T1 tabel + saring tahap/status + urutkan | **T2 halaman bertab** (`/new`, `/[id]`) | Tab Info, Harga, Konten (`benefits`, `audiences`, isi template) | Memakai `C-67`, `C-68`, `C-69`; FAQ template dikelola di `/admin/faqs` |
+| Paket Bundle | T1 tabel + urutkan | Dialog `lg` | 7 (`eyebrow`, `title`, `description`, `price_idr`, `price_original_idr`, `purchase_url`, `is_published`) | Tanpa repeater |
 | Link & Sosial Media | — | **T2 ringkas** (tab di `/admin/account` atau `/admin/settings`) | 5 (termasuk `admin_whatsapp_url`) | Sampel C (§12) |
 | Pengguna | T1 tabel | Dialog `sm` (undang: email, role) · dialog `sm` (ubah role) | 2 | admin |
 | Log Aktivitas | T1 tabel read-only + saring tabel/user | — | — | Detail diff di T3 |
@@ -504,9 +504,9 @@ Path relatif `src/`. Kolom "Port dari" = file referensi Albana yang disalin lalu
 | C-38 | `EmptyState` | `features/admin/ui/empty-state.tsx` | `components/admin/ui/empty-state.tsx` | F-17, F-19 |
 | C-39 | `RowActions` | `features/admin/ui/row-actions.tsx` | `components/admin/ui/row-actions.tsx` (cek role `can()`) | F-17, F-19 |
 | C-40 | `PageHeader` (`AdminPageTitle`, `AdminPageActions`) | `features/admin/shell/page-header.tsx` | `components/admin/PageHeader.tsx` | F-16 – F-19 |
-| C-41 | `StringListField` | `features/admin/ui/form/repeater.tsx` | — (baru, kit repeater) | F-17, F-21, F-22 |
-| C-42 | `ObjectListField` | `features/admin/ui/form/repeater.tsx` | — (baru, kit repeater) | F-17, F-21, F-22 |
-| C-43 | `TabsForm` | `features/admin/ui/form/tabs-form.tsx` | — (baru, form halaman bertab) | F-17, F-21, F-22 |
+| C-67 | `StringListField` | `features/admin/ui/form/repeater.tsx` | — (baru, kit repeater) | F-17, F-21, F-22 |
+| C-68 | `ObjectListField` | `features/admin/ui/form/repeater.tsx` | — (baru, kit repeater) | F-17, F-21, F-22 |
+| C-69 | `TabsForm` | `features/admin/ui/form/tabs-form.tsx` | — (baru, form halaman bertab) | F-17, F-21, F-22 |
 
 Primitif di bawahnya (Dialog, Select, Checkbox, Label, DropdownMenu, Tooltip) dari **shadcn/ui** (kode disalin ke `components/ui/` via CLI, berbasis `radix-ui`), toast dari **`sonner`**. Keduanya dependency baru (§14).
 

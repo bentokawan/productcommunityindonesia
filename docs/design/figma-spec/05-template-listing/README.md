@@ -7,7 +7,7 @@
 | Frame | Desktop 1440 `2852:5488` · Tablet 768 `2852:5979` · Mobile 390 `2852:6467` |
 | Route | `/template` (`F-22`) |
 | Komponen | `C-52` `ListingHero` · `C-63` `StageFilter` · `C-62` `TemplateCard` · `C-64` `BundleBanner` |
-| Data | `T-02` `site_stats` (`scope = 'template_listing'`) · `T-23` `templates` · `T-25` `template_bundles` |
+| Data | `T-02` `site_stats` (`scope = 'templates'`) · `T-23` `templates` · `T-25` `template_bundles` |
 
 ## Status ekstraksi
 

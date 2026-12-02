@@ -290,15 +290,15 @@ Komponen yang dipakai pada implementasi aktif berbasis token v0.4 (§8) untuk be
 | ID | Komponen | Path (`src/`) | Spesifikasi singkat | Fitur |
 |----|----------|---------------|---------------------|-------|
 | C-51 | `Breadcrumb` | `components/ui/breadcrumb.tsx` | Jejak navigasi halaman detail (`Beranda / Webinar / …` atau `Beranda / Template / …`) | F-21, F-22 |
-| C-52 | `ListingHero` | `features/webinar/listing-hero.tsx` | Header gelap halaman listing (`/webinar`, `/template`) dengan judul, sub, dan baris statistik `site_stats` | F-07, F-22 |
+| C-52 | `ListingHero` | `components/layout/listing-hero.tsx` | Header gelap halaman listing (`/webinar`, `/template`) dengan judul, sub, dan baris statistik `site_stats` | F-07, F-22 |
 | C-53 | `SearchField` | `components/ui/search-field.tsx` | Input pencarian server (`?q=`) di `/webinar` dengan tombol reset | F-07 |
 | C-54 | `EventRow` | `features/webinar/event-row.tsx` | Baris kartu horizontal event pada `/webinar` dan rekomendasi sesi lainnya (poster, chip edisi & harga, judul, pembicara, tanggal, status selesai) | F-07, F-21 |
 | C-55 | `PriceBox` | `features/webinar/price-box.tsx` | Kotak harga & CTA dengan 4 state turunan (`berbayar`, `gratis`, `penuh`, `selesai`) sesuai frame `2851:3849` | F-21, F-22 |
 | C-56 | `StickyCtaBar` | `features/webinar/sticky-cta-bar.tsx` | Client Component mobile yang muncul saat `PriceBox` keluar viewport (`IntersectionObserver`) | F-21, F-22 |
 | C-57 | `NumberedList` | `components/ui/numbered-list.tsx` | Daftar bernomor (`01`, `02`, …) untuk agenda event (`T-21`), kurikulum, atau isi template (`T-24`) | F-21, F-22 |
 | C-58 | `BenefitList` | `components/ui/benefit-list.tsx` | Daftar butir manfaat dengan ikon centang; tidak merender apa pun bila array kosong | F-21, F-22 |
-| C-59 | `ChipList` | `components/ui/chip-list.tsx` | Kumpulan chip "Cocok untuk" (`audience_tags`); tidak merender apa pun bila array kosong | F-21, F-22 |
-| C-60 | `SpeakerBlock` | `features/webinar/speaker-block.tsx` | Kartu profil pembicara (`T-20`: avatar, nama, peran, perusahaan, bio, LinkedIn) | F-21 |
+| C-59 | `ChipList` | `components/ui/chip-list.tsx` | Kumpulan chip "Cocok untuk" (`audiences`); tidak merender apa pun bila array kosong | F-21, F-22 |
+| C-60 | `SpeakerBlock` | `features/webinar/speaker-block.tsx` | Kartu profil pembicara/mentor (`T-20`: `kind`, `photoUrl`, `name`, `roleTitle`) | F-21 |
 | C-61 | `SessionStrip` | `features/webinar/session-strip.tsx` | Daftar jadwal sesi untuk event `multi_session` (`T-22`: nomor sesi, judul, tanggal WIB, label tahap) | F-21 |
 | C-62 | `TemplateCard` | `features/template/template-card.tsx` | Kartu template (`T-23`: label tahap, pratinjau, judul, deskripsi, format, chip harga, tautan ke `/template/[slug]`) | F-22 |
 | C-63 | `StageFilter` | `features/template/stage-filter.tsx` | Filter pill 5 tahap product lifecycle (`?tahap=1..5`) di `/template` | F-22 |

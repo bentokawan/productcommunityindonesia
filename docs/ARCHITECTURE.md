@@ -15,7 +15,7 @@
 | AD-1 | Memakai **React Server Components** secara default | Hampir semua konten read-only, jadi JS di klien minim dan SEO bagus | Client Component hanya untuk MobileMenu, HeroSlider, Tabs webinar, Accordion, dan form/interaksi CMS |
 | AD-2 | Halaman publik **statis + on-demand revalidation** (cache bertag) | Konten jarang berubah, sehingga halaman bisa disajikan dari CDN | Butuh `revalidateTag` dari webhook Supabase dan dari Server Action CMS |
 | AD-3 | Supabase dipakai sebagai **backend konten**. Satu-satunya editor untuk pengurus adalah **CMS `/admin`**, sudah ada saat launch. Supabase Studio hanya untuk engineer (migrasi, darurat) | Pengurus bisa update konten tanpa deploy (G-4) tanpa akses langsung ke database | Validasi data di constraint DB, bukan hanya di form. CMS masuk jalur kritis launch |
-| AD-4 | Halaman detail event/class (`/webinar/[slug]`, `F-21`) dan katalog/detail template (`/template*`, `F-22`) kini ada di MVP dengan pendaftaran/pemesanan lewat tautan eksternal (`registration_url`, `download_url`, `admin_whatsapp_url`) | Mengikuti 6 section Figma *Web Ready To dev* tanpa membangun checkout/registrasi internal | Form registrasi internal (`F-13`) dan newsletter (`F-14`) tetap Phase 2 |
+| AD-4 | Halaman detail event/class (`/webinar/[slug]`, `F-21`) dan katalog/detail template (`/template*`, `F-22`) kini ada di MVP dengan pendaftaran/pemesanan lewat tautan eksternal (`registration_url`, `purchase_url`, `admin_whatsapp_url`) | Mengikuti 6 section Figma *Web Ready To dev* tanpa membangun checkout/registrasi internal | Form registrasi internal (`F-13`) dan newsletter (`F-14`) tetap Phase 2 |
 | AD-5 | Gambar disimpan di **Supabase Storage** (bucket `media`) dan ditampilkan lewat `next/image` | Pengurus bisa upload sendiri | `images.remotePatterns` diarahkan ke host Supabase |
 | AD-6 | Visi & Misi (F-04) disimpan **di kode** (`src/content/about.ts`) | Kontennya statis dan jarang berubah | Perubahan dilakukan lewat PR, tidak ada modul CMS |
 | AD-7 | Filter tab webinar dijalankan **di klien** atas data yang sudah dimuat | Jumlah datanya kecil (≤ 6) | `/webinar` memakai filter server via search param |
@@ -103,10 +103,10 @@ flowchart LR
    │  │  └─ not-found.tsx · error.tsx
    │  ├─ components/
    │  │  ├─ ui/                      # situs: C-03, C-05..C-08, C-19, C-22, C-26, C-51, C-53, C-57..C-59
-   │  │  └─ layout/                  # C-01, C-02, C-04, container.tsx, section.tsx
+   │  │  └─ layout/                  # C-01, C-02, C-04, C-52 (listing-hero.tsx), container.tsx, section.tsx
    │  ├─ features/
    │  │  ├─ home/                    # C-10…C-14, C-17, C-18, C-24, C-25, C-65, faq-section
-   │  │  ├─ webinar/                 # webinar-section, C-20, C-21, C-52, C-54..C-56, C-60, C-61, C-66
+   │  │  ├─ webinar/                 # webinar-section, C-20, C-21, C-54..C-56, C-60, C-61, C-66
    │  │  ├─ template/                # C-62..C-64, template-section
    │  │  └─ admin/                   # modul CMS · lihat §9.4
    │  ├─ content/
@@ -154,7 +154,7 @@ supabase/
 │  ├─ 20261124001000_storage_media_write.sql   # policy upload/hapus objek media untuk staff
 │  ├─ 20261124001100_audit_logs.sql            # T-15 + trigger private.log_change()
 │  │  ── Skema v2 (Figma Web Ready To dev) ──
-│  ├─ 20261201000100_site_content_v2.sql       # T-01 (admin_whatsapp_url), T-02 (scope), T-04 (kind), T-05 (image_path/caption)
+│  ├─ 20261201000100_site_content_v2.sql       # T-01 (admin_whatsapp_url), T-02 (scope), T-04 (kind), T-05 (image_path/image_caption)
 │  ├─ 20261201000200_events_detail.sql         # enum event_layout, is_text_list(), kolom detail events, T-20, T-21, T-22
 │  ├─ 20261201000300_templates.sql             # enum template_format, T-23, T-24, T-25
 │  ├─ 20261201000400_faqs_scoped.sql           # FK event_id/template_id pada T-11
@@ -313,24 +313,24 @@ Definisi kolom lengkap, enum, dan constraint skema v2 dirujuk dari [docs/databas
 | ID | Tabel | Fitur | Kolom & constraint penting | Seed (Figma) |
 |----|-------|-------|---------------------------|--------------|
 | T-01 | `site_settings` | F-01, F-02, F-06, F-09, F-11, F-18 | PK `key` (`whatsapp_url`, `instagram_url`, `instagram_handle`, `linkedin_url`, `admin_whatsapp_url`); `value text not null`; URL key wajib `^https://` | 5 baris (URL: PRD Q-1) |
-| T-02 | `site_stats` | F-02, F-07, F-17, F-22 | `scope` (`home` \| `webinar_listing` \| `template_listing`), `value` (maks 8), `label` (maks 60) | 2–3 baris per scope |
+| T-02 | `site_stats` | F-02, F-07, F-17, F-22 | `scope` (`home` \| `events` \| `templates`), `value` (maks 8), `label` (maks 60) | 2–3 baris per scope |
 | T-03 | `hero_slides` | F-02, F-17 | `image_path`, `alt` not null; `caption` (pendek, maks 40); `caption_long` nullable (maks 80, tablet) | 4 baris; slide 1 "PCI × IPC 2026" |
 | T-04 | `partners` | F-03, F-17, F-21 | `name` not null unique (maks 60), `url` nullable `^https://`, `kind` (`partner` \| `speaker_company`) | 5 partner + 6 speaker companies |
-| T-05 | `activities` | F-05, F-17 | `emoji` nullable (maks 8), `image_path` nullable, `caption` nullable; minimal salah satu `emoji`/`image_path` terisi; `title` maks 60; `description` maks 200 | 4 baris (PRD F-05) |
+| T-05 | `activities` | F-05, F-17 | `emoji` nullable (maks 8), `image_path` nullable, `image_caption` nullable; minimal salah satu `emoji`/`image_path` terisi; `title` maks 60; `description` maks 200 | 4 baris (PRD F-05) |
 | T-06 | `community_groups` | F-05, F-17 | `name` unique; `logo_path` not null | Job Akses, Akses Belajar, Bagi-Bagi Project, Forum Jual Beli |
-| T-07 | `events` | F-06, F-07, F-17, F-21 | `slug` unique; `category_id` FK `on delete restrict`; `partner_id` FK `on delete set null`; `layout` (`single` \| `multi_session`); `price_idr`, `price_original_idr`, `capacity`, `participant_count`, `registration_url`, `summary`, `benefits`, `audience_tags`; `instagram_url` nullable; index `(is_published, starts_at desc)` | 6 baris (`08_events.sql`) + contoh lokal (`91_sample_paid_class.sql`) |
+| T-07 | `events` | F-06, F-07, F-17, F-21 | `slug` unique; `category_id` FK `on delete restrict`; `partner_id` FK `on delete set null`; `layout` (`single` \| `multi_session`); `price_idr`, `price_original_idr`, `capacity`, `participant_count`, `registration_url`, `summary`, `benefits`, `audiences`; `instagram_url` nullable; index `(is_published, starts_at desc)` | 6 baris (`08_events.sql`) + contoh lokal (`91_sample_paid_class.sql`) |
 | T-08 | `event_categories` | F-06, F-07, F-17 | `slug` unique, `name` maks 40 | `sharing-session`, `collaboration`, `workshop`, `class` |
 | T-09 | ~~`event_speakers` (v0.4)~~ | — | **(deprecated di v0.4; diganti T-20 di v2)** | — |
 | T-10 | `team_members` | F-08, F-17 | `name` maks 60, `role` maks 60; `photo_path` not null; `linkedin_url` nullable `^https://` | 5 pengurus (PRD F-08) |
 | T-11 | `faqs` | F-10, F-12, F-17, F-21, F-22 | `question` maks 160; `answer` plain text maks 1000; `event_id` nullable FK `events`, `template_id` nullable FK `templates` (tidak boleh keduanya terisi sekaligus) | 4 FAQ beranda + FAQ per event/template |
 | T-14 | `profiles` | F-16, F-19 | PK `user_id` FK `auth.users(id) on delete cascade`; `role app_role not null` (`'admin'`,`'editor'`); `full_name` maks 80; `is_active bool not null default true`; trigger `private.guard_last_admin()` menolak demote/nonaktif/hapus admin aktif terakhir | Prod: admin pertama di-bootstrap manual |
 | T-15 | `audit_logs` | F-19 | `id bigint generated always as identity`; `actor_id` FK `auth.users on delete set null`; `table_name`, `record_id`, `action`, `old_data`/`new_data jsonb`. Append-only | — |
-| T-20 | `event_speakers` | F-17, F-21 | `event_id` FK `events on delete cascade`; `name`, `role`, `company`, `bio`, `avatar_path`, `linkedin_url`, `sort_order` | `11_event_details.sql` |
-| T-21 | `event_agenda_items` | F-17, F-21 | `event_id` FK `events on delete cascade`; `title`, `description`, `duration_label`, `sort_order` | `11_event_details.sql` |
-| T-22 | `event_sessions` | F-17, F-21 | `event_id` FK `events on delete cascade`; `session_number`, `title`, `description`, `starts_at`, `stage` (`1..5`), `sort_order` | `91_sample_paid_class.sql` |
-| T-23 | `templates` | F-17, F-22 | `slug` unique; `title`, `subtitle`, `stage` (`1..5`), `format` enum `template_format`, `price_idr`, `price_original_idr`, `preview_path`, `download_url`, `benefits`, `audience_tags`, `is_featured`, `is_published`, `sort_order` | 6 dari 9 baris (`12_templates.sql`) |
+| T-20 | `event_speakers` | F-17, F-21 | `event_id` FK `events on delete cascade`; `kind` (`speaker` \| `mentor`), `name`, `role_title`, `photo_path`, `sort_order` | `11_event_details.sql` |
+| T-21 | `event_agenda_items` | F-17, F-21 | `event_id` FK `events on delete cascade`; `tag`, `title`, `description`, `sort_order` | `11_event_details.sql` |
+| T-22 | `event_sessions` | F-17, F-21 | `event_id` FK `events on delete cascade`; `stage` (`1..5`), `starts_at`, `title`, `description`, `sort_order` | `91_sample_paid_class.sql` |
+| T-23 | `templates` | F-17, F-22 | `slug` unique; `title`, `summary`, `description`, `stage` (`1..5`), `formats` (`template_format[]`), `price_idr`, `price_original_idr`, `cover_path`, `purchase_url`, `benefits`, `audiences`, `is_featured`, `is_published`, `sort_order` | 6 dari 9 baris (`12_templates.sql`) |
 | T-24 | `template_sections` | F-17, F-22 | `template_id` FK `templates on delete cascade`; `title`, `description`, `sort_order` | `12_templates.sql` |
-| T-25 | `template_bundles` | F-17, F-22 | `slug` unique; `title`, `description`, `price_idr`, `price_original_idr`, `cta_url`, `template_slugs`, `benefits`, `is_published`, `sort_order` | `12_templates.sql` |
+| T-25 | `template_bundles` | F-17, F-22 | `eyebrow`, `title`, `description`, `price_idr`, `price_original_idr`, `purchase_url`, `sort_order`, `is_published` | `12_templates.sql` |
 
 Aturan turunan (rincian di [database.md §6](database.md#6-aturan-turunan)):
 - `endsAt`: layout `single` memakai `starts_at`; `multi_session` memakai `max(event_sessions.starts_at)`. Event dianggap selesai bila `now > endsAt + 3 jam` (`EVENT_END_GRACE_HOURS`).
@@ -535,10 +535,10 @@ Jaring pengaman untuk perubahan di luar CMS (migrasi, seed, perbaikan darurat ol
 | `getActivities()` | `Activity[]` | `activities` | F-05 |
 | `getCommunityGroups()` | `CommunityGroup[]` | `community_groups` | F-05 |
 | `getWebinarSection()` | `{ categories; events: WebinarCardData[] (≤6); next: WebinarCardData \| null }` | `events`, `event_categories` | F-06 |
-| `getEventListing({ category?, q?, n? })` | `{ stats; categories; upcoming: EventRow[]; past: EventRow[]; totalPast; hasMore }` | `events`, `event_categories`, `site_stats` | F-07 |
+| `getEventListing({ category?, q?, n? })` | `{ categories; upcoming: EventRow[]; past: EventRow[]; total: number; shown: number; stats: Stat[] }` | `events`, `event_categories`, `site_stats` | F-07 |
 | `getEventDetail(slug)` | `EventDetail \| null` (termasuk `priceState`, `speakers`, `agenda`, `sessions`, `faqs`, `related`) | `events`, `event_speakers`, `event_agenda_items`, `event_sessions`, `faqs`, `partners` | F-21 |
 | `getPublishedEventSlugs()` | `string[]` | `events` | F-12, F-21 |
-| `getTemplateListing({ stage? })` | `{ stats; templates: TemplateCard[]; bundle: Bundle \| null }` | `templates`, `template_bundles`, `site_stats` | F-22 |
+| `getTemplateListing({ stage? })` | `{ stats: Stat[]; bundle: Bundle \| null; items: TemplateCard[] }` | `templates`, `template_bundles`, `site_stats` | F-22 |
 | `getTemplateDetail(slug)` | `TemplateDetail \| null` (termasuk `sections`, `faqs`, `bundle`, `related`) | `templates`, `template_sections`, `template_bundles`, `faqs` | F-22 |
 | `getFeaturedTemplates()` | `TemplateCard[]` (≤ 3) | `templates` | F-22 |
 | `getPublishedTemplateSlugs()` | `string[]` | `templates` | F-12, F-22 |
@@ -624,16 +624,16 @@ Halaman tanpa sidebar: `/admin/login`, `/admin/forgot-password`, `/admin/reset-p
 |-------|------|--------|-------|---------|
 | Dashboard | ringkasan | R | R | Admin juga melihat 10 log terakhir |
 | Hero · Slide | T-03 | R C U D O P | R C U D O P | Upload gambar (C-32) |
-| Hero · Statistik | T-02 | R C U D O | R C U D O | Per `scope` (`home`, `webinar_listing`, `template_listing`) |
+| Hero · Statistik | T-02 | R C U D O | R C U D O | Per `scope` (`home`, `events`, `templates`) |
 | Kolaborasi | T-04 | R C U D O | R C U D O | `kind`: `partner` \| `speaker_company` |
-| Kegiatan | T-05 | R C U D O | R C U D O | Emoji / foto (`image_path`) + `caption` |
+| Kegiatan | T-05 | R C U D O | R C U D O | Emoji / foto (`image_path`) + `image_caption` |
 | Grup Komunitas | T-06 | R C U D O | R C U D O | Upload logo |
 | Pengurus | T-10 | R C U D O P | R C U D O P | Upload foto |
 | FAQ | T-11 | R C U D O P | R C U D O P | Bercakupan: beranda / per event / per template |
-| Webinar | T-07, T-20, T-21, T-22 | R C U D P | R C U D P | Urutan dari `starts_at`, bukan `sort_order`; form bertab (`C-43`) + repeater (`C-41`, `C-42`) |
+| Webinar | T-07, T-20, T-21, T-22 | R C U D P | R C U D P | Urutan dari `starts_at`, bukan `sort_order`; form bertab (`C-69`) + repeater (`C-67`, `C-68`) |
 | Kategori Webinar | T-08 | — | R C U D O | Hapus ditolak bila masih dipakai |
-| Template | T-23, T-24 | R C U D O P | R C U D O P | Upload pratinjau + repeater isi template & FAQ |
-| Paket Bundle | T-25 | R C U D O P | R C U D O P | Daftar slug template & benefit |
+| Template | T-23, T-24 | R C U D O P | R C U D O P | Upload cover + repeater isi template (`C-67`, `C-68`) |
+| Paket Bundle | T-25 | R C U D O P | R C U D O P | 7 field (`eyebrow`, `title`, `description`, `price_idr`, `price_original_idr`, `purchase_url`, `is_published`) |
 | Link & Sosial Media | T-01 | — | R U | 5 key tetap (termasuk `admin_whatsapp_url`), diakses via tab Pengaturan `/admin/account` |
 | Pengguna | T-14 + Auth | — | R C U D | C = undang email + role. U = ganti role / aktif-nonaktif. D = nonaktifkan + `auth.admin.deleteUser`. Tidak bisa menurunkan diri sendiri bila admin terakhir |
 | Log Aktivitas | T-15 | — | R | Filter tabel & user, read-only |
@@ -679,7 +679,7 @@ src/features/admin/
 │                action-result.ts (ActionResult, fail, fromZod) · storage.ts (uploadImage, removeImage; server)
 │                sort.ts (nextSortOrder) · skeleton.tsx
 │  └─ form/      form-dialog.tsx (C-35) · fields.tsx (C-36) · controls.tsx (C-37)
-│                repeater.tsx (C-41 StringListField, C-42 ObjectListField) · tabs-form.tsx (C-43)
+│                repeater.tsx (C-67 StringListField, C-68 ObjectListField) · tabs-form.tsx (C-69)
 ├─ auth/         login-form.tsx · google-button.tsx · actions.ts · schema.ts
 ├─ dashboard/    dashboard-stats.tsx · recent-activity.tsx
 └─ <modul>/      hero · partners · activities · groups · team · faqs · events · event-categories

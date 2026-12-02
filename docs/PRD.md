@@ -31,7 +31,7 @@ PCI adalah komunitas *product people* Indonesia: PM, PO, product analyst, design
 ### 1.2 Non-Goals (MVP)
 
 - Login member, forum di website, pembayaran/checkout internal, tiket, sertifikat.
-- Form registrasi internal dan newsletter. Keduanya masuk Phase 2 (`F-13`, `F-14`) dan belum ada desainnya; pendaftaran event dan pemesanan template di MVP diarahkan ke tautan eksternal (`registration_url`, `download_url`, atau `admin_whatsapp_url`).
+- Form registrasi internal dan newsletter. Keduanya masuk Phase 2 (`F-13`, `F-14`) dan belum ada desainnya; pendaftaran event dan pemesanan template di MVP diarahkan ke tautan eksternal (`registration_url`, `purchase_url`, atau `admin_whatsapp_url`).
 
 ---
 
@@ -169,7 +169,7 @@ Prioritas: **P0** wajib MVP · **P1** MVP bila sempat · **PC** Fase CMS (wajib 
 
 ### F-05 — Kegiatan & Grup · P0
 - Eyebrow "KEGIATAN". H2 "Yang bisa kamu ikutin di PCI". Sub: "Bukan sekadar teori. Semua kegiatan di PCI dirancang buat ngehubungin ilmu dengan praktik di dunia kerja nyata."
-- 4 kartu kegiatan (`activities`): mendukung **foto kegiatan** (`image_path`) + **caption** (`caption`) di atas kartu (atau fallback ikon emoji bila foto belum tersedia):
+- 4 kartu kegiatan (`activities`): mendukung **foto kegiatan** (`image_path`) + **caption** (`image_caption`) di atas kartu (atau fallback ikon emoji bila foto belum tersedia):
 
   | Emoji | Judul | Deskripsi |
   |-------|-------|-----------|
@@ -222,7 +222,7 @@ Prioritas: **P0** wajib MVP · **P1** MVP bila sempat · **PC** Fase CMS (wajib 
 
 ### F-07 — Semua Webinar & Class `/webinar` · P0
 - Naik dari P1 ke **P0** mengikuti Figma *Web Ready To dev* section `2851:4052`.
-- Memuat `ListingHero` (`C-52`) dengan statistik `site_stats` (`scope = 'webinar_listing'`), `Tabs` kategori (`C-19`, `?kategori=<slug>`), `SearchField` (`C-53`, `?q=` cari judul/pembicara/edisi di server), dan daftar baris `EventRow` (`C-54`) yang dipisah **Akan datang** vs **Sudah lewat** (turunan `isEventEnded`).
+- Memuat `ListingHero` (`C-52`) dengan statistik `site_stats` (`scope = 'events'`), `Tabs` kategori (`C-19`, `?kategori=<slug>`), `SearchField` (`C-53`, `?q=` cari judul/pembicara/edisi di server), dan daftar baris `EventRow` (`C-54`) yang dipisah **Akan datang** vs **Sudah lewat** (turunan `isEventEnded`).
 - Pagination bertahap lewat `LoadMoreLink` (`C-66`, `?n=<jumlah>`, naik 12, maks 96).
 - Setiap baris menautkan ke halaman detail `/webinar/[slug]` (`F-21`).
 
@@ -278,7 +278,7 @@ Form email di footer. **Desain belum ada.** Skema di [ARCHITECTURE §4.6](ARCHIT
 
 ### F-15 — Analitik · P1
 Vercel Analytics dengan event berikut:
-- `cta_click`, dengan props `location` (`navbar` | `hero` | `menu` | `webinar_banner` | `cta` | `footer` | `price_box` | `sticky_bar` | `event_row`) dan `target` (`whatsapp` | `instagram` | `linkedin` | `webinar` | `register` | `template` | `bundle`).
+- `cta_click`, dengan props `location` (`navbar` | `hero` | `menu` | `webinar_banner` | `cta` | `footer` | `price_box` | `sticky_bar` | `event_row`) dan `target` (`whatsapp` | `instagram` | `linkedin` | `webinar`).
 - `webinar_tab`, dengan props `category`.
 - `webinar_ig_click`, dengan props `slug`.
 
@@ -295,16 +295,16 @@ Vercel Analytics dengan event berikut:
 Modul dan menu: [ARCHITECTURE §9.2](ARCHITECTURE.md#92-navigasi--hierarki). Templat per modul (tabel/kartu, dialog/halaman): [design-admin §5.1](design/design-admin.md#51-peta-modul-pci--templat).
 - **Dashboard:** jumlah item per modul, webinar berikutnya, tautan cepat "Tambah webinar".
 - **Konten Beranda:**
-  - **Hero:** tab Slide + Statistik per `scope` (`home`, `webinar_listing`, `template_listing`).
+  - **Hero:** tab Slide + Statistik per `scope` (`home`, `events`, `templates`).
   - **Kolaborasi:** partner & perusahaan pembicara (`kind`: `partner` | `speaker_company`).
-  - **Kegiatan:** kartu kegiatan mendukung foto (`image_path`) + `caption` selain emoji.
+  - **Kegiatan:** kartu kegiatan mendukung foto (`image_path`) + `image_caption` selain emoji.
   - **Grup Komunitas:** grup WA tematik + logo.
   - **Pengurus:** profil pengurus (5 orang).
   - **FAQ:** filter & kelola FAQ bercakupan (`home`, per `event`, atau per `template`).
-- **Webinar:** daftar dengan filter kategori & status (published/draft, akan datang/lewat), form halaman bertab (`C-43` `TabsForm`: Dasar & Harga, Pembicara `T-20`, Agenda `T-21`, Sesi `T-22`, FAQ `T-11`) memakai repeater `C-41` `StringListField` & `C-42` `ObjectListField`, serta Kategori (admin).
+- **Webinar:** daftar dengan filter kategori & status (published/draft, akan datang/lewat), form halaman bertab (`C-69` `TabsForm`: **Info**, **Harga & Kuota**, **Konten** — `AgendaEditor` `T-21`, `benefits`, `audiences`, **Pembicara** `T-20`, dan **Kurikulum** `T-22` khusus `multi_session`) memakai repeater `C-67` `StringListField` & `C-68` `ObjectListField`, serta Kategori (admin). FAQ event dikelola di `/admin/faqs`.
 - **Template:**
-  - **Semua Template** (`/admin/templates`): CRUD template (`T-23`), isi/bagian template (`T-24`), FAQ template (`T-11`), harga, tahap, format, dan unggah pratinjau.
-  - **Paket Bundle** (`/admin/template-bundles`): CRUD paket bundle (`T-25`) beserta daftar slug/benefit dan tautan pesan.
+  - **Semua Template** (`/admin/templates`): CRUD template (`T-23`: `summary`, `description`, `formats`, `cover_path`, `purchase_url`, `benefits`, `audiences`), isi/bagian template (`T-24`), harga, tahap, dan unggah cover. FAQ template dikelola di `/admin/faqs`.
+  - **Paket Bundle** (`/admin/template-bundles`): CRUD paket bundle (`T-25`: `eyebrow`, `title`, `description`, `price_idr`, `price_original_idr`, `purchase_url`, `is_published`).
 - Setiap modul list: tambah, edit, hapus (dengan konfirmasi), urutkan naik/turun (`sort_order`), dan toggle tampil/sembunyi (`is_published`) bila tabelnya punya kolom itu.
 - Form memvalidasi panjang teks, URL, dan field wajib sesuai constraint DB ([ARCHITECTURE §4.3](ARCHITECTURE.md#43-katalog-tabel), [database.md](database.md)). Pesan error dalam Bahasa Indonesia santai, per field.
 - Upload gambar (slide, poster, logo grup, foto pengurus, foto kegiatan, avatar pembicara, pratinjau template): WebP/PNG/JPEG ≤ 2 MB, pratinjau sebelum simpan, `alt` wajib untuk slide.
@@ -325,13 +325,13 @@ Modul dan menu: [ARCHITECTURE §9.2](ARCHITECTURE.md#92-navigasi--hierarki). Tem
   - `PriceBox` (`C-55`) dengan 4 state turunan (`getEventPriceState`): `berbayar` ("Daftar sekarang" + harga), `gratis` ("Daftar gratis"), `penuh` ("Masuk waiting list" + kuota), dan `selesai` ("Sesi ini udah selesai" + "Lihat jadwal berikutnya").
   - `StickyCtaBar` (`C-56`, Client Component mobile yang muncul saat `PriceBox` keluar viewport).
   - `SessionStrip` (`C-61`, khusus `multi_session`, dari `T-22` `event_sessions`; bila sesi kosong otomatis fallback ke layout `single`).
-  - `NumberedList` (`C-57`, agenda/kurikulum dari `T-21` `event_agenda_items`), `BenefitList` (`C-58`, dari `events.benefits`), `ChipList` (`C-59`, cocok untuk dari `events.audience_tags`), dan `SpeakerBlock` (`C-60`, dari `T-20` `event_speakers`). Bagian tanpa data disembunyikan total.
+  - `NumberedList` (`C-57`, agenda/kurikulum dari `T-21` `event_agenda_items`), `BenefitList` (`C-58`, dari `events.benefits`), `ChipList` (`C-59`, cocok untuk dari `events.audiences`), dan `SpeakerBlock` (`C-60`, dari `T-20` `event_speakers`). Bagian tanpa data disembunyikan total.
   - FAQ khusus event (`C-26`, dari `T-11` dengan `event_id`) dan rekomendasi 3 "Sesi lainnya" (`C-54` / `C-21`).
 
 ### F-22 — Katalog & Detail Template (`/template`, `/template/[slug]`) · P0
 - Desain dari Figma *Web Ready To dev*: preview Template & section **Yang Kamu Dapet** (`C-65` `PlansSection`) di beranda (`2841:443`), **Template Listing** (`2852:5487`), dan **Template Detail** (`2852:7147`).
 - **Beranda (`/`):** menampilkan maksimal 3 template unggulan (`TemplateCard` `C-62`) menuju `/template/[slug]` + tautan ke `/template`, serta section `PlansSection` (`C-65`) membandingkan akses komunitas gratis vs program/template.
-- **Listing `/template`:** `ListingHero` (`C-52`) + statistik (`site_stats` `scope = 'template_listing'`), `StageFilter` (`C-63` — 5 tahap product lifecycle: Kenali masalah, Rumuskan, Rancang, Bangun, Belajar via `?tahap=1..5`), grid `TemplateCard` (`C-62`, dari `T-23` `templates`), dan `BundleBanner` (`C-64`, dari `T-25` `template_bundles`).
+- **Listing `/template`:** `ListingHero` (`C-52`) + statistik (`site_stats` `scope = 'templates'`), `StageFilter` (`C-63` — 5 tahap product lifecycle: Kenali masalah, Rumuskan, Rancang, Bangun, Belajar via `?tahap=1..5`), grid `TemplateCard` (`C-62`, dari `T-23` `templates`), dan `BundleBanner` (`C-64`, dari `T-25` `template_bundles`).
 - **Detail `/template/[slug]`:** `Breadcrumb` (`C-51`), pratinjau, `PriceBox` (`C-55`), `StickyCtaBar` (`C-56`), `NumberedList` (`C-57`, isi template dari `T-24` `template_sections`), `BenefitList` (`C-58`), `ChipList` (`C-59`), FAQ template (`C-26`, dari `T-11` dengan `template_id`), `BundleBanner` (`C-64`), dan 3 template lainnya. Slug tak dikenal atau unpublished mengembalikan 404.
 
 ---
@@ -368,7 +368,7 @@ Rencana eksekusi: [plan/2026-11-23-mvp-cms-implementation.md](plan/2026-11-23-mv
 | F-04 Tentang | C-14 AboutSection, C-07 SectionHeading, C-08 Card | — (`src/content/about.ts`) | `features/home/about-section.tsx` |
 | F-05 Kegiatan & Grup | C-07, C-17 ActivityCard, C-18 GroupCard | T-05 activities, T-06 community_groups | `features/home/activities-section.tsx` |
 | F-06 Webinar | C-07, C-19 Tabs, C-20 NextWebinarBanner, C-21 WebinarCard, C-05 | T-07 events, T-08 event_categories, T-01 | `features/webinar/webinar-section.tsx` |
-| F-07 Semua Webinar & Class | C-52 ListingHero, C-19 Tabs, C-53 SearchField, C-54 EventRow, C-66 LoadMoreLink | T-02 (`webinar_listing`), T-07, T-08 | `app/(site)/webinar/page.tsx` |
+| F-07 Semua Webinar & Class | C-52 ListingHero, C-19 Tabs, C-53 SearchField, C-54 EventRow, C-66 LoadMoreLink | T-02 (`events`), T-07, T-08 | `app/(site)/webinar/page.tsx` |
 | F-08 Pengurus | C-07, C-24 TeamCard | T-10 team_members | `features/home/team-section.tsx` |
 | F-09 CTA Gabung | C-25 CtaBanner, C-05 | T-01 | `features/home/cta-banner.tsx` |
 | F-10 FAQ | C-07, C-26 Accordion | T-11 faqs | `features/home/faq-section.tsx` |
@@ -378,11 +378,11 @@ Rencana eksekusi: [plan/2026-11-23-mvp-cms-implementation.md](plan/2026-11-23-mv
 | F-14 Newsletter (P2) | C-15, C-27 | T-13 newsletter_subscribers | `features/newsletter/*` |
 | F-15 Analitik | — | — | `lib/analytics.ts` |
 | F-16 CMS Auth (PC) | C-28 AdminShell, C-29 AdminSidebar, C-35 FormDialog, C-36 Field, C-37 AdminInput, C-40 PageHeader | T-14 profiles, Supabase Auth | `app/(admin)/admin/(auth)/*`, `app/(admin)/admin/auth/*`, `features/admin/auth/*`, `lib/auth/*`, `proxy.ts` |
-| F-17 CMS Konten (PC) | C-28 – C-43 (termasuk C-41 StringListField, C-42 ObjectListField, C-43 TabsForm) | T-02 – T-08, T-10, T-11, T-20 – T-25, storage `media` | `app/(admin)/admin/(cms)/*`, `features/admin/<modul>/*`, `lib/queries/admin/*` |
+| F-17 CMS Konten (PC) | C-28 – C-40, C-67 StringListField, C-68 ObjectListField, C-69 TabsForm | T-02 – T-08, T-10, T-11, T-20 – T-25, storage `media` | `app/(admin)/admin/(cms)/*`, `features/admin/<modul>/*`, `lib/queries/admin/*` |
 | F-18 CMS Pengaturan (PC) | C-28, C-29, C-36 FormPage, C-37, C-40 | T-01 | `features/admin/settings/*`, `app/(admin)/admin/(cms)/account/page.tsx` |
 | F-19 CMS Pengguna & Log (PC) | C-28, C-29, C-30, C-33, C-34, C-35, C-37, C-38, C-39 | T-14, T-15 audit_logs | `features/admin/users/*`, `features/admin/audit-log/*`, `lib/supabase/admin.ts` |
 | F-21 Detail Event & Class | C-51 Breadcrumb, C-54 EventRow, C-55 PriceBox, C-56 StickyCtaBar, C-57 NumberedList, C-58 BenefitList, C-59 ChipList, C-60 SpeakerBlock, C-61 SessionStrip, C-26 Accordion | T-07 events, T-04 partners, T-11 faqs, T-20 event_speakers, T-21 event_agenda_items, T-22 event_sessions | `app/(site)/webinar/[slug]/page.tsx`, `features/webinar/*` |
-| F-22 Template (Listing & Detail) | C-51 Breadcrumb, C-52 ListingHero, C-55 PriceBox, C-56 StickyCtaBar, C-57 NumberedList, C-58 BenefitList, C-59 ChipList, C-62 TemplateCard, C-63 StageFilter, C-64 BundleBanner, C-65 PlansSection, C-26 Accordion | T-02 (`template_listing`), T-11 faqs, T-23 templates, T-24 template_sections, T-25 template_bundles | `app/(site)/template/page.tsx`, `app/(site)/template/[slug]/page.tsx`, `features/template/*`, `features/home/plans-section.tsx` |
+| F-22 Template (Listing & Detail) | C-51 Breadcrumb, C-52 ListingHero, C-55 PriceBox, C-56 StickyCtaBar, C-57 NumberedList, C-58 BenefitList, C-59 ChipList, C-62 TemplateCard, C-63 StageFilter, C-64 BundleBanner, C-65 PlansSection, C-26 Accordion | T-02 (`templates`), T-11 faqs, T-23 templates, T-24 template_sections, T-25 template_bundles | `app/(site)/template/page.tsx`, `app/(site)/template/[slug]/page.tsx`, `features/template/*`, `features/home/plans-section.tsx` |
 
 ---
 

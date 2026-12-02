@@ -6,7 +6,7 @@
 | [database.md](database.md) | Skema database v2 (`T-20` – `T-25`), perluasan tabel, aturan turunan, urutan migrasi & seed |
 | [design/design-web.md](design/design-web.md) | Situs publik (Figma *Web Ready To dev*): token v0.4, komponen `C-01` – `C-27` & `C-51` – `C-66`, layout per halaman |
 | [design/figma-spec/README.md](design/figma-spec/README.md) | Indeks & spesifikasi hasil ekstraksi 6 section Figma *Web Ready To dev* |
-| [design/design-admin.md](design/design-admin.md) | CMS `/admin` (dari desain admin Albana Speech Academy): token `--admin-*`, kerangka, templat, komponen `C-28` – `C-43`, sampel CRUD |
+| [design/design-admin.md](design/design-admin.md) | CMS `/admin` (dari desain admin Albana Speech Academy): token `--admin-*`, kerangka, templat, komponen `C-28` – `C-40` & `C-67` – `C-69`, sampel CRUD |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Struktur folder (app + SQL), skema data (`T-xx`), RLS per role, data flow, CMS `/admin` (modul, navigasi, izin) |
 | [AGENTS.md](AGENTS.md) | Coding standards, konvensi, guardrails untuk AI coding agent |
 | [plan/](plan/) | Rencana eksekusi, format `YYYY-MM-DD-<nama>.md` |
