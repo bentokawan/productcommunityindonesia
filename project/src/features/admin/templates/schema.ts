@@ -52,6 +52,26 @@ export function ensureUniqueSlug(
   }
 }
 
+export function resolveTemplateSlug(params: {
+  slug: string;
+  rawSlugInput: string;
+  slugEdited: boolean;
+  existingSlugs: Iterable<string>;
+}): { ok: true; slug: string } | { ok: false; message: string } {
+  const autoMode = !params.rawSlugInput.trim() || !params.slugEdited;
+  if (autoMode) {
+    return {
+      ok: true,
+      slug: ensureUniqueSlug(params.slug, params.existingSlugs),
+    };
+  }
+  const taken = new Set(params.existingSlugs);
+  if (taken.has(params.slug)) {
+    return { ok: false, message: "Slug sudah dipakai template lain." };
+  }
+  return { ok: true, slug: params.slug };
+}
+
 export function isValidDateString(value: string): boolean {
   const match = DATE_REGEX.exec(value.trim());
   if (!match) return false;

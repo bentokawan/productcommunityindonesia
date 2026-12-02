@@ -547,6 +547,11 @@ export function TemplateForm({
       onSubmit={handleSubmit}
     >
       {template && <input type="hidden" name="id" value={template.id} />}
+      <input
+        type="hidden"
+        name="slug_edited"
+        value={slugEdited ? "1" : "0"}
+      />
       <TabsForm
         tabs={tabs}
         activeTab={activeTab}

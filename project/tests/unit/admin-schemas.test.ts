@@ -22,6 +22,7 @@ import { parseList, parseObjectList } from "@/features/admin/ui/form/parse-list"
 import {
   bundleSchema,
   ensureUniqueSlug,
+  resolveTemplateSlug,
   templateSchema,
   toTemplateSlug,
 } from "@/features/admin/templates/schema";
@@ -496,6 +497,46 @@ describe("CMS zod schemas", () => {
     const dedupedLong = ensureUniqueSlug(longSlug, [longSlug]);
     expect(dedupedLong.length).toBeLessThanOrEqual(80);
     expect(dedupedLong.endsWith("-2")).toBe(true);
+
+    // Live-previewed slug (slugEdited = false) still auto-suffixes on collision
+    expect(
+      resolveTemplateSlug({
+        slug: "prd-kit",
+        rawSlugInput: "prd-kit",
+        slugEdited: false,
+        existingSlugs: ["prd-kit"],
+      }),
+    ).toEqual({ ok: true, slug: "prd-kit-2" });
+
+    // Blank raw slug input auto-suffixes even if slugEdited = true
+    expect(
+      resolveTemplateSlug({
+        slug: "prd-kit",
+        rawSlugInput: "",
+        slugEdited: true,
+        existingSlugs: ["prd-kit", "prd-kit-2"],
+      }),
+    ).toEqual({ ok: true, slug: "prd-kit-3" });
+
+    // Manually edited slug returns conflict when already taken
+    expect(
+      resolveTemplateSlug({
+        slug: "prd-kit",
+        rawSlugInput: "prd-kit",
+        slugEdited: true,
+        existingSlugs: ["prd-kit"],
+      }),
+    ).toEqual({ ok: false, message: "Slug sudah dipakai template lain." });
+
+    // Manually edited unique slug is preserved as-is
+    expect(
+      resolveTemplateSlug({
+        slug: "custom-prd-kit",
+        rawSlugInput: "custom-prd-kit",
+        slugEdited: true,
+        existingSlugs: ["prd-kit"],
+      }),
+    ).toEqual({ ok: true, slug: "custom-prd-kit" });
 
     // Validates nested sections, benefits, audiences, and template FAQs
     const withChildren = templateSchema.safeParse({

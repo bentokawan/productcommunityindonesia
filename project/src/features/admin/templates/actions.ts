@@ -18,7 +18,7 @@ import {
 } from "@/features/admin/ui/form/parse-list";
 import {
   bundleSchema,
-  ensureUniqueSlug,
+  resolveTemplateSlug,
   templateSchema,
 } from "@/features/admin/templates/schema";
 
@@ -96,6 +96,11 @@ export async function saveTemplate(formData: FormData): Promise<ActionResult> {
   if (!faqsRes.ok) listErrors.faqs = faqsRes.error;
 
   const rawSlugInput = String(formData.get("slug") ?? "").trim();
+  const slugEditedRaw = formData.get("slug_edited");
+  const slugEdited =
+    slugEditedRaw === null
+      ? Boolean(rawSlugInput)
+      : slugEditedRaw === "1" || slugEditedRaw === "true";
   const rawFormats = formData.getAll("formats").map((v) => String(v));
 
   const parsed = templateSchema.safeParse({
@@ -157,17 +162,21 @@ export async function saveTemplate(formData: FormData): Promise<ActionResult> {
     .filter((row) => row.id !== id)
     .map((row) => row.slug);
 
-  let resolvedSlug = rest.slug;
-  if (!rawSlugInput) {
-    resolvedSlug = ensureUniqueSlug(rest.slug, otherSlugs);
-  } else if (otherSlugs.includes(rest.slug)) {
+  const slugResolution = resolveTemplateSlug({
+    slug: rest.slug,
+    rawSlugInput,
+    slugEdited,
+    existingSlugs: otherSlugs,
+  });
+  if (!slugResolution.ok) {
     return {
       ok: false,
       code: "conflict",
-      message: "Slug sudah dipakai template lain.",
-      fieldErrors: { slug: "Slug sudah dipakai template lain." },
+      message: slugResolution.message,
+      fieldErrors: { slug: slugResolution.message },
     };
   }
+  const resolvedSlug = slugResolution.slug;
 
   const coverFile = formData.get("cover");
   const hasCoverFile = coverFile instanceof File && coverFile.size > 0;
