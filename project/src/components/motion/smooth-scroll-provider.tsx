@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -14,6 +15,8 @@ export interface SmoothScrollProviderProps {
 
 export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
   const reducedMotion = useReducedMotionSafe();
+  const pathname = usePathname();
+  const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -23,6 +26,7 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
       lerp: 0.1,
       smoothWheel: true,
     });
+    lenisRef.current = lenis;
 
     lenis.on("scroll", ScrollTrigger.update);
 
@@ -69,7 +73,7 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
       if (!destination) return;
 
       event.preventDefault();
-      lenis.scrollTo(destination, { offset: -16 });
+      lenis.scrollTo(destination, { offset: 0 });
       window.history.pushState(null, "", hash);
     }
 
@@ -78,9 +82,30 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     return () => {
       document.removeEventListener("click", handleAnchorClick);
       gsap.ticker.remove(update);
+      lenisRef.current = null;
       lenis.destroy();
     };
   }, [reducedMotion]);
+
+  useEffect(() => {
+    if (window.location.hash) {
+      const target = document.getElementById(window.location.hash.slice(1));
+      if (target) {
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(target, { offset: 0, immediate: true });
+        } else {
+          target.scrollIntoView({ block: "start" });
+        }
+        return;
+      }
+    }
+
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { immediate: true });
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname]);
 
   return <>{children}</>;
 }
