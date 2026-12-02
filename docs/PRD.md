@@ -293,19 +293,19 @@ Vercel Analytics dengan event berikut:
 
 ### F-17 — CMS: Modul Konten · PC
 Modul dan menu: [ARCHITECTURE §9.2](ARCHITECTURE.md#92-navigasi--hierarki). Templat per modul (tabel/kartu, dialog/halaman): [design-admin §5.1](design/design-admin.md#51-peta-modul-pci--templat).
-- **Dashboard:** jumlah item per modul, webinar berikutnya, tautan cepat "Tambah webinar".
+- **Dashboard:** kartu "Webinar berikutnya", 4 metrik ringkas (Webinar akan datang, Webinar terbit, Template terbit, Konten nonaktif), dan daftar "Perlu dilengkapi".
 - **Konten Beranda:**
-  - **Hero:** tab Slide + Statistik per `scope` (`home`, `events`, `templates`).
+  - **Hero:** tab Slide (grid kartu ringkas `C-71` + toggle Aktif/Nonaktif `C-70`) + Statistik per `scope` (`home`, `events`, `templates`).
   - **Kolaborasi:** partner & perusahaan pembicara (`kind`: `partner` | `speaker_company`).
-  - **Kegiatan:** kartu kegiatan mendukung foto (`image_path`) + `image_caption` selain emoji.
-  - **Grup Komunitas:** grup WA tematik + logo.
+  - **Kegiatan:** grid kartu ringkas (`C-71`) mendukung foto (`image_path`) + `image_caption` selain emoji, plus toggle Aktif/Nonaktif (`C-70`).
+  - **Grup Komunitas:** grup WA tematik + logo + toggle Aktif/Nonaktif (`C-70`).
   - **Pengurus:** profil pengurus (5 orang).
   - **FAQ:** filter & kelola FAQ bercakupan (`home`, per `event`, atau per `template`).
 - **Webinar:** daftar dengan filter kategori & status (published/draft, akan datang/lewat), form halaman bertab (`C-69` `TabsForm`: **Info**, **Harga & Kuota**, **Konten** — `AgendaEditor` `T-21`, `benefits`, `audiences`, **Pembicara** `T-20`, dan **Kurikulum** `T-22` khusus `multi_session`) memakai repeater `C-67` `StringListField` & `C-68` `ObjectListField`, serta Kategori (admin). FAQ event dikelola di `/admin/faqs`.
 - **Template:**
   - **Semua Template** (`/admin/templates`): CRUD template (`T-23`: `summary`, `description`, `formats`, `cover_path`, `purchase_url`, `benefits`, `audiences`), form halaman bertab (`C-69` `TabsForm`: **Info & Harga**, **Isi & Manfaat** termasuk `T-24`, dan **FAQ Template** `T-11` inline via `C-68` `ObjectListField`, selain `/admin/faqs`).
   - **Paket Bundle** (`/admin/template-bundles`): CRUD paket bundle (`T-25`: `eyebrow`, `title`, `description`, `price_idr`, `price_original_idr`, `purchase_url`, `is_published`).
-- Setiap modul list: tambah, edit, hapus (dengan konfirmasi), urutkan naik/turun (`sort_order`), dan toggle tampil/sembunyi (`is_published`) bila tabelnya punya kolom itu.
+- Setiap modul list: tambah, edit, hapus (dengan konfirmasi), urutkan naik/turun (`sort_order`), toggle **Aktif** / **Nonaktif** (`is_published`) satu klik, kontrol form berbasis shadcn/ui (`C-73`, `C-74`), serta FAB + bottom sheet (`C-72`) di viewport mobile.
 - Form memvalidasi panjang teks, URL, dan field wajib sesuai constraint DB ([ARCHITECTURE §4.3](ARCHITECTURE.md#43-katalog-tabel), [database.md](database.md)). Pesan error dalam Bahasa Indonesia santai, per field.
 - Upload gambar (slide, poster, logo grup, foto pengurus, foto kegiatan, avatar pembicara, pratinjau template): WebP/PNG/JPEG ≤ 2 MB, pratinjau sebelum simpan, `alt` wajib untuk slide.
 - Perubahan tampil di situs publik ≤ 60 detik tanpa deploy.

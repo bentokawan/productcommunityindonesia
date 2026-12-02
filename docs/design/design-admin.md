@@ -507,8 +507,17 @@ Path relatif `src/`. Kolom "Port dari" = file referensi Albana yang disalin lalu
 | C-67 | `StringListField` | `features/admin/ui/form/repeater.tsx` | — (baru, kit repeater) | F-17, F-21, F-22 |
 | C-68 | `ObjectListField` | `features/admin/ui/form/repeater.tsx` | — (baru, kit repeater) | F-17, F-21, F-22 |
 | C-69 | `TabsForm` | `features/admin/ui/form/tabs-form.tsx` | — (baru, form halaman bertab) | F-17, F-21, F-22 |
+| C-70 | `PublishToggle` | `features/admin/ui/publish-toggle.tsx` | — (baru, switch Aktif/Nonaktif 1-klik) | F-17 |
+| C-71 | `MediaCard` + `MediaCardGrid` | `features/admin/ui/media-card.tsx` | — (baru, grid 5 kolom Hero & Kegiatan) | F-17 |
+| C-72 | `AdminFab` | `features/admin/ui/admin-fab.tsx` | — (baru, FAB mobile Tambah & Filter) | F-17 |
+| C-73 | `DateTimePicker` | `components/admin-ui/date-time-picker.tsx` | — (baru, Calendar shadcn + jam WIB) | F-17 |
+| C-74 | `components/admin-ui/*` | `components/admin-ui/{input,textarea,select,checkbox,switch,label,popover,calendar,button}.tsx` | Primitif shadcn/ui bertoken `--admin-*` | F-16 – F-19 |
 
-Primitif di bawahnya (Dialog, Select, Checkbox, Label, DropdownMenu, Tooltip) dari **shadcn/ui** (kode disalin ke `components/ui/` via CLI, berbasis `radix-ui`), toast dari **`sonner`**. Keduanya dependency baru (§14).
+Primitif di bawahnya (Dialog, DropdownMenu, Tooltip, Input, Textarea, Select, Checkbox, Switch, Label, Popover, Calendar) dari **shadcn/ui** & **`radix-ui`** (primitif admin disalin ke `components/admin-ui/` dan bertoken `--admin-*`), `react-day-picker` + `date-fns` untuk Calendar, toast dari **`sonner`** (§14).
+
+### 11.1 Ringkasan tata letak Dashboard (`/admin`)
+- **Baris atas:** kartu "Webinar berikutnya" (6 kol) + grid 2×2 metrik ("Webinar akan datang", "Webinar terbit", "Template terbit", "Konten nonaktif" → modul nonaktif pertama).
+- **Baris bawah:** kartu "Perlu dilengkapi" lebar penuh (tanpa panel "Aktivitas terbaru"; log tetap diakses lewat menu Log Aktivitas).
 
 ---
 

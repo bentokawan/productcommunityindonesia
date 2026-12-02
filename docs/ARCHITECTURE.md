@@ -316,8 +316,8 @@ Definisi kolom lengkap, enum, dan constraint skema v2 dirujuk dari [docs/databas
 | T-02 | `site_stats` | F-02, F-07, F-17, F-22 | `scope` (`home` \| `events` \| `templates`), `value` (maks 8), `label` (maks 60) | 2–3 baris per scope |
 | T-03 | `hero_slides` | F-02, F-17 | `image_path`, `alt` not null; `caption` (pendek, maks 40); `caption_long` nullable (maks 80, tablet) | 4 baris; slide 1 "PCI × IPC 2026" |
 | T-04 | `partners` | F-03, F-17, F-21 | `name` not null unique (maks 60), `url` nullable `^https://`, `kind` (`partner` \| `speaker_company`) | 5 partner + 6 speaker companies |
-| T-05 | `activities` | F-05, F-17 | `emoji` nullable (maks 8), `image_path` nullable, `image_caption` nullable; minimal salah satu `emoji`/`image_path` terisi; `title` maks 60; `description` maks 200 | 4 baris (PRD F-05) |
-| T-06 | `community_groups` | F-05, F-17 | `name` unique; `logo_path` not null | Job Akses, Akses Belajar, Bagi-Bagi Project, Forum Jual Beli |
+| T-05 | `activities` | F-05, F-17 | `emoji` nullable (maks 8), `image_path` nullable, `image_caption` nullable; minimal salah satu `emoji`/`image_path` terisi; `title` maks 60; `description` maks 200; `is_published` | 4 baris (PRD F-05) |
+| T-06 | `community_groups` | F-05, F-17 | `name` unique; `logo_path` not null; `is_published` | Job Akses, Akses Belajar, Bagi-Bagi Project, Forum Jual Beli |
 | T-07 | `events` | F-06, F-07, F-17, F-21 | `slug` unique; `category_id` FK `on delete restrict`; `partner_id` FK `on delete set null`; `layout` (`single` \| `multi_session`); `price_idr`, `price_original_idr`, `capacity`, `participant_count`, `registration_url`, `summary`, `benefits`, `audiences`; `instagram_url` nullable; index `(is_published, starts_at desc)` | 6 baris (`08_events.sql`) + contoh lokal (`91_sample_paid_class.sql`) |
 | T-08 | `event_categories` | F-06, F-07, F-17 | `slug` unique, `name` maks 40 | `sharing-session`, `collaboration`, `workshop`, `class` |
 | T-09 | ~~`event_speakers` (v0.4)~~ | — | **(deprecated di v0.4; diganti T-20 di v2)** | — |
@@ -398,7 +398,8 @@ Penulisan publik dilakukan oleh Server Actions dengan klien `service_role` (`lib
 | T-01 `site_settings` | semua | semua | — | UPDATE (key tetap, tidak ada insert/delete dari CMS) |
 | T-02 `site_stats` | semua | semua | ✔ | ✔ |
 | T-03 `hero_slides` | `is_published` | semua | ✔ | ✔ |
-| T-04 `partners`, T-05 `activities`, T-06 `community_groups` | semua | semua | ✔ | ✔ |
+| T-04 `partners` | semua | semua | ✔ | ✔ |
+| T-05 `activities`, T-06 `community_groups` | `is_published` | semua | ✔ | ✔ |
 | T-07 `events` | `is_published` | semua | ✔ | ✔ |
 | T-08 `event_categories` | semua | semua | — | ✔ (delete gagal bila masih dipakai, FK restrict) |
 | T-10 `team_members` | `is_published` | semua | ✔ | ✔ |
@@ -675,9 +676,11 @@ src/features/admin/
 ├─ shell/        admin-shell.tsx (C-28) · admin-sidebar.tsx (C-29) · page-header.tsx (C-40) · nav.ts
 ├─ ui/           data-table.tsx (C-30) · sort-buttons.tsx (C-31) · image-upload.tsx (C-32)
 │                delete-dialog.tsx (C-33) · table-toolbar.tsx (C-34) · admin-sheet.tsx (C-35)
-│                empty-state.tsx (C-38) · row-actions.tsx (C-39)
+│                empty-state.tsx (C-38) · row-actions.tsx (C-39) · publish-toggle.tsx (C-70)
+│                media-card.tsx (C-71) · admin-fab.tsx (C-72) · components/admin-ui/* (C-73, C-74)
 │                action-result.ts (ActionResult, fail, fromZod) · storage.ts (uploadImage, removeImage; server)
 │                sort.ts (nextSortOrder) · skeleton.tsx
+│                Catatan Dashboard: `getDashboardData()` tidak lagi membaca `audit_logs` (log tetap di `/admin/audit-log`).
 │  └─ form/      form-dialog.tsx (C-35) · fields.tsx (C-36) · controls.tsx (C-37)
 │                repeater.tsx (C-67 StringListField, C-68 ObjectListField) · tabs-form.tsx (C-69)
 ├─ auth/         login-form.tsx · google-button.tsx · actions.ts · schema.ts
