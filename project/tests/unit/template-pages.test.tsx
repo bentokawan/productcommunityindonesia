@@ -152,7 +152,7 @@ describe("TemplateDetail", () => {
     expect(out).toContain("Beli template");
   });
 
-  it("falls back to 'Tanya admin via WhatsApp ↗' when purchaseUrl is null", () => {
+  it("falls back to 'Tanya admin via WhatsApp ↗' when purchaseUrl is null without duplicate external arrow icon", () => {
     const out = html(
       <TemplateDetail
         template={{ ...baseDetail, purchaseUrl: null }}
@@ -163,6 +163,8 @@ describe("TemplateDetail", () => {
     expect(out).toContain("Tanya admin via WhatsApp ↗");
     expect(out).toContain("https://wa.me/628123456789");
     expect(out).not.toContain("Beli template");
+    // Neither the desktop buy box nor mobile StickyCtaBar renders an extra <svg> ArrowUpRight icon
+    expect(out).not.toContain("<svg");
   });
 
   it("renders disabled fallback button cleanly when both purchaseUrl and adminWhatsappUrl are null", () => {

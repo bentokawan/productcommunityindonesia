@@ -13,6 +13,7 @@ export interface StickyCtaBarProps {
   ctaLabel: string;
   ctaHref: string | null;
   external?: boolean;
+  showExternalIcon?: boolean;
   className?: string;
 }
 
@@ -27,6 +28,7 @@ export function StickyCtaBar({
   ctaLabel,
   ctaHref,
   external,
+  showExternalIcon,
   className,
 }: StickyCtaBarProps) {
   const [visible, setVisible] = useState(false);
@@ -75,6 +77,7 @@ export function StickyCtaBar({
             variant="primary"
             href={ctaHref}
             external={isExternal}
+            showExternalIcon={showExternalIcon}
             onClick={() => trackCtaClick("sticky_bar", "webinar")}
             tabIndex={visible ? undefined : -1}
             className="shrink-0 px-5 py-3"

@@ -281,6 +281,7 @@ export function TemplateDetail({
         meta={template.stageLabel}
         ctaLabel={stickyCtaLabel}
         ctaHref={stickyCtaHref}
+        showExternalIcon={!purchaseHref && Boolean(whatsappHref) ? false : undefined}
       />
     </>
   );
