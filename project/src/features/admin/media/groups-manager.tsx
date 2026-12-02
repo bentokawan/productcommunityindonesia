@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
 import type { Tables } from "@/lib/supabase/database.types";
 import { publicUrl } from "@/lib/supabase/storage";
@@ -10,13 +10,19 @@ import { RowActions } from "@/features/admin/ui/row-actions";
 import { DeleteDialog } from "@/features/admin/ui/delete-dialog";
 import { ImageUpload } from "@/features/admin/ui/image-upload";
 import { EmptyState } from "@/features/admin/ui/empty-state";
+import { PublishToggle } from "@/features/admin/ui/publish-toggle";
 import { FormDialog } from "@/features/admin/ui/form/form-dialog";
 import { Field } from "@/features/admin/ui/form/fields";
-import { AdminInput, AdminTextarea } from "@/features/admin/ui/form/controls";
+import {
+  AdminInput,
+  AdminTextarea,
+  CheckboxCard,
+} from "@/features/admin/ui/form/controls";
 import {
   moveCommunityGroup,
   removeCommunityGroup,
   saveCommunityGroup,
+  setCommunityGroupPublished,
 } from "@/features/admin/media/actions";
 
 export function GroupsManager({
@@ -34,7 +40,36 @@ export function GroupsManager({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [pendingId, setPendingId] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [optimisticRows, setOptimisticPublished] = useOptimistic(
+    initialRows,
+    (rows, update: { id: string; is_published: boolean }) =>
+      rows.map((r) =>
+        r.id === update.id ? { ...r, is_published: update.is_published } : r,
+      ),
+  );
+
+  function handleTogglePublished(
+    group: Tables<"community_groups">,
+    next: boolean,
+  ) {
+    setPendingId(group.id);
+    startTransition(async () => {
+      setOptimisticPublished({ id: group.id, is_published: next });
+      const res = await setCommunityGroupPublished(group.id, next);
+      setPendingId(null);
+      if (res.ok) {
+        toast.success(
+          next
+            ? `"${group.name}" diaktifkan.`
+            : `"${group.name}" dinonaktifkan.`,
+        );
+      } else {
+        toast.error(res.message);
+      }
+    });
+  }
 
   function handleSave(formData: FormData) {
     setErrorMessage(null);
@@ -64,11 +99,11 @@ export function GroupsManager({
         }}
       />
 
-      {initialRows.length === 0 ? (
+      {optimisticRows.length === 0 ? (
         <EmptyState title="Belum ada grup komunitas" />
       ) : (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {initialRows.map((group, idx) => (
+          {optimisticRows.map((group, idx) => (
             <div
               key={group.id}
               className="flex flex-col overflow-hidden rounded-admin-inner border border-admin-line bg-admin-canvas"
@@ -89,11 +124,21 @@ export function GroupsManager({
                   <p className="mt-1 line-clamp-2 admin-text-label font-normal text-admin-text-secondary">
                     {group.description}
                   </p>
+                  <div className="mt-3">
+                    <PublishToggle
+                      checked={group.is_published}
+                      pending={pendingId === group.id}
+                      onCheckedChange={(next) =>
+                        handleTogglePublished(group, next)
+                      }
+                      label={group.name}
+                    />
+                  </div>
                 </div>
                 <div className="mt-4 flex items-center justify-between border-t border-admin-line pt-3">
                   <SortButtons
                     isFirst={idx === 0}
-                    isLast={idx === initialRows.length - 1}
+                    isLast={idx === optimisticRows.length - 1}
                     disabled={isPending}
                     onMove={(dir) =>
                       startTransition(async () => {
@@ -168,6 +213,12 @@ export function GroupsManager({
             defaultValue={editing?.description ?? ""}
           />
         </Field>
+        <CheckboxCard
+          id="grp-published"
+          name="is_published"
+          label="Aktif"
+          defaultChecked={editing ? editing.is_published : true}
+        />
       </FormDialog>
 
       <DeleteDialog

@@ -76,6 +76,10 @@ export const communityGroupSchema = z.object({
     .trim()
     .min(1, "Deskripsi wajib diisi.")
     .max(200, "Maksimal 200 karakter."),
+  is_published: z.preprocess(
+    (v) => v === "on" || v === "true" || v === true,
+    z.boolean(),
+  ),
 });
 
 export const teamMemberSchema = z.object({

@@ -14,6 +14,7 @@ import {
   swapSortOrderInRows,
 } from "@/features/admin/ui/sort";
 import { removeImage, uploadImage } from "@/features/admin/ui/storage";
+import { publishToggleSchema } from "@/features/admin/ui/publish";
 import {
   communityGroupSchema,
   heroSlideSchema,
@@ -203,6 +204,27 @@ export async function moveHeroSlide(
   return { ok: true };
 }
 
+export async function setHeroSlidePublished(
+  id: string,
+  isPublished: boolean,
+): Promise<ActionResult> {
+  await requireStaff();
+  const parsed = publishToggleSchema.safeParse({ id, isPublished });
+  if (!parsed.success) return fromZod(parsed.error);
+
+  const supabase = await createServerAuthClient();
+  const { error } = await supabase
+    .from("hero_slides")
+    .update({ is_published: parsed.data.isPublished })
+    .eq("id", parsed.data.id);
+  if (error) return fail(error);
+
+  revalidateTag("hero_slides", "max");
+  revalidatePath("/admin/hero");
+  revalidatePath("/");
+  return { ok: true };
+}
+
 export async function saveCommunityGroup(
   formData: FormData,
 ): Promise<ActionResult> {
@@ -211,6 +233,7 @@ export async function saveCommunityGroup(
     id: formData.get("id") || undefined,
     name: formData.get("name"),
     description: formData.get("description"),
+    is_published: formData.get("is_published"),
   });
   if (!parsed.success) return fromZod(parsed.error);
 
@@ -295,6 +318,27 @@ export async function moveCommunityGroup(
   if (!res.ok) return res;
   revalidateTag("community_groups", "max");
   revalidatePath("/admin/groups");
+  return { ok: true };
+}
+
+export async function setCommunityGroupPublished(
+  id: string,
+  isPublished: boolean,
+): Promise<ActionResult> {
+  await requireStaff();
+  const parsed = publishToggleSchema.safeParse({ id, isPublished });
+  if (!parsed.success) return fromZod(parsed.error);
+
+  const supabase = await createServerAuthClient();
+  const { error } = await supabase
+    .from("community_groups")
+    .update({ is_published: parsed.data.isPublished })
+    .eq("id", parsed.data.id);
+  if (error) return fail(error);
+
+  revalidateTag("community_groups", "max");
+  revalidatePath("/admin/groups");
+  revalidatePath("/");
   return { ok: true };
 }
 

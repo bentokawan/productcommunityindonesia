@@ -24,6 +24,7 @@ import {
   usernameToAuthEmail,
 } from "@/features/admin/auth/schema";
 import { parseList, parseObjectList } from "@/features/admin/ui/form/parse-list";
+import { publishToggleSchema } from "@/features/admin/ui/publish";
 import {
   bundleSchema,
   ensureUniqueSlug,
@@ -800,5 +801,19 @@ describe("CMS zod schemas", () => {
         badAdminWa.error.issues.some((i) => i.path[0] === "admin_whatsapp_url"),
       ).toBe(true);
     }
+  });
+
+  it("validates publishToggleSchema uuid and boolean", () => {
+    expect(() =>
+      publishToggleSchema.parse({ id: "x", isPublished: true }),
+    ).toThrow();
+
+    const validId = "00000000-0000-4000-8000-000000000001";
+    expect(
+      publishToggleSchema.parse({ id: validId, isPublished: true }),
+    ).toEqual({
+      id: validId,
+      isPublished: true,
+    });
   });
 });

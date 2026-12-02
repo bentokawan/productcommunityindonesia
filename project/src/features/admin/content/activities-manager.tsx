@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
 import type { Tables } from "@/lib/supabase/database.types";
 import { publicUrl } from "@/lib/supabase/storage";
@@ -10,6 +10,7 @@ import { SortButtons } from "@/features/admin/ui/sort-buttons";
 import { RowActions } from "@/features/admin/ui/row-actions";
 import { DeleteDialog } from "@/features/admin/ui/delete-dialog";
 import { ImageUpload } from "@/features/admin/ui/image-upload";
+import { PublishToggle } from "@/features/admin/ui/publish-toggle";
 import { FormDialog } from "@/features/admin/ui/form/form-dialog";
 import { Field } from "@/features/admin/ui/form/fields";
 import {
@@ -21,6 +22,7 @@ import {
   moveActivity,
   removeActivity,
   saveActivity,
+  setActivityPublished,
 } from "@/features/admin/content/actions";
 
 export function ActivitiesManager({
@@ -34,7 +36,31 @@ export function ActivitiesManager({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [pendingId, setPendingId] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [optimisticRows, setOptimisticPublished] = useOptimistic(
+    initialRows,
+    (rows, update: { id: string; is_published: boolean }) =>
+      rows.map((r) =>
+        r.id === update.id ? { ...r, is_published: update.is_published } : r,
+      ),
+  );
+
+  function handleTogglePublished(row: Tables<"activities">, next: boolean) {
+    setPendingId(row.id);
+    startTransition(async () => {
+      setOptimisticPublished({ id: row.id, is_published: next });
+      const res = await setActivityPublished(row.id, next);
+      setPendingId(null);
+      if (res.ok) {
+        toast.success(
+          next ? `"${row.title}" diaktifkan.` : `"${row.title}" dinonaktifkan.`,
+        );
+      } else {
+        toast.error(res.message);
+      }
+    });
+  }
 
   function handleSave(formData: FormData) {
     setErrorMessage(null);
@@ -79,7 +105,7 @@ export function ActivitiesManager({
       />
 
       <DataTable
-        rows={initialRows}
+        rows={optimisticRows}
         getRowKey={(r) => r.id}
         emptyTitle="Belum ada kegiatan"
         columns={[
@@ -117,12 +143,24 @@ export function ActivitiesManager({
             ),
           },
           {
+            key: "status",
+            header: "Status",
+            cell: (row) => (
+              <PublishToggle
+                checked={row.is_published}
+                pending={pendingId === row.id}
+                onCheckedChange={(next) => handleTogglePublished(row, next)}
+                label={row.title}
+              />
+            ),
+          },
+          {
             key: "order",
             header: "Urutan",
             cell: (row, idx) => (
               <SortButtons
                 isFirst={idx === 0}
-                isLast={idx === initialRows.length - 1}
+                isLast={idx === optimisticRows.length - 1}
                 disabled={isPending}
                 onMove={(dir) =>
                   startTransition(async () => {
@@ -243,6 +281,12 @@ export function ActivitiesManager({
             defaultValue={editing?.description ?? ""}
           />
         </Field>
+        <CheckboxCard
+          id="act-published"
+          name="is_published"
+          label="Aktif"
+          defaultChecked={editing ? editing.is_published : true}
+        />
       </FormDialog>
 
       <DeleteDialog

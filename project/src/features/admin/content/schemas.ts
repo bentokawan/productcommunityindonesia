@@ -51,6 +51,10 @@ export const activitySchema = z
       .preprocess((v) => v === "true" || v === true, z.boolean())
       .optional()
       .default(false),
+    is_published: z.preprocess(
+      (v) => v === "on" || v === "true" || v === true,
+      z.boolean(),
+    ),
   })
   .superRefine((data, ctx) => {
     const hasEmoji = Boolean(data.emoji && data.emoji.trim().length > 0);

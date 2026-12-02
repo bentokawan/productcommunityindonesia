@@ -14,6 +14,7 @@ import {
   swapSortOrderInRows,
 } from "@/features/admin/ui/sort";
 import { removeImage, uploadImage } from "@/features/admin/ui/storage";
+import { publishToggleSchema } from "@/features/admin/ui/publish";
 import {
   activitySchema,
   eventCategorySchema,
@@ -51,6 +52,7 @@ export async function saveActivity(formData: FormData): Promise<ActionResult> {
     image_path: effectiveExistingPath,
     image_caption: formData.get("image_caption"),
     has_new_image: hasFile,
+    is_published: formData.get("is_published"),
   });
   if (!parsed.success) return fromZod(parsed.error);
 
@@ -69,6 +71,7 @@ export async function saveActivity(formData: FormData): Promise<ActionResult> {
     description: parsed.data.description,
     image_path: nextImagePath,
     image_caption: nextImagePath ? parsed.data.image_caption : null,
+    is_published: parsed.data.is_published,
   };
 
   const { error } = id
@@ -119,6 +122,27 @@ export async function moveActivity(
   if (!res.ok) return res;
   revalidateTag("activities", "max");
   revalidatePath("/admin/activities");
+  return { ok: true };
+}
+
+export async function setActivityPublished(
+  id: string,
+  isPublished: boolean,
+): Promise<ActionResult> {
+  await requireStaff();
+  const parsed = publishToggleSchema.safeParse({ id, isPublished });
+  if (!parsed.success) return fromZod(parsed.error);
+
+  const supabase = await createServerAuthClient();
+  const { error } = await supabase
+    .from("activities")
+    .update({ is_published: parsed.data.isPublished })
+    .eq("id", parsed.data.id);
+  if (error) return fail(error);
+
+  revalidateTag("activities", "max");
+  revalidatePath("/admin/activities");
+  revalidatePath("/");
   return { ok: true };
 }
 

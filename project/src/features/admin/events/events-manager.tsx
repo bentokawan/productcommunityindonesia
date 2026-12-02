@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useOptimistic, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -18,8 +18,12 @@ import { EmptyState } from "@/features/admin/ui/empty-state";
 import { TableToolbar } from "@/features/admin/ui/table-toolbar";
 import { RowActions } from "@/features/admin/ui/row-actions";
 import { DeleteDialog } from "@/features/admin/ui/delete-dialog";
+import { PublishToggle } from "@/features/admin/ui/publish-toggle";
 import { AdminSelect, adminFocusRing } from "@/features/admin/ui/form/controls";
-import { removeEvent } from "@/features/admin/events/actions";
+import {
+  removeEvent,
+  setEventPublished,
+} from "@/features/admin/events/actions";
 
 const PAGE_SIZE = 12;
 
@@ -54,12 +58,36 @@ export function EventsManager({
   const [deleting, setDeleting] = useState<AdminEventRow | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [nowDate] = useState(() => new Date());
+  const [pendingId, setPendingId] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [optimisticRows, setOptimisticPublished] = useOptimistic(
+    initialRows,
+    (rows, update: { id: string; is_published: boolean }) =>
+      rows.map((r) =>
+        r.id === update.id ? { ...r, is_published: update.is_published } : r,
+      ),
+  );
+
+  function handleTogglePublished(row: AdminEventRow, next: boolean) {
+    setPendingId(row.id);
+    startTransition(async () => {
+      setOptimisticPublished({ id: row.id, is_published: next });
+      const res = await setEventPublished(row.id, next);
+      setPendingId(null);
+      if (res.ok) {
+        toast.success(
+          next ? `"${row.title}" diaktifkan.` : `"${row.title}" dinonaktifkan.`,
+        );
+      } else {
+        toast.error(res.message);
+      }
+    });
+  }
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const nowMs = nowDate.getTime();
-    return initialRows.filter((row) => {
+    return optimisticRows.filter((row) => {
       if (q) {
         const matches =
           row.title.toLowerCase().includes(q) ||
@@ -86,7 +114,7 @@ export function EventsManager({
       }
       return true;
     });
-  }, [initialRows, search, categoryFilter, statusFilter, nowDate]);
+  }, [optimisticRows, search, categoryFilter, statusFilter, nowDate]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -141,8 +169,8 @@ export function EventsManager({
               className="w-auto min-w-37.5"
             >
               <option value="all">Semua status</option>
-              <option value="published">Tampil</option>
-              <option value="draft">Disembunyikan</option>
+              <option value="published">Aktif</option>
+              <option value="draft">Nonaktif</option>
               <option value="upcoming">Akan datang</option>
               <option value="past">Sudah lewat</option>
             </AdminSelect>
@@ -207,7 +235,7 @@ export function EventsManager({
                     />
                     <div className="absolute top-3 left-3 z-10 flex flex-wrap gap-1.5">
                       <StatusChip tone={row.is_published ? "mint" : "neutral"}>
-                        {row.is_published ? "Tampil" : "Disembunyikan"}
+                        {row.is_published ? "Aktif" : "Nonaktif"}
                       </StatusChip>
                       <StatusChip tone={priceChip.tone}>
                         {priceChip.label}
@@ -233,6 +261,16 @@ export function EventsManager({
                           </span>
                         </p>
                       )}
+                      <div className="mt-3">
+                        <PublishToggle
+                          checked={row.is_published}
+                          pending={pendingId === row.id}
+                          onCheckedChange={(next) =>
+                            handleTogglePublished(row, next)
+                          }
+                          label={row.title}
+                        />
+                      </div>
                     </div>
                     <div className="mt-4 flex items-center justify-between gap-2 border-t border-admin-line pt-3">
                       <span className="truncate admin-text-chip font-normal text-admin-text-secondary">

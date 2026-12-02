@@ -7,8 +7,10 @@ import { requireStaff } from "@/lib/auth/session";
 import { createServerAuthClient } from "@/lib/supabase/server-auth";
 import {
   fail,
+  fromZod,
   type ActionResult,
 } from "@/features/admin/ui/action-result";
+import { publishToggleSchema } from "@/features/admin/ui/publish";
 import { removeImage, uploadImage } from "@/features/admin/ui/storage";
 import {
   parseList,
@@ -381,5 +383,27 @@ export async function removeEvent(id: string): Promise<ActionResult> {
   }
 
   revalidateEventTags([existing?.slug]);
+  return { ok: true };
+}
+
+export async function setEventPublished(
+  id: string,
+  isPublished: boolean,
+): Promise<ActionResult> {
+  await requireStaff();
+  const parsed = publishToggleSchema.safeParse({ id, isPublished });
+  if (!parsed.success) return fromZod(parsed.error);
+
+  const supabase = await createServerAuthClient();
+  const { data, error } = await supabase
+    .from("events")
+    .update({ is_published: parsed.data.isPublished })
+    .eq("id", parsed.data.id)
+    .select("slug")
+    .maybeSingle();
+  if (error) return fail(error);
+
+  revalidateEventTags([data?.slug]);
+  revalidatePath("/");
   return { ok: true };
 }

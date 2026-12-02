@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
 import type { Tables } from "@/lib/supabase/database.types";
 import { publicUrl } from "@/lib/supabase/storage";
@@ -11,6 +11,7 @@ import { RowActions } from "@/features/admin/ui/row-actions";
 import { DeleteDialog } from "@/features/admin/ui/delete-dialog";
 import { ImageUpload } from "@/features/admin/ui/image-upload";
 import { EmptyState } from "@/features/admin/ui/empty-state";
+import { PublishToggle } from "@/features/admin/ui/publish-toggle";
 import { FormDialog } from "@/features/admin/ui/form/form-dialog";
 import { Field, FieldGrid } from "@/features/admin/ui/form/fields";
 import {
@@ -33,6 +34,7 @@ import {
   removeSiteStat,
   saveHeroSlide,
   saveSiteStat,
+  setHeroSlidePublished,
 } from "@/features/admin/media/actions";
 
 export function HeroManager({
@@ -65,7 +67,36 @@ export function HeroManager({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [pendingSlideId, setPendingSlideId] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [optimisticSlides, setOptimisticSlide] = useOptimistic(
+    slides,
+    (rows, update: { id: string; is_published: boolean }) =>
+      rows.map((r) =>
+        r.id === update.id ? { ...r, is_published: update.is_published } : r,
+      ),
+  );
+
+  function handleToggleSlidePublished(
+    slide: Tables<"hero_slides">,
+    next: boolean,
+  ) {
+    setPendingSlideId(slide.id);
+    startTransition(async () => {
+      setOptimisticSlide({ id: slide.id, is_published: next });
+      const res = await setHeroSlidePublished(slide.id, next);
+      setPendingSlideId(null);
+      if (res.ok) {
+        toast.success(
+          next
+            ? `"${slide.caption}" diaktifkan.`
+            : `"${slide.caption}" dinonaktifkan.`,
+        );
+      } else {
+        toast.error(res.message);
+      }
+    });
+  }
 
   function handleSaveSlide(formData: FormData) {
     setErrorMessage(null);
@@ -153,14 +184,14 @@ export function HeroManager({
             }}
           />
 
-          {slides.length === 0 ? (
+          {optimisticSlides.length === 0 ? (
             <EmptyState
               title="Belum ada slide hero"
               description="Tambahkan foto kegiatan untuk tampil di slider hero beranda."
             />
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {slides.map((slide, idx) => (
+              {optimisticSlides.map((slide, idx) => (
                 <div
                   key={slide.id}
                   className="flex flex-col overflow-hidden rounded-admin-inner border border-admin-line bg-admin-canvas"
@@ -174,7 +205,7 @@ export function HeroManager({
                     />
                     <div className="absolute top-3 left-3 z-10">
                       <StatusChip tone={slide.is_published ? "mint" : "neutral"}>
-                        {slide.is_published ? "Tampil" : "Disembunyikan"}
+                        {slide.is_published ? "Aktif" : "Nonaktif"}
                       </StatusChip>
                     </div>
                   </div>
@@ -186,11 +217,21 @@ export function HeroManager({
                       <p className="mt-1 line-clamp-2 admin-text-chip font-normal text-admin-text-secondary">
                         {slide.alt}
                       </p>
+                      <div className="mt-3">
+                        <PublishToggle
+                          checked={slide.is_published}
+                          pending={pendingSlideId === slide.id}
+                          onCheckedChange={(next) =>
+                            handleToggleSlidePublished(slide, next)
+                          }
+                          label={slide.caption}
+                        />
+                      </div>
                     </div>
                     <div className="mt-4 flex items-center justify-between border-t border-admin-line pt-4">
                       <SortButtons
                         isFirst={idx === 0}
-                        isLast={idx === slides.length - 1}
+                        isLast={idx === optimisticSlides.length - 1}
                         disabled={isPending}
                         onMove={(dir) =>
                           startTransition(async () => {
