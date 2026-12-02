@@ -4,7 +4,8 @@ import { useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
 import type { Tables } from "@/lib/supabase/database.types";
 import { publicUrl } from "@/lib/supabase/storage";
-import { DataTable, StatusChip } from "@/features/admin/ui/data-table";
+import { DataTable } from "@/features/admin/ui/data-table";
+import { MediaCard, MediaCardGrid } from "@/features/admin/ui/media-card";
 import { TableToolbar } from "@/features/admin/ui/table-toolbar";
 import { SortButtons } from "@/features/admin/ui/sort-buttons";
 import { RowActions } from "@/features/admin/ui/row-actions";
@@ -190,73 +191,55 @@ export function HeroManager({
               description="Tambahkan foto kegiatan untuk tampil di slider hero beranda."
             />
           ) : (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <MediaCardGrid>
               {optimisticSlides.map((slide, idx) => (
-                <div
+                <MediaCard
                   key={slide.id}
-                  className="flex flex-col overflow-hidden rounded-admin-inner border border-admin-line bg-admin-canvas"
-                >
-                  <div className="relative aspect-square w-full shrink-0 overflow-hidden bg-admin-surface">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={publicUrl(slide.image_path)}
-                      alt={slide.alt}
-                      className="absolute inset-0 h-full w-full object-cover"
-                    />
-                    <div className="absolute top-3 left-3 z-10">
-                      <StatusChip tone={slide.is_published ? "mint" : "neutral"}>
-                        {slide.is_published ? "Aktif" : "Nonaktif"}
-                      </StatusChip>
-                    </div>
-                  </div>
-                  <div className="flex flex-1 flex-col justify-between p-5">
-                    <div>
-                      <p className="font-medium text-admin-ink">
-                        {slide.caption}
-                      </p>
-                      <p className="mt-1 line-clamp-2 admin-text-chip font-normal text-admin-text-secondary">
-                        {slide.alt}
-                      </p>
-                      <div className="mt-3">
-                        <PublishToggle
-                          checked={slide.is_published}
-                          pending={pendingSlideId === slide.id}
-                          onCheckedChange={(next) =>
-                            handleToggleSlidePublished(slide, next)
+                  imageUrl={publicUrl(slide.image_path)}
+                  imageAlt={slide.alt}
+                  title={slide.caption}
+                  subtitle={slide.alt}
+                  inactive={!slide.is_published}
+                  footer={
+                    <div className="space-y-2.5">
+                      <PublishToggle
+                        checked={slide.is_published}
+                        pending={pendingSlideId === slide.id}
+                        onCheckedChange={(next) =>
+                          handleToggleSlidePublished(slide, next)
+                        }
+                        label={slide.caption}
+                      />
+                      <div className="flex items-center justify-between gap-2">
+                        <SortButtons
+                          isFirst={idx === 0}
+                          isLast={idx === optimisticSlides.length - 1}
+                          disabled={isPending}
+                          onMove={(dir) =>
+                            startTransition(async () => {
+                              const res = await moveHeroSlide(slide.id, dir);
+                              if (!res.ok) toast.error(res.message);
+                            })
                           }
-                          label={slide.caption}
+                        />
+                        <RowActions
+                          onEdit={() => {
+                            setErrorMessage(null);
+                            setFieldErrors({});
+                            setEditingSlide(slide);
+                            setSlideOpen(true);
+                          }}
+                          onDelete={() => {
+                            setDeleteError(null);
+                            setDeletingSlide(slide);
+                          }}
                         />
                       </div>
                     </div>
-                    <div className="mt-4 flex items-center justify-between border-t border-admin-line pt-4">
-                      <SortButtons
-                        isFirst={idx === 0}
-                        isLast={idx === optimisticSlides.length - 1}
-                        disabled={isPending}
-                        onMove={(dir) =>
-                          startTransition(async () => {
-                            const res = await moveHeroSlide(slide.id, dir);
-                            if (!res.ok) toast.error(res.message);
-                          })
-                        }
-                      />
-                      <RowActions
-                        onEdit={() => {
-                          setErrorMessage(null);
-                          setFieldErrors({});
-                          setEditingSlide(slide);
-                          setSlideOpen(true);
-                        }}
-                        onDelete={() => {
-                          setDeleteError(null);
-                          setDeletingSlide(slide);
-                        }}
-                      />
-                    </div>
-                  </div>
-                </div>
+                  }
+                />
               ))}
-            </div>
+            </MediaCardGrid>
           )}
         </div>
       ) : (

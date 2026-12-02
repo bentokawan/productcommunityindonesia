@@ -7,8 +7,8 @@ import { adminFocusRing } from "@/features/admin/ui/styles";
 import { cn } from "@/lib/utils";
 
 export default async function AdminDashboardPage() {
-  const staff = await requireStaff();
-  const data = await getDashboardData(staff.role);
+  await requireStaff();
+  const data = await getDashboardData();
 
   return (
     <div className="space-y-6">
@@ -72,10 +72,25 @@ export default async function AdminDashboardPage() {
             )}
           >
             <span className="admin-text-label text-admin-text-secondary">
+              Webinar akan datang
+            </span>
+            <span className="mt-4 admin-text-display text-admin-ink">
+              {data.metrics.upcomingEvents}
+            </span>
+          </Link>
+
+          <Link
+            href="/admin/events"
+            className={cn(
+              "flex flex-col justify-between rounded-admin-card border border-admin-line bg-admin-canvas p-6 transition-colors hover:bg-admin-surface active:bg-admin-surface-muted",
+              adminFocusRing,
+            )}
+          >
+            <span className="admin-text-label text-admin-text-secondary">
               Webinar terbit
             </span>
             <span className="mt-4 admin-text-display text-admin-ink">
-              {data.metrics.events}
+              {data.metrics.publishedEvents}
             </span>
           </Link>
 
@@ -90,132 +105,65 @@ export default async function AdminDashboardPage() {
               Template terbit
             </span>
             <span className="mt-4 admin-text-display text-admin-ink">
-              {data.metrics.templates}
+              {data.metrics.publishedTemplates}
             </span>
           </Link>
 
           <Link
-            href="/admin/faqs"
+            href={data.inactiveHref}
             className={cn(
               "flex flex-col justify-between rounded-admin-card border border-admin-line bg-admin-canvas p-6 transition-colors hover:bg-admin-surface active:bg-admin-surface-muted",
               adminFocusRing,
             )}
           >
             <span className="admin-text-label text-admin-text-secondary">
-              FAQ tampil
+              Konten nonaktif
             </span>
             <span className="mt-4 admin-text-display text-admin-ink">
-              {data.metrics.faqs}
-            </span>
-          </Link>
-
-          <Link
-            href="/admin/team"
-            className={cn(
-              "flex flex-col justify-between rounded-admin-card border border-admin-line bg-admin-canvas p-6 transition-colors hover:bg-admin-surface active:bg-admin-surface-muted",
-              adminFocusRing,
-            )}
-          >
-            <span className="admin-text-label text-admin-text-secondary">
-              Pengurus aktif
-            </span>
-            <span className="mt-4 admin-text-display text-admin-ink">
-              {data.metrics.team}
+              {data.metrics.inactiveItems}
             </span>
           </Link>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="rounded-admin-card border border-admin-line bg-admin-canvas p-7 lg:col-span-6">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="admin-text-modal-title font-medium text-admin-ink">
-              Perlu dilengkapi
-            </h2>
-            <StatusChip
-              tone={data.incompleteItems.length > 0 ? "peach" : "mint"}
-            >
-              {data.incompleteItems.length > 0
-                ? `${data.incompleteItems.length} item`
-                : "Lengkap"}
-            </StatusChip>
-          </div>
-
-          {data.incompleteItems.length === 0 ? (
-            <p className="mt-4 admin-text-body text-admin-text-secondary">
-              Semua konten utama sudah terisi lengkap.
-            </p>
-          ) : (
-            <ul className="mt-4 divide-y divide-admin-line">
-              {data.incompleteItems.map((item, idx) => (
-                <li key={idx} className="py-3">
-                  <Link
-                    href={item.href}
-                    className={cn(
-                      "flex items-center justify-between gap-3 rounded-sm admin-text-body text-admin-ink hover:underline",
-                      adminFocusRing,
-                    )}
-                  >
-                    <span>{item.label}</span>
-                    <ArrowUpRight
-                      className="h-4 w-4 shrink-0 text-admin-text-secondary"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
+      <div className="rounded-admin-card border border-admin-line bg-admin-canvas p-7">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="admin-text-modal-title font-medium text-admin-ink">
+            Perlu dilengkapi
+          </h2>
+          <StatusChip
+            tone={data.incompleteItems.length > 0 ? "peach" : "mint"}
+          >
+            {data.incompleteItems.length > 0
+              ? `${data.incompleteItems.length} item`
+              : "Lengkap"}
+          </StatusChip>
         </div>
 
-        {staff.role === "admin" && (
-          <div className="rounded-admin-card border border-admin-line bg-admin-canvas p-7 lg:col-span-6">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="admin-text-modal-title font-medium text-admin-ink">
-                Aktivitas terbaru
-              </h2>
-              <Link
-                href="/admin/audit-log"
-                className={cn(
-                  "rounded-sm admin-text-label text-admin-text-secondary hover:text-admin-ink hover:underline",
-                  adminFocusRing,
-                )}
-              >
-                Lihat semua
-              </Link>
-            </div>
-
-            {data.recentLogs.length === 0 ? (
-              <p className="mt-4 admin-text-body text-admin-text-secondary">
-                Belum ada riwayat perubahan melalui CMS.
-              </p>
-            ) : (
-              <ul className="mt-4 divide-y divide-admin-line">
-                {data.recentLogs.map((log) => (
-                  <li
-                    key={log.id}
-                    className="flex items-center justify-between gap-3 py-3 admin-text-body"
-                  >
-                    <div className="min-w-0">
-                      <span className="font-medium text-admin-ink">
-                        {log.table_name}
-                      </span>{" "}
-                      <span className="text-admin-text-secondary">
-                        ({log.action})
-                      </span>
-                    </div>
-                    <span className="shrink-0 admin-text-chip font-normal text-admin-text-secondary">
-                      {new Date(log.created_at).toLocaleString("id-ID", {
-                        dateStyle: "short",
-                        timeStyle: "short",
-                        timeZone: "Asia/Jakarta",
-                      })}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+        {data.incompleteItems.length === 0 ? (
+          <p className="mt-4 admin-text-body text-admin-text-secondary">
+            Semua konten utama sudah terisi lengkap.
+          </p>
+        ) : (
+          <ul className="mt-4 divide-y divide-admin-line">
+            {data.incompleteItems.map((item, idx) => (
+              <li key={idx} className="py-3">
+                <Link
+                  href={item.href}
+                  className={cn(
+                    "flex items-center justify-between gap-3 rounded-sm admin-text-body text-admin-ink hover:underline",
+                    adminFocusRing,
+                  )}
+                >
+                  <span>{item.label}</span>
+                  <ArrowUpRight
+                    className="h-4 w-4 shrink-0 text-admin-text-secondary"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </div>

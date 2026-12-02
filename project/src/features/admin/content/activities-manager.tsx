@@ -4,7 +4,8 @@ import { useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
 import type { Tables } from "@/lib/supabase/database.types";
 import { publicUrl } from "@/lib/supabase/storage";
-import { DataTable } from "@/features/admin/ui/data-table";
+import { EmptyState } from "@/features/admin/ui/empty-state";
+import { MediaCard, MediaCardGrid } from "@/features/admin/ui/media-card";
 import { TableToolbar } from "@/features/admin/ui/table-toolbar";
 import { SortButtons } from "@/features/admin/ui/sort-buttons";
 import { RowActions } from "@/features/admin/ui/row-actions";
@@ -104,94 +105,61 @@ export function ActivitiesManager({
         }}
       />
 
-      <DataTable
-        rows={optimisticRows}
-        getRowKey={(r) => r.id}
-        emptyTitle="Belum ada kegiatan"
-        columns={[
-          {
-            key: "title",
-            header: "Kegiatan",
-            cell: (row) => (
-              <div className="flex items-center gap-3">
-                {row.image_path ? (
-                  <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-admin-textarea border border-admin-line bg-admin-surface">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={publicUrl(row.image_path)}
-                      alt={row.image_caption ?? row.title}
-                      className="h-full w-full object-cover"
+      {optimisticRows.length === 0 ? (
+        <EmptyState
+          title="Belum ada kegiatan"
+          description="Tambahkan kartu kegiatan komunitas untuk ditampilkan di beranda."
+        />
+      ) : (
+        <MediaCardGrid>
+          {optimisticRows.map((row, idx) => (
+            <MediaCard
+              key={row.id}
+              imageUrl={row.image_path ? publicUrl(row.image_path) : null}
+              imageAlt={row.image_caption ?? row.title}
+              fallback={<span>{row.emoji ?? "•"}</span>}
+              title={row.title}
+              subtitle={row.image_caption ?? row.description}
+              inactive={!row.is_published}
+              footer={
+                <div className="space-y-2.5">
+                  <PublishToggle
+                    checked={row.is_published}
+                    pending={pendingId === row.id}
+                    onCheckedChange={(next) => handleTogglePublished(row, next)}
+                    label={row.title}
+                  />
+                  <div className="flex items-center justify-between gap-2">
+                    <SortButtons
+                      isFirst={idx === 0}
+                      isLast={idx === optimisticRows.length - 1}
+                      disabled={isPending}
+                      onMove={(dir) =>
+                        startTransition(async () => {
+                          const res = await moveActivity(row.id, dir);
+                          if (!res.ok) toast.error(res.message);
+                        })
+                      }
+                    />
+                    <RowActions
+                      onEdit={() => {
+                        setErrorMessage(null);
+                        setFieldErrors({});
+                        setCreating(false);
+                        setEditing(row);
+                      }}
+                      onDelete={() => {
+                        setDeleteError(null);
+                        setDeleting(row);
+                      }}
                     />
                   </div>
-                ) : (
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-admin-textarea bg-admin-surface text-xl leading-none">
-                    {row.emoji ?? "•"}
-                  </span>
-                )}
-                <div>
-                  <p className="font-medium text-admin-ink">{row.title}</p>
-                  <p className="line-clamp-1 admin-text-chip font-normal text-admin-text-secondary">
-                    {row.description}
-                  </p>
-                  {row.image_caption && (
-                    <p className="mt-0.5 admin-text-chip font-normal text-admin-text-faint">
-                      Caption: {row.image_caption}
-                    </p>
-                  )}
                 </div>
-              </div>
-            ),
-          },
-          {
-            key: "status",
-            header: "Status",
-            cell: (row) => (
-              <PublishToggle
-                checked={row.is_published}
-                pending={pendingId === row.id}
-                onCheckedChange={(next) => handleTogglePublished(row, next)}
-                label={row.title}
-              />
-            ),
-          },
-          {
-            key: "order",
-            header: "Urutan",
-            cell: (row, idx) => (
-              <SortButtons
-                isFirst={idx === 0}
-                isLast={idx === optimisticRows.length - 1}
-                disabled={isPending}
-                onMove={(dir) =>
-                  startTransition(async () => {
-                    const res = await moveActivity(row.id, dir);
-                    if (!res.ok) toast.error(res.message);
-                  })
-                }
-              />
-            ),
-          },
-          {
-            key: "actions",
-            header: "Aksi",
-            className: "text-right",
-            cell: (row) => (
-              <RowActions
-                onEdit={() => {
-                  setErrorMessage(null);
-                  setFieldErrors({});
-                  setCreating(false);
-                  setEditing(row);
-                }}
-                onDelete={() => {
-                  setDeleteError(null);
-                  setDeleting(row);
-                }}
-              />
-            ),
-          },
-        ]}
-      />
+              }
+            />
+          ))}
+        </MediaCardGrid>
+      )}
 
       <FormDialog
         open={creating || editing !== null}
